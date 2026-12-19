@@ -1,0 +1,7 @@
+{
+  "name": "kidelicia-ops",
+  "private": true,
+  "type": "module",
+  "description": "Equipe operacional de agentes KiDelícia: leitura e análise, nunca envia mensagens.",
+  "scripts": { "test": "node --test testes/*.test.mjs" }
+}

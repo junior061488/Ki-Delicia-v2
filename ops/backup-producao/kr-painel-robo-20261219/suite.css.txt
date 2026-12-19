@@ -1,0 +1,25 @@
+/* Faixa da suíte KiDelícia: igual nos três sites (Brain, Robô, Agente). */
+.kds{position:relative;z-index:60;display:flex;align-items:center;gap:10px;height:40px;padding:0 12px 0 14px;background:#121214;color:#d6d6db;border-bottom:1px solid #26262b;font:500 13px/1 Inter,"Segoe UI",system-ui,-apple-system,sans-serif;letter-spacing:.1px;box-sizing:border-box;flex:none;-webkit-font-smoothing:antialiased}
+.kds *{box-sizing:border-box}
+.kds-marca{display:flex;align-items:center;gap:8px;color:#fff;font-weight:650;white-space:nowrap;text-decoration:none}
+.kds-marca i{width:20px;height:20px;border-radius:6px;background:linear-gradient(135deg,#ff7a45,#f2541b 55%,#c7321f);display:grid;place-items:center;font:800 11px/1 Inter,system-ui,sans-serif;color:#fff;font-style:normal}
+.kds-marca span{opacity:.55;font-weight:500}
+.kds-apps{display:flex;align-items:center;gap:2px;margin:0 auto;background:#1c1c20;border:1px solid #2a2a30;border-radius:10px;padding:3px}
+.kds-apps a{display:flex;align-items:center;gap:7px;height:28px;padding:0 12px;border-radius:7px;color:#a9a9b2;text-decoration:none;white-space:nowrap;transition:background .15s,color .15s}
+.kds-apps a:hover{color:#fff;background:#26262b}
+.kds-apps a[aria-current]{color:#fff;background:#f2541b;box-shadow:0 4px 14px -6px #f2541b}
+.kds-apps svg{width:15px;height:15px;flex:none}
+.kds-sair{color:#a9a9b2;text-decoration:none;display:flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:7px;white-space:nowrap}
+.kds-sair:hover{color:#fff;background:#26262b}
+.kds-sair svg{width:15px;height:15px}
+@media (max-width:640px){
+  .kds{height:44px;padding:calc(env(safe-area-inset-top)) 8px 0;height:calc(44px + env(safe-area-inset-top))}
+  .kds-marca span,.kds-marca b{display:none}
+  .kds-apps{flex:1;margin:0 6px}
+  .kds-apps a{flex:1;justify-content:center;padding:0 6px;font-size:12.5px;gap:5px}
+  .kds-sair b{display:none}
+}
+@media print{.kds{display:none}}
+/* foco visível no teclado e menos movimento para quem pede */
+.kds a:focus-visible{outline:2px solid #ff8a3d;outline-offset:2px;border-radius:8px}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
