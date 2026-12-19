@@ -1,0 +1,15 @@
+TEMA "NOITE DOURADA" DO KI DELICIA AGENTE
+(azul-marinho, preto, branco, dourado, laranja e amarelo)
+
+1. Descompacte esta pasta no computador da loja.
+2. Clique duas vezes em  instalar.bat
+   - ele procura o painel do programa do agente,
+   - guarda uma copia do painel antigo (arquivo terminado em .antes-do-tema-...),
+   - coloca o tema por cima (nada e apagado).
+3. Feche e abra o agente de novo (ou Ctrl+R na janela dele).
+
+Para voltar ao visual antigo: clique em  desfazer.bat
+
+Se aparecer "Nao achei o painel": o programa esta empacotado.
+Mande a mensagem que apareceu para o Claude que ele ajusta.
+O Windows pode perguntar se confia no arquivo: pode clicar em "Mais informacoes" > "Executar assim mesmo".

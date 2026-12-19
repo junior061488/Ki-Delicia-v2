@@ -1,0 +1,89 @@
+/* ===== Tema "Noite Dourada" (19/12) — azul-marinho, preto, branco, dourado, laranja e amarelo =====
+   Fica POR CIMA do estilo original (nada foi apagado). Para voltar ao tema antigo, é só tirar este bloco.
+   Contraste conferido: texto #F4F6FB sobre #0B1A30 ≈ 16:1; dourado #F2C14E sobre #0B1A30 ≈ 10:1;
+   texto marinho #0B1A30 sobre laranja #FF8A1F ≈ 7.6:1 (por isso os botões laranja têm letra escura). */
+:root {
+  --papel: #0B1A30;          /* fundo: azul-marinho profundo */
+  --cartao: #12253F;         /* cartões */
+  --cartao-2: #0F2038;
+  --linha: #213B60;
+  --linha-forte: #2E4D7A;
+  --texto: #F4F6FB;          /* branco */
+  --fraco: #AFBDD3;
+  --mais-fraco: #7E93B3;
+  --carvao: #04070D;         /* preto do trilho */
+  --carvao-2: #081223;
+  --carvao-3: #13223B;
+  --tomate: #FF7A1A;         /* laranja */
+  --tomate-2: #FF9B3D;
+  --queijo: #F2C14E;         /* dourado */
+  --amarelo: #FFD93D;        /* amarelo */
+  --manjericao: #36C77E;
+  --azul: #5AAEFF;
+  --roxo: #A98BFF;
+  --vermelho: #FF5D52;
+  --acento: var(--queijo);
+  --cores: #F2C14E, #FFD93D, #FF9B3D, #FF7A1A, #F2C14E;
+  --sombra: 0 1px 2px #0006, 0 10px 28px -14px #000c;
+  --sombra-alta: 0 2px 6px #0008, 0 26px 54px -22px #000e;
+}
+.app { background: radial-gradient(120% 80% at 100% 0%, #13305A 0%, transparent 55%), var(--papel); box-shadow: 0 20px 60px -20px #000, 0 0 0 1px #F2C14E33; }
+.trilho { background: linear-gradient(180deg, #0A1526, #04070D); }
+.trilho::after { background: linear-gradient(180deg, var(--amarelo), var(--queijo) 45%, var(--tomate)); }
+.aba.ativa { background: linear-gradient(160deg, #F2C14E33, #FF7A1A1f); box-shadow: inset 0 0 0 1px #F2C14E55; color: #FFE7A3; }
+.logo-pizza { box-shadow: 0 0 26px #F2C14E66; }
+.logo-pizza::after { background: radial-gradient(circle at 35% 30%, #1B3A66, #050A14 70%); }
+.comando { background: radial-gradient(120% 140% at 0% 0%, #1D4A86 0%, transparent 60%), linear-gradient(135deg, #0A1830, #04070D); box-shadow: 0 0 0 1px #F2C14E40, var(--sombra-alta); }
+.comando::before { background: radial-gradient(circle, #FFD93D22, transparent 65%); }
+.entrada .enviar, .ped-botoes > button.principal, #formConfig .salvar-barra button, .dono, .editor .acoes button {
+  background: linear-gradient(135deg, var(--amarelo), var(--tomate-2) 45%, var(--tomate)); color: #0B1A30; font-weight: 800; }
+.contador, .chat-linha .avatar, .cliente-linha .avatar { background: linear-gradient(135deg, var(--amarelo), var(--tomate)); color: #0B1A30; }
+.bt-escuta { background: #F2C14E1f; color: #FFE7A3; border-color: #F2C14E66; }
+.bt-escuta:hover { background: #F2C14E33; }
+/* números e cartões */
+.kpi, .cartao, .painel-cartao { border-color: var(--linha); }
+.kpi-dinheiro { background: linear-gradient(150deg, #3A2E0E, var(--cartao) 65%); box-shadow: inset 0 0 0 1px #F2C14E55; }
+.kpi-dinheiro b, .kpi-dinheiro strong { color: var(--amarelo); }
+.kpi.destaque { background: linear-gradient(150deg, #3D1F0B, var(--cartao) 65%); }
+.kd-hoje { background: linear-gradient(90deg, #1A2F50, #12253F); }
+.voce-item { background: linear-gradient(150deg, #2A2410, var(--cartao)); }
+.barra-meio, .teste-faixa, .aviso-dia, .aviso-ajuste, .segurado { background: #F2C14E1a; color: var(--texto); }
+.enviado, .pedido, .selo.verde { background: #36C77E22; }
+.corrigido, .chat-linha.ativo, .voz-passos { background: #FF9B3D1f; }
+.alerta, .atencao, .whats-cartao .erro, .selo.vermelho, .bt-limpar, .mais-menu button.perigo, .editor .acoes button.perigo { background: #FF5D5222; color: #FFD2CD; }
+.bt-limpar:hover { background: #FF5D5238; }
+.whats-cartao { background: linear-gradient(160deg, #10372A, var(--cartao) 70%); }
+.editor textarea, .teste-linha input, .mais-menu button { background: var(--cartao-2); color: var(--texto); }
+/* quadro de pedidos */
+.coluna-quadro { background: #0E1E36; box-shadow: inset 0 0 0 1px var(--linha); }
+.coluna-qtd { background: var(--carvao); color: var(--amarelo); }
+.coluna-quadro.azul { background: linear-gradient(180deg, #16345E, #0E1E36 40%); }
+.coluna-quadro.ambar { background: linear-gradient(180deg, #4A3A10, #0E1E36 40%); }
+.coluna-quadro.roxo { background: linear-gradient(180deg, #4A2A0C, #0E1E36 40%); }
+.coluna-quadro.verde { background: linear-gradient(180deg, #12402C, #0E1E36 40%); }
+.ped[data-status="saiu"]::before { background: var(--tomate); }
+.ped-tempo { background: #5AAEFF22; color: #CFE6FF; }
+.ped-tempo.atrasando { background: #FFD93D2b; color: var(--amarelo); }
+.selo.ambar { background: #F2C14E26; color: #FFE7A3; }
+.selo.azul { background: #5AAEFF22; color: #CFE6FF; }
+.selo.roxo { background: #FF9B3D22; color: #FFD7B0; }
+.ped-resumo { background: var(--cartao-2); color: var(--fraco); }
+.filtro.ativo, .filtro-ped.ativo, .seletor-dia .hoje-bt, .mais[open] summary, .conversa-acoes button,
+.ajustes-menu button.ativo, .ajustes-menu button:hover, #formConfig button, #formConfig .ajustes-menu button.ativo,
+#formConfig .ajustes-menu button:hover, .segurado .acoes button, .atencao .acoes button {
+  background: var(--queijo); color: #0B1A30; }
+.filtro, .filtro-ped { color: var(--fraco); }
+/* campos de texto e QR continuam legíveis */
+input, select, textarea { color-scheme: dark; }
+.qr-caixa img, .celular-qr { background: #fff; }
+::selection { background: #F2C14E66; }
+:focus-visible { outline: 2px solid var(--amarelo); outline-offset: 2px; }
+/* ajustes finos: títulos das colunas e botões secundários */
+.coluna-quadro .coluna-cab, .coluna-quadro .coluna-cab span { color: var(--texto) !important; }
+.coluna-quadro.azul .coluna-cab span:first-child { color: #9FD0FF !important; }
+.coluna-quadro.ambar .coluna-cab span:first-child { color: var(--amarelo) !important; }
+.coluna-quadro.roxo .coluna-cab span:first-child { color: #FFB46B !important; }
+.coluna-quadro.verde .coluna-cab span:first-child { color: #7FE3AE !important; }
+button.sec, .botoes button.sec, #formConfig button.sec { background: #F2C14E14; color: #FFE7A3; box-shadow: inset 0 0 0 1px #F2C14E55; }
+button.sec:hover { background: #F2C14E2b; }
+.coluna-quadro { border-color: var(--linha) !important; }
