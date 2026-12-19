@@ -1,0 +1,95 @@
+--- robo-atual/worker.js
++++ robo-corrigido/worker.js
+@@ -1318,7 +1318,7 @@
+   const linhas = texto.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+ 
+   let codigo = "";
+-  const matchPE = texto.match(/\b(PE-[A-Z0-9-]{3,20})\b/i);
++  const matchPE = texto.match(/\b(PE-[A-Z0-9-]{3,20})\b/i) || texto.match(/^\s*([A-Z]{2}-\d{4,12})\s*$/m);
+   const matchCod =
+     texto.match(/(?:c[oó]digo(?: do pedido)?|pedido(?:\s*n[º°o.]?)?)\s*[:#-]?\s*([A-Z0-9-]{1,20})/i) ||
+     texto.match(/#(\d{1,8})\b/);
+@@ -2213,7 +2213,7 @@
+     mNum &&
+     Number(mNum[1]) >= 1 &&
+     Number(mNum[1]) <= 20 &&
+-    !/^(2\s*litros|350|500|400|250|210|330|4\s+queijos|2\s+sabores|6\s+fatias|8\s+fatias|4\s+fatias|1\s+5\s+litro)/.test(mNum[0].trim())
++    !/^(2\s*(?:l|lt|lts|litros?)\b|350|500|400|250|210|330|4\s+queijos|2\s+sabores|6\s+fatias|8\s+fatias|4\s+fatias|1\s+5\s+litro|1\s*(?:l|litro)\b)/.test(segNorm.slice(mNum.index).trim())
+   ) {
+     return Number(mNum[1]);
+   }
+@@ -2681,9 +2681,9 @@
+   if (!estado.pedidoConfirmado) {
+     if (combosValidos.length) {
+       const confirmado = await ola("PATCH", `/orders/${pedido.id}/status`, env, { status: "PENDING" });
+-      estado.numeroPedido = confirmado?.daily_number || pedido?.daily_number || pedido.id;
++      estado.numeroPedido = confirmado?.daily_id || confirmado?.daily_number || pedido?.daily_id || pedido?.daily_number || pedido.id;
+     } else {
+-      estado.numeroPedido = pedido?.daily_number || pedido?.public_id || pedido.id;
++      estado.numeroPedido = pedido?.daily_id || pedido?.daily_number || pedido?.public_id || pedido.id;
+     }
+     estado.pedidoConfirmado = true;
+     await salvarEstado(kv, chave, estado);
+@@ -3869,6 +3869,18 @@
+     const nome = ctx.nome?.trim() || "Cliente";
+     const tipoAntes = antes?.aguardando?.tipo || "";
+     const tipoDepois = depois?.aguardando?.tipo || "";
++    // 0) Cliente pediu atendente (correção do laboratório)
++    if (depois?.motivoHumano === "pedido_cliente" && antes?.motivoHumano !== "pedido_cliente") {
++        alertas.push({
++            tipo: "pediu_atendente",
++            titulo: `🙋 PEDIU ATENDENTE — ${nome}`,
++            mensagem: `${linhaCliente(ctx)}\n💬 "${cortar(ctx.mensagem)}"\n\nO robô ficou quieto para esse cliente. Entre na conversa!`,
++            prioridade: 4,
++            tags: ["raising_hand"],
++            linkClique: zap || undefined,
++            acoes: acoesZap,
++        });
++    }
+     // 1) Reclamação começou
+     if (tipoDepois === "detalhe_reclamacao" && tipoAntes !== "detalhe_reclamacao") {
+         alertas.push({
+@@ -5311,6 +5323,21 @@
+         return out({ ok: true, silent: true, action: "equipe_atendendo" });
+       }
+ 
++      /* 0.3. CLIENTE PEDIU ATENDENTE (correção do laboratório) */
++      if (
++        texto.length <= 140 &&
++        /\b(atendente|atendimento humano|falar com (alguem|uma pessoa|um humano|humano|o dono|a dona|gente)|pessoa de verdade|passa(r)? pra (alguem|um atendente))\b/.test(texto)
++      ) {
++        const minsH = Math.max(5, Math.min(60, Number(RUNTIME_CONFIG.minutosPausaEquipe || 20)));
++        estado.atendimentoHumano = true;
++        estado.motivoHumano = "pedido_cliente";
++        estado.pausadoEquipeAte = Date.now() + minsH * 60000;
++        estado.aguardando = null;
++        await salvarEstado(kv, chave, estado);
++        telemetriaOut.acaoExecutada = "pediu_atendente";
++        return out({ reply: formatarMensagem(`Claro! Já chamei alguém da nossa equipe para falar com você. 🙏\nSe ninguém responder em ${minsH} minutos, eu continuo te atendendo por aqui.`) });
++      }
++
+       /* 1. IDENTIFICAÇÃO AUTOMÁTICA DE PEDIDOS CAÍDOS DO SITE */
+       if (ehPedidoSite(mensagem)) {
+         const dadosSite = extrairDadosPedidoSite(mensagem);
+@@ -5672,6 +5699,21 @@
+       if (estado.etapa === "nome" && !pareceDuvida(mensagem)) {
+         const nomeCand = mensagem.trim();
+         const parecePedidoOuComando = /\b(quero|adiciona|coloca|pizza|lanche|hamburguer|x-|coca|guarana|suco|fritas|pastel|cardapio|pix|entrega)\b/.test(texto);
++        const ENDERECO_RE = /\b(rua|r\.|av|avenida|travessa|tv|alameda|rodovia|estrada|bairro|n[º°o]|numero|casa|apto|apartamento)\b/i;
++        const partesNome = nomeCand.split(/\s*[,;\n]\s*|\s+-\s+/);
++        if (partesNome.length > 1 && ENDERECO_RE.test(partesNome.slice(1).join(" ")) && !ENDERECO_RE.test(partesNome[0])) {
++          estado.nome = partesNome[0].trim();
++          if (estado.servico === "DELIVERY" && !estado.endereco) estado.endereco = partesNome.slice(1).join(", ").trim();
++          await recuperarItensDoHistoricoSeVazio(estado, env, cardapio);
++          const prox = avancarFluxoFinalizacao(estado);
++          await salvarEstado(kv, chave, estado);
++          return out({ reply: formatarMensagem(prox) });
++        }
++        if (ENDERECO_RE.test(partesNome[0]) && /\d/.test(nomeCand)) {
++          if (estado.servico === "DELIVERY" && !estado.endereco) estado.endereco = nomeCand;
++          await salvarEstado(kv, chave, estado);
++          return out({ reply: formatarMensagem("Anotei o endereço! E qual é o *nome* de quem vai receber?") });
++        }
+         if (!parecePedidoOuComando && nomeCand.length >= 2 && nomeCand.length <= 60 && !/\d{4,}/.test(nomeCand)) {
+           estado.nome = nomeCand;
+           await recuperarItensDoHistoricoSeVazio(estado, env, cardapio);

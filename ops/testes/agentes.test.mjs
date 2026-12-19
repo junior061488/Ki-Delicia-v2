@@ -138,3 +138,23 @@ test('um agente que quebra não derruba os outros; o supervisor avisa', () => {
 });
 
 test('miolo ignora a moldura do robô', () => { assert.equal(miolo(MOLD('Olá')), miolo(MOLD('olá'))); });
+
+/* ---- detectores novos (achados do laboratório) ---- */
+test('vigilante: número da casa usado como número do pedido do site', () => {
+  const t0 = Date.parse('2026-12-18T23:00:00Z');
+  const msgs = [{ workerMsgId: 'a', tipo: 'robo', identificador: '553399990001', perguntaCliente: 'Venho de https://ki-delicia-17.ola.click\nBR-123456\nEndereço: Rua X #779 - centro\nTotal: R$ 90,00', respostaRobo: 'Identificamos o seu pedido feito pelo site\n• *Pedido:* #779\n• *Total:* R$ 90,00', acaoRobo: 'conversa', createdAt: new Date(t0).toISOString() }];
+  const d = prepararDados({ history: { interacoes: msgs }, orders: { orders: [] }, agora: new Date(t0 + 3600e3) });
+  const r = new Barramento(d).rodar([vigilante]);
+  assert.ok(r.achados().some((a) => a.codigo === 'numero_site'));
+});
+test('vigilante: código interno como número do pedido e atendente recusado', () => {
+  const t0 = Date.parse('2026-12-18T23:00:00Z');
+  const msgs = [
+    { workerMsgId: 'a', tipo: 'robo', identificador: '553399990001', perguntaCliente: 'pode confirmar', respostaRobo: 'Pedido confirmado com sucesso!\nNúmero do pedido: *a37c6cdb-ccd5-47d9-8d26-e7ae59f81560*', acaoRobo: 'pedido_finalizado', createdAt: new Date(t0).toISOString() },
+    { workerMsgId: 'b', tipo: 'robo', identificador: '553399990002', perguntaCliente: 'Passe para um atendente', respostaRobo: 'Compreendo! Como sou o atendente virtual da KiDelícia, posso ajudar.', acaoRobo: 'conversa', createdAt: new Date(t0 + 60e3).toISOString() },
+  ];
+  const d = prepararDados({ history: { interacoes: msgs }, orders: { orders: [] }, agora: new Date(t0 + 3600e3) });
+  const cods = new Barramento(d).rodar([vigilante]).achados().map((a) => a.codigo);
+  assert.ok(cods.includes('numero_zap'), cods.join());
+  assert.ok(cods.includes('recusou_humano'), cods.join());
+});

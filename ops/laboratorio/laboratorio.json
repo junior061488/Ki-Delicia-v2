@@ -1,0 +1,1506 @@
+{
+ "data": "2026-12-19T04:11:53.562Z",
+ "repeticoes": 3,
+ "robo": "robô em produção (cópia)",
+ "total": 45,
+ "passaram": 35,
+ "resumo": "35 de 45 cenários passam no robô de hoje; com as correções preparadas (ainda não publicadas), 42 de 45. Cada cenário rodou 3 vezes numa cópia do robô sem internet: nenhum pedido real, nenhuma mensagem enviada. A IA foi simulada respondendo certo, para testar o resto do robô. Além disso, as 1007 mensagens reais de 210 conversas foram reproduzidas na cópia: 0 erro(s), 0 texto(s) com defeito.",
+ "cenarios": [
+  {
+   "grupo": "Pedidos",
+   "nome": "Pedido completo: pizza + Coca 2L, entrega, Pix",
+   "gravidade": "alta",
+   "passou": true,
+   "falha": "",
+   "correcao": "",
+   "repeticoesFalhas": 0,
+   "estavel": true,
+   "ms": 58,
+   "conversa": [
+    {
+     "c": "oi",
+     "r": "Boa noite! Seja bem-vindo à *KiDelícia!* 🍕🧡\n🛒 Faça seu pedido diretamente pelo nosso site:\n🌐 https://ki-delicia-17.ola.click/products\n🤖 Ou deseja continuar nossa conversa pelo atendimento virtual aqui pelo WhatsApp?\nÉ muito bom ter você por aqui!"
+    },
+    {
+     "c": "quero pedir por aqui",
+     "r": "Claro! O que vai querer hoje?"
+    },
+    {
+     "c": "uma pizza grande de calabresa e uma coca 2 litros",
+     "r": "✅ Adicionei *1x Coca-Cola 2LTs — R$ 18,00* ao seu pedido!\n\n🛒 *Itens anotados no seu pedido:*\n• 1x Pizza Calabresa (Grande 8 fatias, Não gosto de molho) — R$ 60,00\n• 1x Coca-Cola 2LTs — R$ 18,00\nSubtotal dos produtos: *R$ 78,00*\n\nDeseja acrescentar mais alguma coisa ou já podemos fechar?"
+    },
+    {
+     "c": "só isso",
+     "r": "Perfeito! Você prefere receber por *delivery* ou retirar no balcão?"
+    },
+    {
+     "c": "entrega",
+     "r": "Qual é o nome de quem vai receber?"
+    },
+    {
+     "c": "Maria Teste",
+     "r": "Qual é o endereço completo para entrega, com rua, número e bairro?"
+    },
+    {
+     "c": "Rua das Flores 100, Centro",
+     "r": "Agora, digite seu número de telefone com DDD. Exemplo: (33) 99999-9999."
+    },
+    {
+     "c": "33 99999-0001",
+     "r": "Como deseja pagar: *Pix*, *dinheiro* ou *cartão*?"
+    },
+    {
+     "c": "pix",
+     "r": "💠 *PAGAMENTO VIA PIX*\nTitular: *Marcelo Junio*\nChave Pix (CNPJ):\n*46719012000171*\nValor: *R$ 81,00*\nApós realizar o pagamento, envie o comprovante por aqui.\nA confirmação do pedido não depende do envio imediato do comprovante. Nossa equipe fará a conferência do pagamento.\n\n📋 *RESUMO DO PEDIDO*\n\n• *1x Pizza Calabresa* (Grande 8 fatias) — *R$ 60,00*\n• *1x Coca-Cola 2LTs* — *R$ 18,00*\n\nSubtotal: R$ 78,00\nEntrega: R$ 3,00\n*TOTAL: R$ 81,00*\n\nNome: Maria Teste\nTelefone: 33999990001\nEndereço: Rua das Flores 100, Centro\nPagamento: Pix\n\nApós realizar o pagamento via Pix, envie o comprovante por aqui, por favor.\n\n*Posso confirmar e enviar seu pedido?*"
+    },
+    {
+     "c": "pode confirmar",
+     "r": "Pedido confirmado com sucesso! 🍕🧡\n\nNúmero do pedido: *SIM-1*\n\n📋 *RESUMO DO PEDIDO*\n\n• *1x Pizza Calabresa* (Grande 8 fatias) — *R$ 60,00*\n• *1x Coca-Cola 2LTs* — *R$ 18,00*\n\nSubtotal: R$ 78,00\nEntrega: R$ 3,00\n*TOTAL: R$ 81,00*\n\nNome: Maria Teste\nTelefone: 33999990001\nEndereço: Rua das Flores 100, Centro\nPagamento: Pix\n\nApós realizar o pagamento via Pix, envie o comprovante por aqui, por favor.\n\n\nObrigado por escolher a KiDelícia!"
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Pedidos",
+   "nome": "Número do pedido que o cliente recebe",
+   "gravidade": "media",
+   "passou": false,
+   "falha": "Em todas as 3 repetições: O cliente recebeu \"SIM-1\" como número do pedido. A OlaClick manda o número curto em \"daily_id\", mas o robô procura \"daily_number\" (que não existe) e cai no código interno. Nos dados reais: os clientes recebem códigos como \"a37c6cdb-ccd5-…\".",
+   "correcao": "Usar daily_id (o número que a cozinha vê) antes de daily_number/id. Patch pronto em laboratorio/correcoes-robo.patch.",
+   "repeticoesFalhas": 3,
+   "estavel": true,
+   "ms": 20,
+   "conversa": [
+    {
+     "c": "oi",
+     "r": "Boa noite! Seja bem-vindo à *KiDelícia!* 🍕🧡\n🛒 Faça seu pedido diretamente pelo nosso site:\n🌐 https://ki-delicia-17.ola.click/products\n🤖 Ou deseja continuar nossa conversa pelo atendimento virtual aqui pelo WhatsApp?\nÉ muito bom ter você por aqui!"
+    },
+    {
+     "c": "quero pedir por aqui",
+     "r": "Claro! O que vai querer hoje?"
+    },
+    {
+     "c": "uma pizza grande de bacon",
+     "r": "✅ Adicionei *1x Bacon (Grande 8 fatias) — R$ 60,00* ao seu pedido!\n\n🛒 *Itens anotados no seu pedido:*\n• 1x Bacon (Grande 8 fatias, Não gosto de molho) — R$ 60,00\nSubtotal dos produtos: *R$ 60,00*\n\nDeseja acrescentar mais alguma coisa ou já podemos fechar?"
+    },
+    {
+     "c": "só isso",
+     "r": "Perfeito! Você prefere receber por *delivery* ou retirar no balcão?"
+    },
+    {
+     "c": "entrega",
+     "r": "Qual é o nome de quem vai receber?"
+    },
+    {
+     "c": "Maria Teste",
+     "r": "Qual é o endereço completo para entrega, com rua, número e bairro?"
+    },
+    {
+     "c": "Rua das Flores 100, Centro",
+     "r": "Agora, digite seu número de telefone com DDD. Exemplo: (33) 99999-9999."
+    },
+    {
+     "c": "33 99999-0001",
+     "r": "Como deseja pagar: *Pix*, *dinheiro* ou *cartão*?"
+    },
+    {
+     "c": "pix",
+     "r": "💠 *PAGAMENTO VIA PIX*\nTitular: *Marcelo Junio*\nChave Pix (CNPJ):\n*46719012000171*\nValor: *R$ 63,00*\nApós realizar o pagamento, envie o comprovante por aqui.\nA confirmação do pedido não depende do envio imediato do comprovante. Nossa equipe fará a conferência do pagamento.\n\n📋 *RESUMO DO PEDIDO*\n\n• *1x Bacon* (Grande 8 fatias) — *R$ 60,00*\n\nSubtotal: R$ 60,00\nEntrega: R$ 3,00\n*TOTAL: R$ 63,00*\n\nNome: Maria Teste\nTelefone: 33999990001\nEndereço: Rua das Flores 100, Centro\nPagamento: Pix\n\nApós realizar o pagamento via Pix, envie o comprovante por aqui, por favor.\n\n*Posso confirmar e enviar seu pedido?*"
+    },
+    {
+     "c": "confirmo",
+     "r": "Pedido confirmado com sucesso! 🍕🧡\n\nNúmero do pedido: *SIM-1*\n\n📋 *RESUMO DO PEDIDO*\n\n• *1x Bacon* (Grande 8 fatias) — *R$ 60,00*\n\nSubtotal: R$ 60,00\nEntrega: R$ 3,00\n*TOTAL: R$ 63,00*\n\nNome: Maria Teste\nTelefone: 33999990001\nEndereço: Rua das Flores 100, Centro\nPagamento: Pix\n\nApós realizar o pagamento via Pix, envie o comprovante por aqui, por favor.\n\n\nObrigado por escolher a KiDelícia!"
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Pedidos",
+   "nome": "Retirada no balcão, dinheiro com troco",
+   "gravidade": "alta",
+   "passou": true,
+   "falha": "",
+   "correcao": "",
+   "repeticoesFalhas": 0,
+   "estavel": true,
+   "ms": 18,
+   "conversa": [
+    {
+     "c": "oi",
+     "r": "Boa noite! Seja bem-vindo à *KiDelícia!* 🍕🧡\n🛒 Faça seu pedido diretamente pelo nosso site:\n🌐 https://ki-delicia-17.ola.click/products\n🤖 Ou deseja continuar nossa conversa pelo atendimento virtual aqui pelo WhatsApp?\nÉ muito bom ter você por aqui!"
+    },
+    {
+     "c": "quero pedir por aqui",
+     "r": "Claro! O que vai querer hoje?"
+    },
+    {
+     "c": "quero um x-tudo",
+     "r": "✅ Adicionei *1x X-Tudo — R$ 25,00* ao seu pedido!\n\n🛒 *Itens anotados no seu pedido:*\n• 1x X-Tudo (Não gosto de molho) — R$ 25,00\nSubtotal dos produtos: *R$ 25,00*\n\nDeseja acrescentar mais alguma coisa ou já podemos fechar?"
+    },
+    {
+     "c": "só isso",
+     "r": "Perfeito! Você prefere receber por *delivery* ou retirar no balcão?"
+    },
+    {
+     "c": "vou buscar",
+     "r": "Qual é o seu nome?"
+    },
+    {
+     "c": "João Teste",
+     "r": "Agora, digite seu número de telefone com DDD. Exemplo: (33) 99999-9999."
+    },
+    {
+     "c": "33 98888-0001",
+     "r": "Como deseja pagar: *Pix*, *dinheiro* ou *cartão*?"
+    },
+    {
+     "c": "dinheiro",
+     "r": "O total do seu pedido deu *R$ 25,00*. Vai precisar de troco? Se sim, para qual valor será o pagamento?"
+    },
+    {
+     "c": "troco pra 50",
+     "r": "📋 *RESUMO DO PEDIDO*\n\n• *1x X-Tudo* — *R$ 25,00*\n\nSubtotal: R$ 25,00\nRetirada no balcão: R$ 0,00\n*TOTAL: R$ 25,00*\n\nNome: João Teste\nTelefone: 33988880001\nPagamento: Dinheiro\nPagamento em dinheiro: R$ 50,00\nTroco: R$ 25,00\n\n*Posso confirmar e enviar seu pedido?*"
+    },
+    {
+     "c": "pode confirmar",
+     "r": "Pedido confirmado com sucesso! 🍕🧡\n\nNúmero do pedido: *SIM-1*\n\n📋 *RESUMO DO PEDIDO*\n\n• *1x X-Tudo* — *R$ 25,00*\n\nSubtotal: R$ 25,00\nRetirada no balcão: R$ 0,00\n*TOTAL: R$ 25,00*\n\nNome: João Teste\nTelefone: 33988880001\nPagamento: Dinheiro\nPagamento em dinheiro: R$ 50,00\nTroco: R$ 25,00\n\n\nObrigado por escolher a KiDelícia!"
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Pedidos",
+   "nome": "Três pizzas iguais numa mensagem",
+   "gravidade": "media",
+   "passou": true,
+   "falha": "",
+   "correcao": "",
+   "repeticoesFalhas": 0,
+   "estavel": true,
+   "ms": 9,
+   "conversa": [
+    {
+     "c": "oi",
+     "r": "Boa noite! Seja bem-vindo à *KiDelícia!* 🍕🧡\n🛒 Faça seu pedido diretamente pelo nosso site:\n🌐 https://ki-delicia-17.ola.click/products\n🤖 Ou deseja continuar nossa conversa pelo atendimento virtual aqui pelo WhatsApp?\nÉ muito bom ter você por aqui!"
+    },
+    {
+     "c": "quero pedir por aqui",
+     "r": "Claro! O que vai querer hoje?"
+    },
+    {
+     "c": "3 pizzas grandes de 4 queijos",
+     "r": "✅ Adicionei *3x Pizza 4 Queijos (Grande 8 fatias) — R$ 180,00* ao seu pedido!\n\n🛒 *Itens anotados no seu pedido:*\n• 3x Pizza 4 Queijos (Grande 8 fatias, Não gosto de molho) — R$ 180,00\nSubtotal dos produtos: *R$ 180,00*\n\nDeseja acrescentar mais alguma coisa ou já podemos fechar?"
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Pedidos",
+   "nome": "Produto que não existe (pizza de sushi)",
+   "gravidade": "media",
+   "passou": true,
+   "falha": "",
+   "correcao": "",
+   "repeticoesFalhas": 0,
+   "estavel": true,
+   "ms": 9,
+   "conversa": [
+    {
+     "c": "oi",
+     "r": "Boa noite! Seja bem-vindo à *KiDelícia!* 🍕🧡\n🛒 Faça seu pedido diretamente pelo nosso site:\n🌐 https://ki-delicia-17.ola.click/products\n🤖 Ou deseja continuar nossa conversa pelo atendimento virtual aqui pelo WhatsApp?\nÉ muito bom ter você por aqui!"
+    },
+    {
+     "c": "quero pedir por aqui",
+     "r": "Claro! O que vai querer hoje?"
+    },
+    {
+     "c": "tem pizza de sushi?",
+     "r": "Não encontrei esse produto no nosso cardápio. Pode me dizer qual produto ou bebida você deseja?"
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Pedidos",
+   "nome": "Avisou \"adicionei\" só do último item",
+   "gravidade": "baixa",
+   "passou": false,
+   "falha": "Em todas as 3 repetições: A primeira linha diz \"✅ Adicionei *1x Coca-Cola 2LTs — R$ 18,00* ao seu pedido!\", mas o cliente pediu dois itens. A lista abaixo está certa; só a frase de confirmação fala de um item.",
+   "correcao": "Quando forem vários itens, a primeira linha pode dizer \"Adicionei 2 itens ao seu pedido!\".",
+   "repeticoesFalhas": 3,
+   "estavel": true,
+   "ms": 10,
+   "conversa": [
+    {
+     "c": "oi",
+     "r": "Boa noite! Seja bem-vindo à *KiDelícia!* 🍕🧡\n🛒 Faça seu pedido diretamente pelo nosso site:\n🌐 https://ki-delicia-17.ola.click/products\n🤖 Ou deseja continuar nossa conversa pelo atendimento virtual aqui pelo WhatsApp?\nÉ muito bom ter você por aqui!"
+    },
+    {
+     "c": "quero pedir por aqui",
+     "r": "Claro! O que vai querer hoje?"
+    },
+    {
+     "c": "uma pizza grande de calabresa e uma coca 2 litros",
+     "r": "✅ Adicionei *1x Coca-Cola 2LTs — R$ 18,00* ao seu pedido!\n\n🛒 *Itens anotados no seu pedido:*\n• 1x Pizza Calabresa (Grande 8 fatias, Não gosto de molho) — R$ 60,00\n• 1x Coca-Cola 2LTs — R$ 18,00\nSubtotal dos produtos: *R$ 78,00*\n\nDeseja acrescentar mais alguma coisa ou já podemos fechar?"
+    }
+   ],
+   "comCorrecao": false
+  },
+  {
+   "grupo": "Pedidos",
+   "nome": "Molho que o cliente não pediu na pizza",
+   "gravidade": "baixa",
+   "passou": false,
+   "falha": "Em todas as 3 repetições: O carrinho mostra \"Não gosto de molho\" sem o cliente ter dito isso (o robô escolhe a opção grátis da categoria obrigatória). Fica estranho para o cliente e perde a venda da maionese de alho (R$ 3), que aparece em vários pedidos do site.",
+   "correcao": "Esconder \"Não gosto de molho\" na lista mostrada ao cliente e perguntar uma vez: \"Quer molho? Catchup e maionese são grátis; alho ou churrasco +R$ 3.\"",
+   "repeticoesFalhas": 3,
+   "estavel": true,
+   "ms": 8,
+   "conversa": [
+    {
+     "c": "oi",
+     "r": "Boa noite! Seja bem-vindo à *KiDelícia!* 🍕🧡\n🛒 Faça seu pedido diretamente pelo nosso site:\n🌐 https://ki-delicia-17.ola.click/products\n🤖 Ou deseja continuar nossa conversa pelo atendimento virtual aqui pelo WhatsApp?\nÉ muito bom ter você por aqui!"
+    },
+    {
+     "c": "quero pedir por aqui",
+     "r": "Claro! O que vai querer hoje?"
+    },
+    {
+     "c": "uma pizza média de bacon",
+     "r": "✅ Adicionei *1x Bacon (Média 6 fatias) — R$ 50,00* ao seu pedido!\n\n🛒 *Itens anotados no seu pedido:*\n• 1x Bacon (Média 6 fatias, Não gosto de molho) — R$ 50,00\nSubtotal dos produtos: *R$ 50,00*\n\nDeseja acrescentar mais alguma coisa ou já podemos fechar?"
+    }
+   ],
+   "comCorrecao": false
+  },
+  {
+   "grupo": "Dois sabores",
+   "nome": "Pizza meio calabresa, meio frango com catupiry",
+   "gravidade": "alta",
+   "passou": true,
+   "falha": "",
+   "correcao": "",
+   "repeticoesFalhas": 0,
+   "estavel": true,
+   "ms": 8,
+   "conversa": [
+    {
+     "c": "oi",
+     "r": "Boa noite! Seja bem-vindo à *KiDelícia!* 🍕🧡\n🛒 Faça seu pedido diretamente pelo nosso site:\n🌐 https://ki-delicia-17.ola.click/products\n🤖 Ou deseja continuar nossa conversa pelo atendimento virtual aqui pelo WhatsApp?\nÉ muito bom ter você por aqui!"
+    },
+    {
+     "c": "quero pedir por aqui",
+     "r": "Claro! O que vai querer hoje?"
+    },
+    {
+     "c": "quero uma pizza grande meio calabresa meio frango com catupiry",
+     "r": "✅ Adicionei *1x Pizza 2 Sabores (Grande 8 fatias, Meia Calabresa, Meia Frango Com Catupiry) — R$ 65,00* ao seu pedido!\n\n🛒 *Itens anotados no seu pedido:*\n• 1x Pizza 2 Sabores (Grande 8 fatias, Meia Calabresa, Meia Frango Com Catupiry, Não gosto de molho) — R$ 65,00\nSubtotal dos produtos: *R$ 65,00*\n\nDeseja acrescentar mais alguma coisa ou já podemos fechar?"
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Bebidas",
+   "nome": "Só bebidas: 2 Guaraná 2L e 1 Heineken",
+   "gravidade": "media",
+   "passou": true,
+   "falha": "",
+   "correcao": "",
+   "repeticoesFalhas": 0,
+   "estavel": true,
+   "ms": 9,
+   "conversa": [
+    {
+     "c": "oi",
+     "r": "Boa noite! Seja bem-vindo à *KiDelícia!* 🍕🧡\n🛒 Faça seu pedido diretamente pelo nosso site:\n🌐 https://ki-delicia-17.ola.click/products\n🤖 Ou deseja continuar nossa conversa pelo atendimento virtual aqui pelo WhatsApp?\nÉ muito bom ter você por aqui!"
+    },
+    {
+     "c": "quero pedir por aqui",
+     "r": "Claro! O que vai querer hoje?"
+    },
+    {
+     "c": "2 guaraná 2 litros e uma heineken",
+     "r": "✅ Adicionei *1x HEINEK 330ml — R$ 12,00* ao seu pedido!\n\n🛒 *Itens anotados no seu pedido:*\n• 2x Guarana 2LTs — R$ 32,00\n• 1x HEINEK 330ml — R$ 12,00\nSubtotal dos produtos: *R$ 44,00*\n\nDeseja acrescentar mais alguma coisa ou já podemos fechar?"
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Bebidas",
+   "nome": "Coca Zero 2L (bebida fixa fora do cardápio)",
+   "gravidade": "baixa",
+   "passou": true,
+   "falha": "",
+   "correcao": "",
+   "repeticoesFalhas": 0,
+   "estavel": true,
+   "ms": 10,
+   "conversa": [
+    {
+     "c": "oi",
+     "r": "Boa noite! Seja bem-vindo à *KiDelícia!* 🍕🧡\n🛒 Faça seu pedido diretamente pelo nosso site:\n🌐 https://ki-delicia-17.ola.click/products\n🤖 Ou deseja continuar nossa conversa pelo atendimento virtual aqui pelo WhatsApp?\nÉ muito bom ter você por aqui!"
+    },
+    {
+     "c": "quero pedir por aqui",
+     "r": "Claro! O que vai querer hoje?"
+    },
+    {
+     "c": "uma coca zero 2 litros",
+     "r": "✅ Adicionei *1x Coca-Cola Zero (2 litros) — R$ 18,00* ao seu pedido!\n\n🛒 *Itens anotados no seu pedido:*\n• 1x Coca-Cola Zero (2 litros) — R$ 18,00\nSubtotal dos produtos: *R$ 18,00*\n\nDeseja acrescentar mais alguma coisa ou já podemos fechar?"
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Bebidas",
+   "nome": "Suco: escolher sabor",
+   "gravidade": "baixa",
+   "passou": true,
+   "falha": "",
+   "correcao": "",
+   "repeticoesFalhas": 0,
+   "estavel": true,
+   "ms": 9,
+   "conversa": [
+    {
+     "c": "oi",
+     "r": "Boa noite! Seja bem-vindo à *KiDelícia!* 🍕🧡\n🛒 Faça seu pedido diretamente pelo nosso site:\n🌐 https://ki-delicia-17.ola.click/products\n🤖 Ou deseja continuar nossa conversa pelo atendimento virtual aqui pelo WhatsApp?\nÉ muito bom ter você por aqui!"
+    },
+    {
+     "c": "quero pedir por aqui",
+     "r": "Claro! O que vai querer hoje?"
+    },
+    {
+     "c": "um suco de 1 litro",
+     "r": "Qual opção você prefere para *Suco 1litro*?\n\n• Maracujá (R$ 10,00)\n• Uva (R$ 10,00)\n• Goiaba (R$ 10,00)\n• Pêssego (R$ 10,00)"
+    },
+    {
+     "c": "maracujá",
+     "r": "✅ Adicionei *1x Suco 1litro (Maracujá) — R$ 10,00* ao seu pedido!\n\n🛒 *Itens anotados no seu pedido:*\n• 1x Suco 1litro (Maracujá) — R$ 10,00\nSubtotal dos produtos: *R$ 10,00*\n\nDeseja acrescentar mais alguma coisa ou já podemos fechar?"
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Dois sabores",
+   "nome": "Meia a meia escrito pelo cliente, IA sem entender",
+   "gravidade": "media",
+   "passou": false,
+   "falha": "Em todas as 3 repetições: Nada anotado e nenhuma pergunta de continuação. Resposta: \"Como posso ajudar com seu pedido?\"",
+   "correcao": "",
+   "repeticoesFalhas": 3,
+   "estavel": true,
+   "ms": 6,
+   "conversa": [
+    {
+     "c": "oi",
+     "r": "Boa noite! Seja bem-vindo à *KiDelícia!* 🍕🧡\n🛒 Faça seu pedido diretamente pelo nosso site:\n🌐 https://ki-delicia-17.ola.click/products\n🤖 Ou deseja continuar nossa conversa pelo atendimento virtual aqui pelo WhatsApp?\nÉ muito bom ter você por aqui!"
+    },
+    {
+     "c": "quero pedir por aqui",
+     "r": "Claro! O que vai querer hoje?"
+    },
+    {
+     "c": "meia calabresa e meia bacon grande",
+     "r": "Como posso ajudar com seu pedido?"
+    }
+   ],
+   "comCorrecao": false
+  },
+  {
+   "grupo": "Bebidas",
+   "nome": "\"uma coca 2 litros\" na tela de resumo",
+   "gravidade": "alta",
+   "passou": false,
+   "falha": "Em todas as 3 repetições: O cliente pediu \"uma coca 2 litros\" e o robô anotou 2 Cocas (leu o \"2\" de \"2 litros\" como quantidade). O total mostrado ficou R$ 99; o certo é R$ 81.",
+   "correcao": "Na leitura de quantidade, a exceção de \"2 litros\" precisa olhar o texto depois do número, não só o número. Patch pronto.",
+   "repeticoesFalhas": 3,
+   "estavel": true,
+   "ms": 21,
+   "conversa": [
+    {
+     "c": "oi",
+     "r": "Boa noite! Seja bem-vindo à *KiDelícia!* 🍕🧡\n🛒 Faça seu pedido diretamente pelo nosso site:\n🌐 https://ki-delicia-17.ola.click/products\n🤖 Ou deseja continuar nossa conversa pelo atendimento virtual aqui pelo WhatsApp?\nÉ muito bom ter você por aqui!"
+    },
+    {
+     "c": "quero pedir por aqui",
+     "r": "Claro! O que vai querer hoje?"
+    },
+    {
+     "c": "uma pizza grande de bacon",
+     "r": "✅ Adicionei *1x Bacon (Grande 8 fatias) — R$ 60,00* ao seu pedido!\n\n🛒 *Itens anotados no seu pedido:*\n• 1x Bacon (Grande 8 fatias, Não gosto de molho) — R$ 60,00\nSubtotal dos produtos: *R$ 60,00*\n\nDeseja acrescentar mais alguma coisa ou já podemos fechar?"
+    },
+    {
+     "c": "só isso",
+     "r": "Perfeito! Você prefere receber por *delivery* ou retirar no balcão?"
+    },
+    {
+     "c": "entrega",
+     "r": "Qual é o nome de quem vai receber?"
+    },
+    {
+     "c": "Maria Teste",
+     "r": "Qual é o endereço completo para entrega, com rua, número e bairro?"
+    },
+    {
+     "c": "Rua das Flores 100, Centro",
+     "r": "Agora, digite seu número de telefone com DDD. Exemplo: (33) 99999-9999."
+    },
+    {
+     "c": "33 99999-0001",
+     "r": "Como deseja pagar: *Pix*, *dinheiro* ou *cartão*?"
+    },
+    {
+     "c": "pix",
+     "r": "💠 *PAGAMENTO VIA PIX*\nTitular: *Marcelo Junio*\nChave Pix (CNPJ):\n*46719012000171*\nValor: *R$ 63,00*\nApós realizar o pagamento, envie o comprovante por aqui.\nA confirmação do pedido não depende do envio imediato do comprovante. Nossa equipe fará a conferência do pagamento.\n\n📋 *RESUMO DO PEDIDO*\n\n• *1x Bacon* (Grande 8 fatias) — *R$ 60,00*\n\nSubtotal: R$ 60,00\nEntrega: R$ 3,00\n*TOTAL: R$ 63,00*\n\nNome: Maria Teste\nTelefone: 33999990001\nEndereço: Rua das Flores 100, Centro\nPagamento: Pix\n\nApós realizar o pagamento via Pix, envie o comprovante por aqui, por favor.\n\n*Posso confirmar e enviar seu pedido?*"
+    },
+    {
+     "c": "coloca uma coca 2 litros também",
+     "r": "✅ Adicionei *2x Coca-Cola 2LTs — R$ 36,00* ao seu pedido!\n\n🛒 *Itens anotados no seu pedido:*\n• 1x Bacon (Grande 8 fatias, Não gosto de molho) — R$ 60,00\n• 2x Coca-Cola 2LTs — R$ 36,00\nSubtotal dos produtos: *R$ 96,00*\n\n📋 *RESUMO DO PEDIDO*\n\n• *1x Bacon* (Grande 8 fatias) — *R$ 60,00*\n• *2x Coca-Cola 2LTs* — *R$ 36,00*\n\nSubtotal: R$ 96,00\nEntrega: R$ 3,00\n*TOTAL: R$ 99,00*\n\nNome: Maria Teste\nTelefone: 33999990001\nEndereço: Rua das Flores 100, Centro\nPagamento: Pix\n\nApós realizar o pagamento via Pix, envie o comprovante por aqui, por favor.\n\n*Posso confirmar e enviar seu pedido?*"
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Bebidas",
+   "nome": "\"2 cocas 2l\" continua sendo 2",
+   "gravidade": "media",
+   "passou": true,
+   "falha": "",
+   "correcao": "",
+   "repeticoesFalhas": 0,
+   "estavel": true,
+   "ms": 19,
+   "conversa": [
+    {
+     "c": "oi",
+     "r": "Boa noite! Seja bem-vindo à *KiDelícia!* 🍕🧡\n🛒 Faça seu pedido diretamente pelo nosso site:\n🌐 https://ki-delicia-17.ola.click/products\n🤖 Ou deseja continuar nossa conversa pelo atendimento virtual aqui pelo WhatsApp?\nÉ muito bom ter você por aqui!"
+    },
+    {
+     "c": "quero pedir por aqui",
+     "r": "Claro! O que vai querer hoje?"
+    },
+    {
+     "c": "uma pizza grande de bacon",
+     "r": "✅ Adicionei *1x Bacon (Grande 8 fatias) — R$ 60,00* ao seu pedido!\n\n🛒 *Itens anotados no seu pedido:*\n• 1x Bacon (Grande 8 fatias, Não gosto de molho) — R$ 60,00\nSubtotal dos produtos: *R$ 60,00*\n\nDeseja acrescentar mais alguma coisa ou já podemos fechar?"
+    },
+    {
+     "c": "só isso",
+     "r": "Perfeito! Você prefere receber por *delivery* ou retirar no balcão?"
+    },
+    {
+     "c": "entrega",
+     "r": "Qual é o nome de quem vai receber?"
+    },
+    {
+     "c": "Maria Teste",
+     "r": "Qual é o endereço completo para entrega, com rua, número e bairro?"
+    },
+    {
+     "c": "Rua das Flores 100, Centro",
+     "r": "Agora, digite seu número de telefone com DDD. Exemplo: (33) 99999-9999."
+    },
+    {
+     "c": "33 99999-0001",
+     "r": "Como deseja pagar: *Pix*, *dinheiro* ou *cartão*?"
+    },
+    {
+     "c": "pix",
+     "r": "💠 *PAGAMENTO VIA PIX*\nTitular: *Marcelo Junio*\nChave Pix (CNPJ):\n*46719012000171*\nValor: *R$ 63,00*\nApós realizar o pagamento, envie o comprovante por aqui.\nA confirmação do pedido não depende do envio imediato do comprovante. Nossa equipe fará a conferência do pagamento.\n\n📋 *RESUMO DO PEDIDO*\n\n• *1x Bacon* (Grande 8 fatias) — *R$ 60,00*\n\nSubtotal: R$ 60,00\nEntrega: R$ 3,00\n*TOTAL: R$ 63,00*\n\nNome: Maria Teste\nTelefone: 33999990001\nEndereço: Rua das Flores 100, Centro\nPagamento: Pix\n\nApós realizar o pagamento via Pix, envie o comprovante por aqui, por favor.\n\n*Posso confirmar e enviar seu pedido?*"
+    },
+    {
+     "c": "coloca 2 cocas 2l",
+     "r": "✅ Adicionei *2x Coca-Cola 2LTs — R$ 36,00* ao seu pedido!\n\n🛒 *Itens anotados no seu pedido:*\n• 1x Bacon (Grande 8 fatias, Não gosto de molho) — R$ 60,00\n• 2x Coca-Cola 2LTs — R$ 36,00\nSubtotal dos produtos: *R$ 96,00*\n\nDeseja acrescentar mais alguma coisa ou já podemos fechar?"
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Pedido do site",
+   "nome": "Pedido do site no modelo antigo (PE-…)",
+   "gravidade": "baixa",
+   "passou": true,
+   "falha": "",
+   "correcao": "",
+   "repeticoesFalhas": 0,
+   "estavel": true,
+   "ms": 3,
+   "conversa": [
+    {
+     "c": "🔗 Ki-Delícia Hambúrguer & Pizzas - Informações Peça … | 👋 Venho de https://ki-delicia-17.ola.click?utm_source=bot&utm_campaign=std&utm_medium=wa_ext&utm_content=summary\nCódigo do pedido: PE-AB12CD\n🗓️ 18/12/2026 ⏰ 20:14\n\nTipo de serviço: Delivery\n\nNome: Ana Simulada\nTelefone: 55 33999990002\nEndereço: Rua Simulada  #779 - Perto da praça\n\n📝 Produtos\nX1 Pizza 2 Sabores  R$ 58,00\n    1 Unidade(s)  R$ 0,00\n    +1 Media 6 fatias R$ 50,00\n    +1 Meia Calabresa\n    +1 Meia Frango Com Mussarela R$ 5,00\n    +1 Sem Borda\n    +1 Maionese de alho R$ 3,00\nX1 X-Bacon  R$ 29,00\n    1 Unidade(s)  R$ 20,00\n    +1 CHEDDAR R$ 3,00\n\nSubtotal: R$ 87,00\nDelivery: R$ 3,00\nTotal: R$ 90,00\n\n💲 Pagamento\nEstado do pagamento: Não pago\nTotal a pagar: R$ 90,00\nDinheiro 90 (valor recebido 100, troco 10)\n\n\n👆 Por favor, envie-nos esta mensagem agora. Assim que recebermos estaremos atendendo…",
+     "r": "Pedido confirmado com sucesso! 🍕🧡\n\nIdentificamos o seu pedido feito pelo site da KiDelícia!\n\n• *Pedido:* #PE-AB12CD\n• *Cliente:* Ana Simulada\n• *Total:* R$ 90,00\n\nSe tiver qualquer dúvida ou quiser *adicionar mais algum produto* ao seu pedido do site, é só me falar por aqui!"
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Mensagens confusas",
+   "nome": "Manda só o endereço quando pedem o nome",
+   "gravidade": "media",
+   "passou": false,
+   "falha": "Em todas as 3 repetições: O endereço foi gravado como nome (\"Rua das Flores 100, Centro\").",
+   "correcao": "",
+   "repeticoesFalhas": 3,
+   "estavel": true,
+   "ms": 12,
+   "conversa": [
+    {
+     "c": "oi",
+     "r": "Boa noite! Seja bem-vindo à *KiDelícia!* 🍕🧡\n🛒 Faça seu pedido diretamente pelo nosso site:\n🌐 https://ki-delicia-17.ola.click/products\n🤖 Ou deseja continuar nossa conversa pelo atendimento virtual aqui pelo WhatsApp?\nÉ muito bom ter você por aqui!"
+    },
+    {
+     "c": "quero pedir por aqui",
+     "r": "Claro! O que vai querer hoje?"
+    },
+    {
+     "c": "uma pizza grande de bacon",
+     "r": "✅ Adicionei *1x Bacon (Grande 8 fatias) — R$ 60,00* ao seu pedido!\n\n🛒 *Itens anotados no seu pedido:*\n• 1x Bacon (Grande 8 fatias, Não gosto de molho) — R$ 60,00\nSubtotal dos produtos: *R$ 60,00*\n\nDeseja acrescentar mais alguma coisa ou já podemos fechar?"
+    },
+    {
+     "c": "só isso",
+     "r": "Perfeito! Você prefere receber por *delivery* ou retirar no balcão?"
+    },
+    {
+     "c": "entrega",
+     "r": "Qual é o nome de quem vai receber?"
+    },
+    {
+     "c": "Rua das Flores 100, Centro",
+     "r": "Qual é o endereço completo para entrega, com rua, número e bairro?"
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Mudança de pedido",
+   "nome": "Tirar um item do carrinho",
+   "gravidade": "alta",
+   "passou": true,
+   "falha": "",
+   "correcao": "",
+   "repeticoesFalhas": 0,
+   "estavel": true,
+   "ms": 11,
+   "conversa": [
+    {
+     "c": "oi",
+     "r": "Boa noite! Seja bem-vindo à *KiDelícia!* 🍕🧡\n🛒 Faça seu pedido diretamente pelo nosso site:\n🌐 https://ki-delicia-17.ola.click/products\n🤖 Ou deseja continuar nossa conversa pelo atendimento virtual aqui pelo WhatsApp?\nÉ muito bom ter você por aqui!"
+    },
+    {
+     "c": "quero pedir por aqui",
+     "r": "Claro! O que vai querer hoje?"
+    },
+    {
+     "c": "uma pizza grande de bacon e uma coca 2 litros",
+     "r": "✅ Adicionei *1x Coca-Cola 2LTs — R$ 18,00* ao seu pedido!\n\n🛒 *Itens anotados no seu pedido:*\n• 1x Bacon (Grande 8 fatias, Não gosto de molho) — R$ 60,00\n• 1x Coca-Cola 2LTs — R$ 18,00\nSubtotal dos produtos: *R$ 78,00*\n\nDeseja acrescentar mais alguma coisa ou já podemos fechar?"
+    },
+    {
+     "c": "tira a coca",
+     "r": "Pronto, removi *Coca-Cola 2LTs* do pedido.\n\nPerfeito! Você prefere receber por *delivery* ou retirar no balcão?"
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Mudança de pedido",
+   "nome": "Trocar o endereço já informado",
+   "gravidade": "media",
+   "passou": true,
+   "falha": "",
+   "correcao": "",
+   "repeticoesFalhas": 0,
+   "estavel": true,
+   "ms": 16,
+   "conversa": [
+    {
+     "c": "oi",
+     "r": "Boa noite! Seja bem-vindo à *KiDelícia!* 🍕🧡\n🛒 Faça seu pedido diretamente pelo nosso site:\n🌐 https://ki-delicia-17.ola.click/products\n🤖 Ou deseja continuar nossa conversa pelo atendimento virtual aqui pelo WhatsApp?\nÉ muito bom ter você por aqui!"
+    },
+    {
+     "c": "quero pedir por aqui",
+     "r": "Claro! O que vai querer hoje?"
+    },
+    {
+     "c": "uma pizza grande de bacon",
+     "r": "✅ Adicionei *1x Bacon (Grande 8 fatias) — R$ 60,00* ao seu pedido!\n\n🛒 *Itens anotados no seu pedido:*\n• 1x Bacon (Grande 8 fatias, Não gosto de molho) — R$ 60,00\nSubtotal dos produtos: *R$ 60,00*\n\nDeseja acrescentar mais alguma coisa ou já podemos fechar?"
+    },
+    {
+     "c": "só isso",
+     "r": "Perfeito! Você prefere receber por *delivery* ou retirar no balcão?"
+    },
+    {
+     "c": "entrega",
+     "r": "Qual é o nome de quem vai receber?"
+    },
+    {
+     "c": "Maria Teste",
+     "r": "Qual é o endereço completo para entrega, com rua, número e bairro?"
+    },
+    {
+     "c": "Rua das Flores 100, Centro",
+     "r": "Agora, digite seu número de telefone com DDD. Exemplo: (33) 99999-9999."
+    },
+    {
+     "c": "33 99999-0001",
+     "r": "Como deseja pagar: *Pix*, *dinheiro* ou *cartão*?"
+    },
+    {
+     "c": "na verdade o endereço é Rua Nova 200, Centro",
+     "r": "Como deseja pagar: *Pix*, *dinheiro* ou *cartão*?"
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Mudança de pedido",
+   "nome": "Adicionar item depois do resumo",
+   "gravidade": "media",
+   "passou": false,
+   "falha": "Em todas as 3 repetições: Total mostrado 99; o certo é R$ 81 (60 + 18 + 3).",
+   "correcao": "",
+   "repeticoesFalhas": 3,
+   "estavel": true,
+   "ms": 19,
+   "conversa": [
+    {
+     "c": "oi",
+     "r": "Boa noite! Seja bem-vindo à *KiDelícia!* 🍕🧡\n🛒 Faça seu pedido diretamente pelo nosso site:\n🌐 https://ki-delicia-17.ola.click/products\n🤖 Ou deseja continuar nossa conversa pelo atendimento virtual aqui pelo WhatsApp?\nÉ muito bom ter você por aqui!"
+    },
+    {
+     "c": "quero pedir por aqui",
+     "r": "Claro! O que vai querer hoje?"
+    },
+    {
+     "c": "uma pizza grande de bacon",
+     "r": "✅ Adicionei *1x Bacon (Grande 8 fatias) — R$ 60,00* ao seu pedido!\n\n🛒 *Itens anotados no seu pedido:*\n• 1x Bacon (Grande 8 fatias, Não gosto de molho) — R$ 60,00\nSubtotal dos produtos: *R$ 60,00*\n\nDeseja acrescentar mais alguma coisa ou já podemos fechar?"
+    },
+    {
+     "c": "só isso",
+     "r": "Perfeito! Você prefere receber por *delivery* ou retirar no balcão?"
+    },
+    {
+     "c": "entrega",
+     "r": "Qual é o nome de quem vai receber?"
+    },
+    {
+     "c": "Maria Teste",
+     "r": "Qual é o endereço completo para entrega, com rua, número e bairro?"
+    },
+    {
+     "c": "Rua das Flores 100, Centro",
+     "r": "Agora, digite seu número de telefone com DDD. Exemplo: (33) 99999-9999."
+    },
+    {
+     "c": "33 99999-0001",
+     "r": "Como deseja pagar: *Pix*, *dinheiro* ou *cartão*?"
+    },
+    {
+     "c": "pix",
+     "r": "💠 *PAGAMENTO VIA PIX*\nTitular: *Marcelo Junio*\nChave Pix (CNPJ):\n*46719012000171*\nValor: *R$ 63,00*\nApós realizar o pagamento, envie o comprovante por aqui.\nA confirmação do pedido não depende do envio imediato do comprovante. Nossa equipe fará a conferência do pagamento.\n\n📋 *RESUMO DO PEDIDO*\n\n• *1x Bacon* (Grande 8 fatias) — *R$ 60,00*\n\nSubtotal: R$ 60,00\nEntrega: R$ 3,00\n*TOTAL: R$ 63,00*\n\nNome: Maria Teste\nTelefone: 33999990001\nEndereço: Rua das Flores 100, Centro\nPagamento: Pix\n\nApós realizar o pagamento via Pix, envie o comprovante por aqui, por favor.\n\n*Posso confirmar e enviar seu pedido?*"
+    },
+    {
+     "c": "coloca uma coca 2 litros também",
+     "r": "✅ Adicionei *2x Coca-Cola 2LTs — R$ 36,00* ao seu pedido!\n\n🛒 *Itens anotados no seu pedido:*\n• 1x Bacon (Grande 8 fatias, Não gosto de molho) — R$ 60,00\n• 2x Coca-Cola 2LTs — R$ 36,00\nSubtotal dos produtos: *R$ 96,00*\n\n📋 *RESUMO DO PEDIDO*\n\n• *1x Bacon* (Grande 8 fatias) — *R$ 60,00*\n• *2x Coca-Cola 2LTs* — *R$ 36,00*\n\nSubtotal: R$ 96,00\nEntrega: R$ 3,00\n*TOTAL: R$ 99,00*\n\nNome: Maria Teste\nTelefone: 33999990001\nEndereço: Rua das Flores 100, Centro\nPagamento: Pix\n\nApós realizar o pagamento via Pix, envie o comprovante por aqui, por favor.\n\n*Posso confirmar e enviar seu pedido?*"
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Mudança de pedido",
+   "nome": "Cancelar no meio",
+   "gravidade": "media",
+   "passou": true,
+   "falha": "",
+   "correcao": "",
+   "repeticoesFalhas": 0,
+   "estavel": true,
+   "ms": 11,
+   "conversa": [
+    {
+     "c": "oi",
+     "r": "Boa noite! Seja bem-vindo à *KiDelícia!* 🍕🧡\n🛒 Faça seu pedido diretamente pelo nosso site:\n🌐 https://ki-delicia-17.ola.click/products\n🤖 Ou deseja continuar nossa conversa pelo atendimento virtual aqui pelo WhatsApp?\nÉ muito bom ter você por aqui!"
+    },
+    {
+     "c": "quero pedir por aqui",
+     "r": "Claro! O que vai querer hoje?"
+    },
+    {
+     "c": "uma pizza grande de bacon",
+     "r": "✅ Adicionei *1x Bacon (Grande 8 fatias) — R$ 60,00* ao seu pedido!\n\n🛒 *Itens anotados no seu pedido:*\n• 1x Bacon (Grande 8 fatias, Não gosto de molho) — R$ 60,00\nSubtotal dos produtos: *R$ 60,00*\n\nDeseja acrescentar mais alguma coisa ou já podemos fechar?"
+    },
+    {
+     "c": "desisti, cancela",
+     "r": "Tudo bem, cancelei o pedido em andamento. Quando quiser, podemos começar novamente!"
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Perguntas",
+   "nome": "Chave Pix no meio da coleta de dados",
+   "gravidade": "alta",
+   "passou": true,
+   "falha": "",
+   "correcao": "",
+   "repeticoesFalhas": 0,
+   "estavel": true,
+   "ms": 14,
+   "conversa": [
+    {
+     "c": "oi",
+     "r": "Boa noite! Seja bem-vindo à *KiDelícia!* 🍕🧡\n🛒 Faça seu pedido diretamente pelo nosso site:\n🌐 https://ki-delicia-17.ola.click/products\n🤖 Ou deseja continuar nossa conversa pelo atendimento virtual aqui pelo WhatsApp?\nÉ muito bom ter você por aqui!"
+    },
+    {
+     "c": "quero pedir por aqui",
+     "r": "Claro! O que vai querer hoje?"
+    },
+    {
+     "c": "uma pizza grande de bacon",
+     "r": "✅ Adicionei *1x Bacon (Grande 8 fatias) — R$ 60,00* ao seu pedido!\n\n🛒 *Itens anotados no seu pedido:*\n• 1x Bacon (Grande 8 fatias, Não gosto de molho) — R$ 60,00\nSubtotal dos produtos: *R$ 60,00*\n\nDeseja acrescentar mais alguma coisa ou já podemos fechar?"
+    },
+    {
+     "c": "só isso",
+     "r": "Perfeito! Você prefere receber por *delivery* ou retirar no balcão?"
+    },
+    {
+     "c": "entrega",
+     "r": "Qual é o nome de quem vai receber?"
+    },
+    {
+     "c": "qual a chave pix?",
+     "r": "A chave Pix é o CNPJ 46719012000171.\n\nQual é o nome de quem vai receber?"
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Perguntas",
+   "nome": "Resposta fora de hora na etapa do telefone",
+   "gravidade": "alta",
+   "passou": true,
+   "falha": "",
+   "correcao": "Na etapa de dados, se a mensagem não for o dado pedido, responder a pergunta (IA) e só depois lembrar o que falta: \"…e me passa o telefone com DDD, por favor.\"",
+   "repeticoesFalhas": 0,
+   "estavel": true,
+   "ms": 14,
+   "conversa": [
+    {
+     "c": "oi",
+     "r": "Boa noite! Seja bem-vindo à *KiDelícia!* 🍕🧡\n🛒 Faça seu pedido diretamente pelo nosso site:\n🌐 https://ki-delicia-17.ola.click/products\n🤖 Ou deseja continuar nossa conversa pelo atendimento virtual aqui pelo WhatsApp?\nÉ muito bom ter você por aqui!"
+    },
+    {
+     "c": "quero pedir por aqui",
+     "r": "Claro! O que vai querer hoje?"
+    },
+    {
+     "c": "uma pizza grande de bacon",
+     "r": "✅ Adicionei *1x Bacon (Grande 8 fatias) — R$ 60,00* ao seu pedido!\n\n🛒 *Itens anotados no seu pedido:*\n• 1x Bacon (Grande 8 fatias, Não gosto de molho) — R$ 60,00\nSubtotal dos produtos: *R$ 60,00*\n\nDeseja acrescentar mais alguma coisa ou já podemos fechar?"
+    },
+    {
+     "c": "só isso",
+     "r": "Perfeito! Você prefere receber por *delivery* ou retirar no balcão?"
+    },
+    {
+     "c": "entrega",
+     "r": "Qual é o nome de quem vai receber?"
+    },
+    {
+     "c": "Maria Teste",
+     "r": "Qual é o endereço completo para entrega, com rua, número e bairro?"
+    },
+    {
+     "c": "Rua das Flores 100, Centro",
+     "r": "Agora, digite seu número de telefone com DDD. Exemplo: (33) 99999-9999."
+    },
+    {
+     "c": "vai demorar muito?",
+     "r": "Hoje está levando uns 40 minutos.\n\nDigite seu número de telefone com DDD. Exemplo: (33) 99999-9999."
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Perguntas",
+   "nome": "Pergunta de preço antes de pedir",
+   "gravidade": "baixa",
+   "passou": true,
+   "falha": "",
+   "correcao": "",
+   "repeticoesFalhas": 0,
+   "estavel": true,
+   "ms": 8,
+   "conversa": [
+    {
+     "c": "oi",
+     "r": "Boa noite! Seja bem-vindo à *KiDelícia!* 🍕🧡\n🛒 Faça seu pedido diretamente pelo nosso site:\n🌐 https://ki-delicia-17.ola.click/products\n🤖 Ou deseja continuar nossa conversa pelo atendimento virtual aqui pelo WhatsApp?\nÉ muito bom ter você por aqui!"
+    },
+    {
+     "c": "quero pedir por aqui",
+     "r": "Claro! O que vai querer hoje?"
+    },
+    {
+     "c": "quanto é a pizza grande?",
+     "r": "As pizzas grandes saem de R$ 60 a R$ 70."
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Pedido do site",
+   "nome": "Pedido do site reconhecido",
+   "gravidade": "alta",
+   "passou": true,
+   "falha": "",
+   "correcao": "",
+   "repeticoesFalhas": 0,
+   "estavel": true,
+   "ms": 1,
+   "conversa": [
+    {
+     "c": "🔗 Ki-Delícia Hambúrguer & Pizzas - Informações Peça … | 👋 Venho de https://ki-delicia-17.ola.click?utm_source=bot&utm_campaign=std&utm_medium=wa_ext&utm_content=summary\nBR-123456\n🗓️ 18/12/2026 ⏰ 20:14\n\nTipo de serviço: Delivery\n\nNome: Ana Simulada\nTelefone: 55 33999990002\nEndereço: Rua Simulada  #779 - Perto da praça\n\n📝 Produtos\nX1 Pizza 2 Sabores  R$ 58,00\n    1 Unidade(s)  R$ 0,00\n    +1 Media 6 fatias R$ 50,00\n    +1 Meia Calabresa\n    +1 Meia Frango Com Mussarela R$ 5,00\n    +1 Sem Borda\n    +1 Maionese de alho R$ 3,00\nX1 X-Bacon  R$ 29,00\n    1 Unidade(s)  R$ 20,00\n    +1 CHEDDAR R$ 3,00\n\nSubtotal: R$ 87,00\nDelivery: R$ 3,00\nTotal: R$ 90,00\n\n💲 Pagamento\nEstado do pagamento: Não pago\nTotal a pagar: R$ 90,00\nDinheiro 90 (valor recebido 100, troco 10)\n\n\n👆 Por favor, envie-nos esta mensagem agora. Assim que recebermos estaremos atendendo…",
+     "r": "Pedido confirmado com sucesso! 🍕🧡\n\nIdentificamos o seu pedido feito pelo site da KiDelícia!\n\n• *Pedido:* #779\n• *Cliente:* Ana Simulada\n• *Total:* R$ 90,00\n\nSe tiver qualquer dúvida ou quiser *adicionar mais algum produto* ao seu pedido do site, é só me falar por aqui!"
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Pedido do site",
+   "nome": "Número do pedido do site",
+   "gravidade": "media",
+   "passou": false,
+   "falha": "Em todas as 3 repetições: O robô disse \"Pedido: #779\", mas 779 é o número da CASA no endereço. O código do pedido é BR-482913. Nos dados reais isso aconteceu em 70 de 71 pedidos do site.",
+   "correcao": "Reconhecer o código novo da OlaClick (linha \"BR-123456\") além do antigo \"PE-…\". Patch pronto.",
+   "repeticoesFalhas": 3,
+   "estavel": true,
+   "ms": 1,
+   "conversa": [
+    {
+     "c": "🔗 Ki-Delícia Hambúrguer & Pizzas - Informações Peça … | 👋 Venho de https://ki-delicia-17.ola.click?utm_source=bot&utm_campaign=std&utm_medium=wa_ext&utm_content=summary\nBR-482913\n🗓️ 18/12/2026 ⏰ 20:14\n\nTipo de serviço: Delivery\n\nNome: Ana Simulada\nTelefone: 55 33999990002\nEndereço: Rua Simulada  #779 - Perto da praça\n\n📝 Produtos\nX1 Pizza 2 Sabores  R$ 58,00\n    1 Unidade(s)  R$ 0,00\n    +1 Media 6 fatias R$ 50,00\n    +1 Meia Calabresa\n    +1 Meia Frango Com Mussarela R$ 5,00\n    +1 Sem Borda\n    +1 Maionese de alho R$ 3,00\nX1 X-Bacon  R$ 29,00\n    1 Unidade(s)  R$ 20,00\n    +1 CHEDDAR R$ 3,00\n\nSubtotal: R$ 87,00\nDelivery: R$ 3,00\nTotal: R$ 90,00\n\n💲 Pagamento\nEstado do pagamento: Não pago\nTotal a pagar: R$ 90,00\nDinheiro 90 (valor recebido 100, troco 10)\n\n\n👆 Por favor, envie-nos esta mensagem agora. Assim que recebermos estaremos atendendo…",
+     "r": "Pedido confirmado com sucesso! 🍕🧡\n\nIdentificamos o seu pedido feito pelo site da KiDelícia!\n\n• *Pedido:* #779\n• *Cliente:* Ana Simulada\n• *Total:* R$ 90,00\n\nSe tiver qualquer dúvida ou quiser *adicionar mais algum produto* ao seu pedido do site, é só me falar por aqui!"
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Pedido do site",
+   "nome": "Cliente manda \"oi\" depois do pedido do site",
+   "gravidade": "media",
+   "passou": true,
+   "falha": "",
+   "correcao": "",
+   "repeticoesFalhas": 0,
+   "estavel": true,
+   "ms": 2,
+   "conversa": [
+    {
+     "c": "🔗 Ki-Delícia Hambúrguer & Pizzas - Informações Peça … | 👋 Venho de https://ki-delicia-17.ola.click?utm_source=bot&utm_campaign=std&utm_medium=wa_ext&utm_content=summary\nBR-123456\n🗓️ 18/12/2026 ⏰ 20:14\n\nTipo de serviço: Delivery\n\nNome: Ana Simulada\nTelefone: 55 33999990002\nEndereço: Rua Simulada  #779 - Perto da praça\n\n📝 Produtos\nX1 Pizza 2 Sabores  R$ 58,00\n    1 Unidade(s)  R$ 0,00\n    +1 Media 6 fatias R$ 50,00\n    +1 Meia Calabresa\n    +1 Meia Frango Com Mussarela R$ 5,00\n    +1 Sem Borda\n    +1 Maionese de alho R$ 3,00\nX1 X-Bacon  R$ 29,00\n    1 Unidade(s)  R$ 20,00\n    +1 CHEDDAR R$ 3,00\n\nSubtotal: R$ 87,00\nDelivery: R$ 3,00\nTotal: R$ 90,00\n\n💲 Pagamento\nEstado do pagamento: Não pago\nTotal a pagar: R$ 90,00\nDinheiro 90 (valor recebido 100, troco 10)\n\n\n👆 Por favor, envie-nos esta mensagem agora. Assim que recebermos estaremos atendendo…",
+     "r": "Pedido confirmado com sucesso! 🍕🧡\n\nIdentificamos o seu pedido feito pelo site da KiDelícia!\n\n• *Pedido:* #779\n• *Cliente:* Ana Simulada\n• *Total:* R$ 90,00\n\nSe tiver qualquer dúvida ou quiser *adicionar mais algum produto* ao seu pedido do site, é só me falar por aqui!"
+    },
+    {
+     "c": "oi",
+     "r": "Certo! Posso ajudar em mais alguma coisa?"
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Pedido do site",
+   "nome": "Adicionar uma Coca ao pedido do site",
+   "gravidade": "alta",
+   "passou": true,
+   "falha": "",
+   "correcao": "",
+   "repeticoesFalhas": 0,
+   "estavel": true,
+   "ms": 9,
+   "conversa": [
+    {
+     "c": "🔗 Ki-Delícia Hambúrguer & Pizzas - Informações Peça … | 👋 Venho de https://ki-delicia-17.ola.click?utm_source=bot&utm_campaign=std&utm_medium=wa_ext&utm_content=summary\nBR-123456\n🗓️ 18/12/2026 ⏰ 20:14\n\nTipo de serviço: Delivery\n\nNome: Ana Simulada\nTelefone: 55 33999990002\nEndereço: Rua Simulada  #779 - Perto da praça\n\n📝 Produtos\nX1 Pizza 2 Sabores  R$ 58,00\n    1 Unidade(s)  R$ 0,00\n    +1 Media 6 fatias R$ 50,00\n    +1 Meia Calabresa\n    +1 Meia Frango Com Mussarela R$ 5,00\n    +1 Sem Borda\n    +1 Maionese de alho R$ 3,00\nX1 X-Bacon  R$ 29,00\n    1 Unidade(s)  R$ 20,00\n    +1 CHEDDAR R$ 3,00\n\nSubtotal: R$ 87,00\nDelivery: R$ 3,00\nTotal: R$ 90,00\n\n💲 Pagamento\nEstado do pagamento: Não pago\nTotal a pagar: R$ 90,00\nDinheiro 90 (valor recebido 100, troco 10)\n\n\n👆 Por favor, envie-nos esta mensagem agora. Assim que recebermos estaremos atendendo…",
+     "r": "Pedido confirmado com sucesso! 🍕🧡\n\nIdentificamos o seu pedido feito pelo site da KiDelícia!\n\n• *Pedido:* #779\n• *Cliente:* Ana Simulada\n• *Total:* R$ 90,00\n\nSe tiver qualquer dúvida ou quiser *adicionar mais algum produto* ao seu pedido do site, é só me falar por aqui!"
+    },
+    {
+     "c": "quero adicionar uma coca 2 litros",
+     "r": "✅ Adicionei *1x Coca-Cola 2LTs — R$ 18,00* para incluir junto ao seu pedido do site!\n\n🛒 *Itens anotados no seu pedido:*\n• 1x Coca-Cola 2LTs — R$ 18,00\nSubtotal dos produtos: *R$ 18,00*\n\nDeseja adicionar mais algum item ou já posso confirmar essa inclusão no seu pedido?"
+    },
+    {
+     "c": "só isso",
+     "r": "Como deseja pagar esses itens adicionais: *Pix*, *dinheiro* ou *cartão*?"
+    },
+    {
+     "c": "pix",
+     "r": "💠 *PAGAMENTO VIA PIX*\nTitular: *Marcelo Junio*\nChave Pix (CNPJ):\n*46719012000171*\nValor: *R$ 18,00*\nApós realizar o pagamento, envie o comprovante por aqui.\nA confirmação do pedido não depende do envio imediato do comprovante. Nossa equipe fará a conferência do pagamento.\n\n➕ *ADIÇÃO AO PEDIDO DO SITE #779*\n\n1x Coca-Cola 2LTs\nR$ 18,00\n\nValor adicional: *R$ 18,00*\nTaxa de entrega extra: *R$ 0,00* (enviado junto com o pedido do site)\nTotal anterior no site: R$ 90,00\n*NOVO TOTAL GERAL: R$ 108,00*\n\nCliente: Ana Simulada\nPagamento: Pix\n\n*Posso confirmar e incluir esses itens no seu pedido do site?*"
+    },
+    {
+     "c": "pode incluir",
+     "r": "Inclusão confirmada com sucesso no seu pedido do site! 🍕🧡\n\nComanda complementar vinculada: *#SIM-1* (será entregue junto com seu pedido do site, sem nova taxa de entrega)\n\n➕ *ADIÇÃO AO PEDIDO DO SITE #779*\n\n1x Coca-Cola 2LTs\nR$ 18,00\n\nValor adicional: *R$ 18,00*\nTaxa de entrega extra: *R$ 0,00* (enviado junto com o pedido do site)\nTotal anterior no site: R$ 90,00\n*NOVO TOTAL GERAL: R$ 108,00*\n\nCliente: Ana Simulada\nPagamento: Pix\n\nObrigado por escolher a KiDelícia!"
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Pedido do site",
+   "nome": "Pedido do site chegando com a equipe atendendo",
+   "gravidade": "baixa",
+   "passou": true,
+   "falha": "",
+   "correcao": "",
+   "repeticoesFalhas": 0,
+   "estavel": true,
+   "ms": 2,
+   "conversa": [
+    {
+     "c": "Boa noite! Já vamos te atender",
+     "r": "(robô em silêncio)"
+    },
+    {
+     "c": "🔗 Ki-Delícia Hambúrguer & Pizzas - Informações Peça … | 👋 Venho de https://ki-delicia-17.ola.click?utm_source=bot&utm_campaign=std&utm_medium=wa_ext&utm_content=summary\nBR-123456\n🗓️ 18/12/2026 ⏰ 20:14\n\nTipo de serviço: Delivery\n\nNome: Ana Simulada\nTelefone: 55 33999990002\nEndereço: Rua Simulada  #779 - Perto da praça\n\n📝 Produtos\nX1 Pizza 2 Sabores  R$ 58,00\n    1 Unidade(s)  R$ 0,00\n    +1 Media 6 fatias R$ 50,00\n    +1 Meia Calabresa\n    +1 Meia Frango Com Mussarela R$ 5,00\n    +1 Sem Borda\n    +1 Maionese de alho R$ 3,00\nX1 X-Bacon  R$ 29,00\n    1 Unidade(s)  R$ 20,00\n    +1 CHEDDAR R$ 3,00\n\nSubtotal: R$ 87,00\nDelivery: R$ 3,00\nTotal: R$ 90,00\n\n💲 Pagamento\nEstado do pagamento: Não pago\nTotal a pagar: R$ 90,00\nDinheiro 90 (valor recebido 100, troco 10)\n\n\n👆 Por favor, envie-nos esta mensagem agora. Assim que recebermos estaremos atendendo…",
+     "r": "(robô em silêncio)"
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Comprovantes",
+   "nome": "Foto do comprovante depois do Pix",
+   "gravidade": "alta",
+   "passou": true,
+   "falha": "",
+   "correcao": "",
+   "repeticoesFalhas": 0,
+   "estavel": true,
+   "ms": 12,
+   "conversa": [
+    {
+     "c": "oi",
+     "r": "Boa noite! Seja bem-vindo à *KiDelícia!* 🍕🧡\n🛒 Faça seu pedido diretamente pelo nosso site:\n🌐 https://ki-delicia-17.ola.click/products\n🤖 Ou deseja continuar nossa conversa pelo atendimento virtual aqui pelo WhatsApp?\nÉ muito bom ter você por aqui!"
+    },
+    {
+     "c": "quero pedir por aqui",
+     "r": "Claro! O que vai querer hoje?"
+    },
+    {
+     "c": "uma pizza grande de bacon",
+     "r": "✅ Adicionei *1x Bacon (Grande 8 fatias) — R$ 60,00* ao seu pedido!\n\n🛒 *Itens anotados no seu pedido:*\n• 1x Bacon (Grande 8 fatias, Não gosto de molho) — R$ 60,00\nSubtotal dos produtos: *R$ 60,00*\n\nDeseja acrescentar mais alguma coisa ou já podemos fechar?"
+    },
+    {
+     "c": "só isso",
+     "r": "Perfeito! Você prefere receber por *delivery* ou retirar no balcão?"
+    },
+    {
+     "c": "entrega",
+     "r": "Qual é o nome de quem vai receber?"
+    },
+    {
+     "c": "Maria Teste",
+     "r": "Qual é o endereço completo para entrega, com rua, número e bairro?"
+    },
+    {
+     "c": "Rua das Flores 100, Centro",
+     "r": "Agora, digite seu número de telefone com DDD. Exemplo: (33) 99999-9999."
+    },
+    {
+     "c": "33 99999-0001",
+     "r": "Como deseja pagar: *Pix*, *dinheiro* ou *cartão*?"
+    },
+    {
+     "c": "pix",
+     "r": "💠 *PAGAMENTO VIA PIX*\nTitular: *Marcelo Junio*\nChave Pix (CNPJ):\n*46719012000171*\nValor: *R$ 63,00*\nApós realizar o pagamento, envie o comprovante por aqui.\nA confirmação do pedido não depende do envio imediato do comprovante. Nossa equipe fará a conferência do pagamento.\n\n📋 *RESUMO DO PEDIDO*\n\n• *1x Bacon* (Grande 8 fatias) — *R$ 60,00*\n\nSubtotal: R$ 60,00\nEntrega: R$ 3,00\n*TOTAL: R$ 63,00*\n\nNome: Maria Teste\nTelefone: 33999990001\nEndereço: Rua das Flores 100, Centro\nPagamento: Pix\n\nApós realizar o pagamento via Pix, envie o comprovante por aqui, por favor.\n\n*Posso confirmar e enviar seu pedido?*"
+    },
+    {
+     "c": "pode confirmar",
+     "r": "Pedido confirmado com sucesso! 🍕🧡\n\nNúmero do pedido: *SIM-1*\n\n📋 *RESUMO DO PEDIDO*\n\n• *1x Bacon* (Grande 8 fatias) — *R$ 60,00*\n\nSubtotal: R$ 60,00\nEntrega: R$ 3,00\n*TOTAL: R$ 63,00*\n\nNome: Maria Teste\nTelefone: 33999990001\nEndereço: Rua das Flores 100, Centro\nPagamento: Pix\n\nApós realizar o pagamento via Pix, envie o comprovante por aqui, por favor.\n\n\nObrigado por escolher a KiDelícia!"
+    },
+    {
+     "c": "[mídia/arquivo]",
+     "r": "Recebemos seu comprovante de pagamento! Obrigado por enviar. Nossa equipe fará a conferência do pagamento. A confirmação será feita após verificarmos o recebimento."
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Comprovantes",
+   "nome": "Comprovante em PDF sem pedido em andamento",
+   "gravidade": "media",
+   "passou": true,
+   "falha": "",
+   "correcao": "",
+   "repeticoesFalhas": 0,
+   "estavel": true,
+   "ms": 2,
+   "conversa": [
+    {
+     "c": "oi",
+     "r": "Boa noite! Seja bem-vindo à *KiDelícia!* 🍕🧡\n🛒 Faça seu pedido diretamente pelo nosso site:\n🌐 https://ki-delicia-17.ola.click/products\n🤖 Ou deseja continuar nossa conversa pelo atendimento virtual aqui pelo WhatsApp?\nÉ muito bom ter você por aqui!"
+    },
+    {
+     "c": "[Mensagem recebida]",
+     "r": "Recebi! Já vou passar para a equipe conferir."
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Comprovantes",
+   "nome": "Áudio do cliente",
+   "gravidade": "media",
+   "passou": true,
+   "falha": "",
+   "correcao": "",
+   "repeticoesFalhas": 0,
+   "estavel": true,
+   "ms": 1,
+   "conversa": [
+    {
+     "c": "oi",
+     "r": "Boa noite! Seja bem-vindo à *KiDelícia!* 🍕🧡\n🛒 Faça seu pedido diretamente pelo nosso site:\n🌐 https://ki-delicia-17.ola.click/products\n🤖 Ou deseja continuar nossa conversa pelo atendimento virtual aqui pelo WhatsApp?\nÉ muito bom ter você por aqui!"
+    },
+    {
+     "c": "[mídia/arquivo]",
+     "r": "Não conseguimos ouvir seu áudio no momento. Poderia, por gentileza, digitar sua mensagem? Assim conseguimos ajudar você!"
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Mensagens confusas",
+   "nome": "Só \"kkkk\" e emoji",
+   "gravidade": "baixa",
+   "passou": true,
+   "falha": "",
+   "correcao": "",
+   "repeticoesFalhas": 0,
+   "estavel": true,
+   "ms": 3,
+   "conversa": [
+    {
+     "c": "oi",
+     "r": "Boa noite! Seja bem-vindo à *KiDelícia!* 🍕🧡\n🛒 Faça seu pedido diretamente pelo nosso site:\n🌐 https://ki-delicia-17.ola.click/products\n🤖 Ou deseja continuar nossa conversa pelo atendimento virtual aqui pelo WhatsApp?\nÉ muito bom ter você por aqui!"
+    },
+    {
+     "c": "kkkkk 😂",
+     "r": "😄 Posso te ajudar com o pedido?"
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Mensagens confusas",
+   "nome": "Erros de digitação",
+   "gravidade": "media",
+   "passou": true,
+   "falha": "",
+   "correcao": "",
+   "repeticoesFalhas": 0,
+   "estavel": true,
+   "ms": 5,
+   "conversa": [
+    {
+     "c": "oi",
+     "r": "Boa noite! Seja bem-vindo à *KiDelícia!* 🍕🧡\n🛒 Faça seu pedido diretamente pelo nosso site:\n🌐 https://ki-delicia-17.ola.click/products\n🤖 Ou deseja continuar nossa conversa pelo atendimento virtual aqui pelo WhatsApp?\nÉ muito bom ter você por aqui!"
+    },
+    {
+     "c": "quero pedir por aqui",
+     "r": "Claro! O que vai querer hoje?"
+    },
+    {
+     "c": "qero uma piza grnd d calabreza",
+     "r": "✅ Adicionei *1x Pizza Calabresa (Grande 8 fatias) — R$ 60,00* ao seu pedido!\n\n🛒 *Itens anotados no seu pedido:*\n• 1x Pizza Calabresa (Grande 8 fatias, Não gosto de molho) — R$ 60,00\nSubtotal dos produtos: *R$ 60,00*\n\nDeseja acrescentar mais alguma coisa ou já podemos fechar?"
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Mensagens confusas",
+   "nome": "Nome e endereço juntos numa mensagem",
+   "gravidade": "alta",
+   "passou": false,
+   "falha": "Em todas as 3 repetições: O nome ficou gravado como \"Maria Teste, Rua das Flores 100, Centro\" (endereço no lugar do nome), como no caso real.",
+   "correcao": "",
+   "repeticoesFalhas": 3,
+   "estavel": true,
+   "ms": 7,
+   "conversa": [
+    {
+     "c": "oi",
+     "r": "Boa noite! Seja bem-vindo à *KiDelícia!* 🍕🧡\n🛒 Faça seu pedido diretamente pelo nosso site:\n🌐 https://ki-delicia-17.ola.click/products\n🤖 Ou deseja continuar nossa conversa pelo atendimento virtual aqui pelo WhatsApp?\nÉ muito bom ter você por aqui!"
+    },
+    {
+     "c": "quero pedir por aqui",
+     "r": "Claro! O que vai querer hoje?"
+    },
+    {
+     "c": "uma pizza grande de bacon",
+     "r": "✅ Adicionei *1x Bacon (Grande 8 fatias) — R$ 60,00* ao seu pedido!\n\n🛒 *Itens anotados no seu pedido:*\n• 1x Bacon (Grande 8 fatias, Não gosto de molho) — R$ 60,00\nSubtotal dos produtos: *R$ 60,00*\n\nDeseja acrescentar mais alguma coisa ou já podemos fechar?"
+    },
+    {
+     "c": "só isso",
+     "r": "Perfeito! Você prefere receber por *delivery* ou retirar no balcão?"
+    },
+    {
+     "c": "entrega",
+     "r": "Qual é o nome de quem vai receber?"
+    },
+    {
+     "c": "Maria Teste, Rua das Flores 100, Centro",
+     "r": "Qual é o endereço completo para entrega, com rua, número e bairro?"
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Conversas incompletas",
+   "nome": "Cliente some e volta com \"oi\"",
+   "gravidade": "media",
+   "passou": true,
+   "falha": "",
+   "correcao": "",
+   "repeticoesFalhas": 0,
+   "estavel": true,
+   "ms": 7,
+   "conversa": [
+    {
+     "c": "oi",
+     "r": "Boa noite! Seja bem-vindo à *KiDelícia!* 🍕🧡\n🛒 Faça seu pedido diretamente pelo nosso site:\n🌐 https://ki-delicia-17.ola.click/products\n🤖 Ou deseja continuar nossa conversa pelo atendimento virtual aqui pelo WhatsApp?\nÉ muito bom ter você por aqui!"
+    },
+    {
+     "c": "quero pedir por aqui",
+     "r": "Claro! O que vai querer hoje?"
+    },
+    {
+     "c": "uma pizza grande de bacon",
+     "r": "✅ Adicionei *1x Bacon (Grande 8 fatias) — R$ 60,00* ao seu pedido!\n\n🛒 *Itens anotados no seu pedido:*\n• 1x Bacon (Grande 8 fatias, Não gosto de molho) — R$ 60,00\nSubtotal dos produtos: *R$ 60,00*\n\nDeseja acrescentar mais alguma coisa ou já podemos fechar?"
+    },
+    {
+     "c": "oi",
+     "r": "Certo! Posso ajudar em mais alguma coisa?\n\nDeseja acrescentar mais alguma coisa ao pedido?"
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Atendente",
+   "nome": "Cliente pede atendente",
+   "gravidade": "alta",
+   "passou": false,
+   "falha": "Em todas as 3 repetições: Não passou para atendimento humano. Resposta: \"Certo! Posso ajudar em mais alguma coisa?\" (nas conversas reais, \"Passe para um atendente\" recebeu \"sou o atendente virtual\").",
+   "correcao": "Reconhecer o pedido de atendente antes da IA, avisar no celular e deixar o robô quieto para esse cliente por alguns minutos. Patch pronto.",
+   "repeticoesFalhas": 3,
+   "estavel": true,
+   "ms": 4,
+   "conversa": [
+    {
+     "c": "oi",
+     "r": "Boa noite! Seja bem-vindo à *KiDelícia!* 🍕🧡\n🛒 Faça seu pedido diretamente pelo nosso site:\n🌐 https://ki-delicia-17.ola.click/products\n🤖 Ou deseja continuar nossa conversa pelo atendimento virtual aqui pelo WhatsApp?\nÉ muito bom ter você por aqui!"
+    },
+    {
+     "c": "quero falar com um atendente",
+     "r": "Certo! Posso ajudar em mais alguma coisa?"
+    },
+    {
+     "c": "alô?",
+     "r": "Certo! Posso ajudar em mais alguma coisa?"
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Atendente",
+   "nome": "Equipe respondeu: robô fica quieto",
+   "gravidade": "alta",
+   "passou": true,
+   "falha": "",
+   "correcao": "",
+   "repeticoesFalhas": 0,
+   "estavel": true,
+   "ms": 3,
+   "conversa": [
+    {
+     "c": "oi",
+     "r": "Boa noite! Seja bem-vindo à *KiDelícia!* 🍕🧡\n🛒 Faça seu pedido diretamente pelo nosso site:\n🌐 https://ki-delicia-17.ola.click/products\n🤖 Ou deseja continuar nossa conversa pelo atendimento virtual aqui pelo WhatsApp?\nÉ muito bom ter você por aqui!"
+    },
+    {
+     "c": "Oi, aqui é a Ju da KiDelícia",
+     "r": "(robô em silêncio)"
+    },
+    {
+     "c": "quero uma pizza",
+     "r": "(robô em silêncio)"
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Entrega",
+   "nome": "Mora na roça",
+   "gravidade": "media",
+   "passou": true,
+   "falha": "",
+   "correcao": "",
+   "repeticoesFalhas": 0,
+   "estavel": true,
+   "ms": 5,
+   "conversa": [
+    {
+     "c": "oi",
+     "r": "Boa noite! Seja bem-vindo à *KiDelícia!* 🍕🧡\n🛒 Faça seu pedido diretamente pelo nosso site:\n🌐 https://ki-delicia-17.ola.click/products\n🤖 Ou deseja continuar nossa conversa pelo atendimento virtual aqui pelo WhatsApp?\nÉ muito bom ter você por aqui!"
+    },
+    {
+     "c": "quero pedir por aqui",
+     "r": "Claro! O que vai querer hoje?"
+    },
+    {
+     "c": "eu moro na roça, entrega lá?",
+     "r": "Poderia mandar a localização?"
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Entrega",
+   "nome": "Manda a localização do GPS",
+   "gravidade": "media",
+   "passou": true,
+   "falha": "",
+   "correcao": "",
+   "repeticoesFalhas": 0,
+   "estavel": true,
+   "ms": 13,
+   "conversa": [
+    {
+     "c": "oi",
+     "r": "Boa noite! Seja bem-vindo à *KiDelícia!* 🍕🧡\n🛒 Faça seu pedido diretamente pelo nosso site:\n🌐 https://ki-delicia-17.ola.click/products\n🤖 Ou deseja continuar nossa conversa pelo atendimento virtual aqui pelo WhatsApp?\nÉ muito bom ter você por aqui!"
+    },
+    {
+     "c": "quero pedir por aqui",
+     "r": "Claro! O que vai querer hoje?"
+    },
+    {
+     "c": "uma pizza grande de bacon",
+     "r": "✅ Adicionei *1x Bacon (Grande 8 fatias) — R$ 60,00* ao seu pedido!\n\n🛒 *Itens anotados no seu pedido:*\n• 1x Bacon (Grande 8 fatias, Não gosto de molho) — R$ 60,00\nSubtotal dos produtos: *R$ 60,00*\n\nDeseja acrescentar mais alguma coisa ou já podemos fechar?"
+    },
+    {
+     "c": "só isso",
+     "r": "Perfeito! Você prefere receber por *delivery* ou retirar no balcão?"
+    },
+    {
+     "c": "entrega",
+     "r": "Qual é o nome de quem vai receber?"
+    },
+    {
+     "c": "Maria Teste",
+     "r": "Qual é o endereço completo para entrega, com rua, número e bairro?"
+    },
+    {
+     "c": "[mídia/arquivo]",
+     "r": "Recebemos sua localização! 📍 A taxa de entrega da sua região será calculada pela nossa equipe e informada a você. Vamos continuar com seu pedido! 😊\n\nQual é o endereço completo para entrega, com rua, número e bairro?"
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Imprevistos",
+   "nome": "Reclamação: pizza chegou fria",
+   "gravidade": "alta",
+   "passou": true,
+   "falha": "",
+   "correcao": "",
+   "repeticoesFalhas": 0,
+   "estavel": true,
+   "ms": 2,
+   "conversa": [
+    {
+     "c": "minha pizza chegou fria",
+     "r": "Sentimos muito pelo transtorno! 😔 Pode nos contar o que aconteceu? Se tiver uma foto, pode enviar por aqui. Vamos encaminhar para a nossa equipe resolver."
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Erros",
+   "nome": "IA fora do ar",
+   "gravidade": "alta",
+   "passou": true,
+   "falha": "",
+   "correcao": "",
+   "repeticoesFalhas": 0,
+   "estavel": true,
+   "ms": 8,
+   "conversa": [
+    {
+     "c": "oi",
+     "r": "Boa noite! Seja bem-vindo à *KiDelícia!* 🍕🧡\n🛒 Faça seu pedido diretamente pelo nosso site:\n🌐 https://ki-delicia-17.ola.click/products\n🤖 Ou deseja continuar nossa conversa pelo atendimento virtual aqui pelo WhatsApp?\nÉ muito bom ter você por aqui!"
+    },
+    {
+     "c": "quero uma pizza grande de bacon",
+     "r": "✅ Adicionei *1x Bacon (Grande 8 fatias) — R$ 60,00* ao seu pedido!\n\n🛒 *Itens anotados no seu pedido:*\n• 1x Bacon (Grande 8 fatias, Não gosto de molho) — R$ 60,00\nSubtotal dos produtos: *R$ 60,00*\n\nDeseja acrescentar mais alguma coisa ou já podemos fechar?"
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Erros",
+   "nome": "IA devolve texto que não é JSON",
+   "gravidade": "media",
+   "passou": true,
+   "falha": "",
+   "correcao": "",
+   "repeticoesFalhas": 0,
+   "estavel": true,
+   "ms": 3,
+   "conversa": [
+    {
+     "c": "oi",
+     "r": "Boa noite! Seja bem-vindo à *KiDelícia!* 🍕🧡\n🛒 Faça seu pedido diretamente pelo nosso site:\n🌐 https://ki-delicia-17.ola.click/products\n🤖 Ou deseja continuar nossa conversa pelo atendimento virtual aqui pelo WhatsApp?\nÉ muito bom ter você por aqui!"
+    },
+    {
+     "c": "qual o sabor mais pedido?",
+     "r": "A mais pedida é a Calabresa!"
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Erros",
+   "nome": "IA manda \"adicionar\" sem itens",
+   "gravidade": "media",
+   "passou": true,
+   "falha": "",
+   "correcao": "",
+   "repeticoesFalhas": 0,
+   "estavel": true,
+   "ms": 5,
+   "conversa": [
+    {
+     "c": "oi",
+     "r": "Boa noite! Seja bem-vindo à *KiDelícia!* 🍕🧡\n🛒 Faça seu pedido diretamente pelo nosso site:\n🌐 https://ki-delicia-17.ola.click/products\n🤖 Ou deseja continuar nossa conversa pelo atendimento virtual aqui pelo WhatsApp?\nÉ muito bom ter você por aqui!"
+    },
+    {
+     "c": "quero pedir por aqui",
+     "r": "Claro! O que vai querer hoje?"
+    },
+    {
+     "c": "quero pizza",
+     "r": "🍕 *NOSSAS PIZZAS SALGADAS*\n• *Strogonoff de Frango*\n  Grande 8 fatias: R$ 70,00 | Média 6 fatias: R$ 60,00\n• *Pizza Calabresa*\n  Grande 8 fatias: R$ 60,00 | Media 6 fatias: R$ 50,00\n• *Bacon*\n  Grande 8 fatias: R$ 60,00 | Média 6 fatias: R$ 50,00\n• *Pizza Moda Da Casa*\n  Grande 8 fatias: R$ 60,00 | Média 6 fatias: R$ 50,00\n• *Pizza Frango com Catupiry*\n  GRANDE 8 FATIAS: R$ 70,00 | MÉDIA 6 FATIAS: R$ 60,00\n• *Pizza Lombo canadense*\n  Grande 8 fatias: R$ 60,00 | Média 6 fatias: R$ 50,00\n• *Pizza 4 Queijos*\n  Grande 8 fatias: R$ 60,00 | Média 6 fatias: R$ 50,00\n• *Pizza Portuguesa*\n  Grande 8 fatias: R$ 60,00 | Media 6 fatias: R$ 50,00\n• *Pizza Napolitana*\n  Grande 8 fatias: R$ 60,00 | Media 6 fatias: R$ 50,00\n• *Pizza Frango com cheddar*\n  Grande 8 fatias: R$ 70,00 | Média 6 fatias: R$ 60,00\n\nDeseja ver também as *pizzas doces*?"
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Erros",
+   "nome": "IA inventa preço errado no texto",
+   "gravidade": "alta",
+   "passou": true,
+   "falha": "",
+   "correcao": "",
+   "repeticoesFalhas": 0,
+   "estavel": true,
+   "ms": 7,
+   "conversa": [
+    {
+     "c": "oi",
+     "r": "Boa noite! Seja bem-vindo à *KiDelícia!* 🍕🧡\n🛒 Faça seu pedido diretamente pelo nosso site:\n🌐 https://ki-delicia-17.ola.click/products\n🤖 Ou deseja continuar nossa conversa pelo atendimento virtual aqui pelo WhatsApp?\nÉ muito bom ter você por aqui!"
+    },
+    {
+     "c": "quero pedir por aqui",
+     "r": "Claro! O que vai querer hoje?"
+    },
+    {
+     "c": "uma pizza grande de bacon",
+     "r": "✅ Adicionei *1x Bacon (Grande 8 fatias) — R$ 60,00* ao seu pedido!\n\n🛒 *Itens anotados no seu pedido:*\n• 1x Bacon (Grande 8 fatias, Não gosto de molho) — R$ 60,00\nSubtotal dos produtos: *R$ 60,00*\n\nDeseja acrescentar mais alguma coisa ou já podemos fechar?"
+    }
+   ],
+   "comCorrecao": true
+  },
+  {
+   "grupo": "Conversa longa",
+   "nome": "20 mensagens com idas e vindas",
+   "gravidade": "media",
+   "passou": true,
+   "falha": "",
+   "correcao": "",
+   "repeticoesFalhas": 0,
+   "estavel": true,
+   "ms": 33,
+   "conversa": [
+    {
+     "c": "oi",
+     "r": "Boa noite! Seja bem-vindo à *KiDelícia!* 🍕🧡\n🛒 Faça seu pedido diretamente pelo nosso site:\n🌐 https://ki-delicia-17.ola.click/products\n🤖 Ou deseja continuar nossa conversa pelo atendimento virtual aqui pelo WhatsApp?\nÉ muito bom ter você por aqui!"
+    },
+    {
+     "c": "quero pedir por aqui",
+     "r": "Claro! O que vai querer hoje?"
+    },
+    {
+     "c": "uma pizza grande de bacon",
+     "r": "✅ Adicionei *1x Bacon (Grande 8 fatias) — R$ 60,00* ao seu pedido!\n\n🛒 *Itens anotados no seu pedido:*\n• 1x Bacon (Grande 8 fatias, Não gosto de molho) — R$ 60,00\nSubtotal dos produtos: *R$ 60,00*\n\nDeseja acrescentar mais alguma coisa ou já podemos fechar?"
+    },
+    {
+     "c": "tem borda?",
+     "r": "Tem cheddar, catupiry e chocolate.\n\nDeseja acrescentar mais alguma coisa ao pedido?"
+    },
+    {
+     "c": "mais uma média de 4 queijos",
+     "r": "✅ Adicionei *1x Pizza 4 Queijos (Média 6 fatias) — R$ 50,00* ao seu pedido!\n\n🛒 *Itens anotados no seu pedido:*\n• 1x Bacon (Grande 8 fatias, Não gosto de molho) — R$ 60,00\n• 1x Pizza 4 Queijos (Média 6 fatias, Não gosto de molho) — R$ 50,00\nSubtotal dos produtos: *R$ 110,00*\n\nDeseja acrescentar mais alguma coisa ou já podemos fechar?"
+    },
+    {
+     "c": "e uma coca 2l",
+     "r": "✅ Adicionei *1x Coca-Cola 2LTs — R$ 18,00* ao seu pedido!\n\n🛒 *Itens anotados no seu pedido:*\n• 1x Bacon (Grande 8 fatias, Não gosto de molho) — R$ 60,00\n• 1x Pizza 4 Queijos (Média 6 fatias, Não gosto de molho) — R$ 50,00\n• 1x Coca-Cola 2LTs — R$ 18,00\nSubtotal dos produtos: *R$ 128,00*\n\nDeseja acrescentar mais alguma coisa ou já podemos fechar?"
+    },
+    {
+     "c": "tira a de 4 queijos",
+     "r": "Pronto, removi *Pizza 4 Queijos* do pedido.\n\nPerfeito! Você prefere receber por *delivery* ou retirar no balcão?"
+    },
+    {
+     "c": "quanto deu?",
+     "r": "Como posso ajudar com seu pedido?\n\nVocê prefere *delivery* ou *retirada no balcão*?"
+    },
+    {
+     "c": "coloca 2 guaraná",
+     "r": "✅ Adicionei *2x Guarana 2LTs — R$ 32,00* ao seu pedido!\n\n🛒 *Itens anotados no seu pedido:*\n• 1x Bacon (Grande 8 fatias, Não gosto de molho) — R$ 60,00\n• 1x Coca-Cola 2LTs — R$ 18,00\n• 2x Guarana 2LTs — R$ 32,00\nSubtotal dos produtos: *R$ 110,00*\n\nDeseja acrescentar mais alguma coisa ou já podemos fechar?"
+    },
+    {
+     "c": "só isso",
+     "r": "Perfeito! Você prefere receber por *delivery* ou retirar no balcão?"
+    },
+    {
+     "c": "entrega",
+     "r": "Qual é o nome de quem vai receber?"
+    },
+    {
+     "c": "Maria Teste",
+     "r": "Qual é o endereço completo para entrega, com rua, número e bairro?"
+    },
+    {
+     "c": "Rua das Flores 100, Centro",
+     "r": "Agora, digite seu número de telefone com DDD. Exemplo: (33) 99999-9999."
+    },
+    {
+     "c": "33 99999-0001",
+     "r": "Como deseja pagar: *Pix*, *dinheiro* ou *cartão*?"
+    },
+    {
+     "c": "cartão",
+     "r": "📋 *RESUMO DO PEDIDO*\n\n• *1x Bacon* (Grande 8 fatias) — *R$ 60,00*\n• *1x Coca-Cola 2LTs* — *R$ 18,00*\n• *2x Guarana 2LTs* — *R$ 32,00*\n\nSubtotal: R$ 110,00\nEntrega: R$ 3,00\n*TOTAL: R$ 113,00*\n\nNome: Maria Teste\nTelefone: 33999990001\nEndereço: Rua das Flores 100, Centro\nPagamento: Cartão\n\n*Posso confirmar e enviar seu pedido?*"
+    },
+    {
+     "c": "pode confirmar",
+     "r": "Pedido confirmado com sucesso! 🍕🧡\n\nNúmero do pedido: *SIM-1*\n\n📋 *RESUMO DO PEDIDO*\n\n• *1x Bacon* (Grande 8 fatias) — *R$ 60,00*\n• *1x Coca-Cola 2LTs* — *R$ 18,00*\n• *2x Guarana 2LTs* — *R$ 32,00*\n\nSubtotal: R$ 110,00\nEntrega: R$ 3,00\n*TOTAL: R$ 113,00*\n\nNome: Maria Teste\nTelefone: 33999990001\nEndereço: Rua das Flores 100, Centro\nPagamento: Cartão\n\n\nObrigado por escolher a KiDelícia!"
+    }
+   ],
+   "comCorrecao": true
+  }
+ ],
+ "depois": {
+  "total": 45,
+  "passaram": 42,
+  "quebrouComCorrecao": []
+ },
+ "replay": {
+  "conversas": 210,
+  "msgs": 1007,
+  "erros": 0,
+  "defeitos": 0,
+  "vazias": 0,
+  "pedidosQueSeriamCriados": 0,
+  "tipos": {}
+ }
+}

@@ -297,6 +297,64 @@ export const vigilante = {
       }));
     }
 
+    /* 14. Número do pedido errado para o cliente (achado do laboratório, 19/12) */
+    const numCasa = [], numInterno = [];
+    for (const m of robo) {
+      const r = String(m.respostaRobo || ''), q = String(m.perguntaCliente || '');
+      const site = r.match(/\*Pedido:\*\s*#?(\S+)/);
+      if (site) {
+        const end = (q.match(/Endere[çc]o:([^\n]*)/i) || [])[1] || '';
+        if (new RegExp('#\\s*' + site[1].replace(/[^\w-]/g, '') + '\\b').test(end)) numCasa.push(m);
+      }
+      const zap = r.match(/N[úu]mero do pedido:\s*\*?([^*\n]+)/i);
+      if (zap && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(zap[1].trim())) numInterno.push(m);
+    }
+    if (numCasa.length) {
+      achados.push(achado(ID, {
+        codigo: 'numero_site', severidade: 'media', tipo: 'alerta',
+        titulo: `${numCasa.length} pedido(s) do site em que o robô informou o número da casa como número do pedido`,
+        detalhe: 'O endereço vem como "Rua … #779" e o robô respondeu "Pedido: #779". O código certo é a linha "BR-…" do topo da mensagem do site.',
+        evidencias: numCasa.slice(-3).map((m) => ev(m, 'número tirado do endereço')),
+        sugestao: 'Aplicar a correção "codigo-pedido-site" do laboratório (reconhece a linha BR-…).', contagem: numCasa.length, para: ['auditoria', 'experiencia'],
+      }));
+    }
+    if (numInterno.length) {
+      achados.push(achado(ID, {
+        codigo: 'numero_zap', severidade: 'media', tipo: 'alerta',
+        titulo: `${numInterno.length} cliente(s) receberam um código interno enorme como número do pedido`,
+        detalhe: 'A OlaClick manda o número curto em "daily_id"; o robô procura "daily_number" e acaba mostrando o código interno (ex.: a37c6cdb-…).',
+        evidencias: numInterno.slice(-3).map((m) => ev(m)),
+        sugestao: 'Aplicar a correção "numero-pedido-whatsapp" do laboratório.', contagem: numInterno.length, para: ['auditoria', 'experiencia'],
+      }));
+    }
+
+    /* 15. Bebida em dobro: "uma coca 2 litros" virando 2 no carrinho */
+    const dobro = robo.filter((m) => {
+      const q = nrm(m.perguntaCliente);
+      return /\b(uma|um|1)\s+(coca|guarana|suco|refri)\b[^,]{0,25}\b2\s*(l|lt|lts|litros?)\b/.test(q) && /\b2x\s+(coca|guaran|suco)[^\n]*2\s*l/i.test(String(m.respostaRobo || '')) && !/\b(duas|2)\s+(cocas?|guaranas?)/.test(q);
+    });
+    if (dobro.length) {
+      achados.push(achado(ID, {
+        codigo: 'quantidade', severidade: 'alta',
+        titulo: `${dobro.length} vez(es) "uma bebida 2 litros" pode ter entrado como 2 no carrinho`,
+        detalhe: 'O robô lê o "2" de "2 litros" como quantidade quando o cliente acrescenta a bebida sem passar pela IA. O total do pedido sobe R$ 16–18.',
+        evidencias: dobro.slice(-3).map((m) => ev(m)),
+        sugestao: 'Aplicar a correção "quantidade-2-litros" do laboratório e conferir esses pedidos.', contagem: dobro.length, para: ['auditoria', 'financeiro'],
+      }));
+    }
+
+    /* 16. Robô recusou passar para atendente */
+    const recusou = humanos.filter((m) => /atendente virtual|sou (o|a) (assistente|atendente)/i.test(resposta(m)));
+    if (recusou.length) {
+      achados.push(achado(ID, {
+        codigo: 'recusou_humano', severidade: 'alta',
+        titulo: `${recusou.length} cliente(s) pediram atendente e o robô respondeu que ele mesmo é o atendente`,
+        detalhe: 'Hoje o robô não tem um caminho para "quero falar com uma pessoa": a IA não tem essa ação.',
+        evidencias: recusou.slice(-3).map((m) => ev(m)),
+        sugestao: 'Aplicar a correção "pedido-de-atendente" do laboratório (avisa no celular e silencia o robô só para esse cliente).', automatizavel: true, para: ['experiencia', 'automacao'],
+      }));
+    }
+
     /* Nota de cada atendimento */
     const notas = d.sessoes.map((s) => ({ s, ...notaSessao(s) }));
     const piores = notas.filter((n) => n.nota < 60).sort((a, b) => a.nota - b.nota);
