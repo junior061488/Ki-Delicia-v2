@@ -36,6 +36,7 @@ export class Conversa {
     this.robo = robo; this.cliente = cliente; this.nome = nome; this.kv = kv;
     this.env = { 'ORDERS-KV': kv, GEMINI_API_KEY: 'simulado', OLA_CLICK_TOKEN: 'simulado', PAINEL_SENHA: 'simulado', NTFY_TOPIC: 'simulado' };
     this.fila = []; this.rede = []; this.pedidosCriados = []; this.alertas = []; this.turnos = []; this.iaFalha = false; this.n = 0;
+    this.olaPedidos = null; // lista que a OlaClick simulada devolve em GET /orders (null = OlaClick fora do ar)
   }
   /** fetch falso: registra tudo e nunca sai da máquina. */
   async fetch(input, init = {}) {
@@ -50,13 +51,14 @@ export class Conversa {
       return resp({ candidates: [{ content: { parts: [{ text: typeof r === 'string' ? r : JSON.stringify(r) }] } }] });
     }
     if (url.host === 'public-api.olaclick.app') {
+      if (metodo === 'GET' && this.olaPedidos && /\/orders$/.test(url.pathname)) return resp({ data: this.olaPedidos });
       if (metodo === 'GET') return resp({ message: 'simulado: sem acesso' }, 503);
       const id = 'SIM-' + (this.pedidosCriados.length + 1);
       let b = {}; try { b = JSON.parse(corpo); } catch {}
       this.pedidosCriados.push({ metodo, caminho: url.pathname, corpo: b });
       return resp({ data: { id, daily_id: 900 + this.pedidosCriados.length, public_id: id }, id });
     }
-    if (url.host === 'ntfy.sh' || url.host === 'api.telegram.org') { let b = {}; try { b = JSON.parse(corpo); } catch {} this.alertas.push(b.title || b.text || corpo.slice(0, 80)); return resp({ ok: true }); }
+    if (url.host === 'ntfy.sh' || url.host === 'api.telegram.org') { let b = {}; try { b = JSON.parse(corpo); } catch {} (this.alertasBrutos ||= []).push(b); this.alertas.push(b.title || b.text || corpo.slice(0, 80)); return resp({ ok: true }); }
     return resp('simulado: rede bloqueada', 503);
   }
   /** Manda uma mensagem do cliente. `ia` = o JSON que a IA simulada devolve neste turno (ou lista, se a IA for chamada mais de uma vez). */
@@ -78,6 +80,13 @@ export class Conversa {
     const t = { n: ++this.n, cliente: texto, robo: j.reply || '', silencioso: !!j.silent, acao: j.action || '', status, erro, ms: Date.now() - t0,
       iaChamadas: this.iaPedidas, iaSobrou: this.fila.length, rede: this.rede.slice(antesRede), pedidos: this.pedidosCriados.slice(antesPed), estado };
     this.turnos.push(t); return t;
+  }
+  /** Roda o agendamento do robô (cron), com a mesma rede falsa. */
+  async agendado() {
+    const esperar = []; const ctx = { waitUntil: (p) => esperar.push(p) };
+    const antes = this.alertas.length; const original = globalThis.fetch; globalThis.fetch = (i, o) => this.fetch(i, o);
+    try { await this.robo.scheduled({ cron: '*/2 * * * *' }, this.env, ctx); await Promise.allSettled(esperar); } finally { globalThis.fetch = original; }
+    return this.alertas.slice(antes);
   }
   identificador() { return this._id ||= this.cliente; }
 }
