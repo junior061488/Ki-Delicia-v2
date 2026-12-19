@@ -11,3 +11,6 @@ Para desligar só o vigia da entrega: Workers → `kidelicia` → Settings → T
 
 ## O que a versão nova mudou
 Correções do laboratório (`ops/laboratorio/corrigir-robo.py`) mais o aviso de entrega (`ops/laboratorio/corrigir-entrega.py`).
+
+## Publicado em 19/12
+Versão nova no ar: **c5c67719-11a5-4046-a0be-3f49abed3c87**. Agendamento do vigia: `*/2 0-4,21-23 * * *` (UTC, ou seja, a cada 2 minutos das 18h às 2h no horário de Brasília).

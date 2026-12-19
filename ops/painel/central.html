@@ -803,7 +803,7 @@ function tabelaNoites(todas) {
 /* Todos os agentes num lugar só: quem fala com quem (recados de verdade desta análise), o que cada um lê,
    os agentes criativos do Brain e os próximos agentes, cada um com o dado que falta para ele existir. */
 const PROXIMOS = [
-  ['Entrega', 'Vigia da entrega', 'Avisa o dono quando o pedido sai para entrega, com botão para avisar o cliente.', 'pronto no laboratório: falta publicar no robô'],
+  ['Entrega', 'Vigia da entrega', 'Avisa o dono quando o pedido sai para entrega, com botão para avisar o cliente.', 'no ar desde 19/12'],
   ['Entrega', 'Tempo de entrega', 'Mede o tempo entre "saiu" e "entregue" por bairro e por entregador.', 'precisa do horário de cada mudança de status (a OlaClick só mostra o status atual)'],
   ['Cozinha', 'Tempo de cozinha', 'Mostra quanto cada pedido ficou "em preparo" e avisa quando a cozinha atrasa.', 'mesmo dado do tempo de entrega'],
   ['Cardápio', 'Estoque e esgotados', 'Tira do robô o que acabou e avisa antes de acabar.', 'precisa do estoque ligado na OlaClick'],
@@ -872,7 +872,7 @@ function vRede() {
   <section class="sec" aria-labelledby="tProx"><h2 id="tProx">Próximos agentes</h2>
     <p class="expl">Cada agente só vale se tiver dado de verdade para ler. Aqui está o que cada próximo agente faria e o que falta para ele funcionar. Não criei agentes de enfeite: um agente sem dado só inventaria.</p>
     <div class="caixa rolar" style="padding:4px 8px"><table><thead><tr><th>Setor</th><th>Agente</th><th>O que faz</th><th>O que falta</th></tr></thead><tbody>
-    ${PROXIMOS.map(([s, n, f, falta]) => `<tr><td>${esc(s)}</td><td><b>${esc(n)}</b></td><td>${esc(f)}</td><td>${/^pronto/.test(falta) ? `<span class="selo ok">${esc(falta)}</span>` : esc(falta)}</td></tr>`).join('')}</tbody></table></div></section>`;
+    ${PROXIMOS.map(([s, n, f, falta]) => `<tr><td>${esc(s)}</td><td><b>${esc(n)}</b></td><td>${esc(f)}</td><td>${/^no ar/.test(falta) ? `<span class="selo ok">${esc(falta)}</span>` : esc(falta)}</td></tr>`).join('')}</tbody></table></div></section>`;
   $$('.rede-svg [data-ag]').forEach((g) => {
     const f = () => { REDE_SEL = REDE_SEL === g.dataset.ag ? null : g.dataset.ag; vRede(); ligarTopo(); };
     g.addEventListener('click', f); g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } });
