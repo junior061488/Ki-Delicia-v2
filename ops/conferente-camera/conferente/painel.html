@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conferente · KiDelícia</title>
+<style>
+:root{--bg:#0e0e10;--card:#17171a;--sub:#1e1e22;--ln:#2a2a30;--ink:#f1f1f3;--mut:#9a9aa3;--or:#f2541b;--ok:#22c55e;--bad:#ef4444;--warn:#f59e0b}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 Inter,"Segoe UI",system-ui,sans-serif}
+header{display:flex;align-items:center;gap:12px;height:52px;padding:0 18px;background:#121214;border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:5}
+.lg{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#ff8a3d,var(--or));display:grid;place-items:center;font-weight:800}
+header b{font-size:15px}header small{color:var(--mut)}
+.leds{margin-left:auto;display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:#cfcfd6}
+.led{display:flex;align-items:center;gap:6px}.led i{width:8px;height:8px;border-radius:50%;background:#555}
+.led.ok i{background:var(--ok)}.led.bad i{background:var(--bad)}.led.warn i{background:var(--warn)}
+main{padding:18px;max-width:1400px;margin:0 auto;display:grid;gap:16px;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+@media(max-width:980px){main{grid-template-columns:1fr}}
+.c{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:16px}
+h2{font-size:15px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+h2 .r{margin-left:auto}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;grid-column:1/-1}
+.kpi small{color:var(--mut)}.kpi b{display:block;font-size:30px;font-weight:700;letter-spacing:-.02em}
+.kpi.al b{color:var(--bad)}.kpi.ok b{color:var(--ok)}.kpi.wt b{color:var(--warn)}
+.cam{position:relative;border-radius:10px;overflow:hidden;background:#000;aspect-ratio:16/9}
+.cam img{width:100%;height:100%;object-fit:contain;display:block}
+.cam svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cam.edit{cursor:crosshair}.cam.edit svg{pointer-events:auto}
+.niv{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.niv div{flex:1 1 160px;background:var(--sub);border:1px solid var(--ln);border-radius:10px;padding:8px 10px;font-size:12.5px}
+.bar{height:6px;background:#2a2a30;border-radius:4px;margin-top:6px;position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--ok);border-radius:4px}
+.bar s{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--or)}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{display:flex;gap:10px;align-items:flex-start;background:var(--sub);border:1px solid var(--ln);border-radius:10px;padding:9px 11px}
+li img{width:min(260px,45%);border-radius:6px;cursor:zoom-in;flex:none}
+li .t{font-family:ui-monospace,monospace;color:var(--mut);font-size:12px;white-space:nowrap}
+.tag{font-size:11.5px;padding:2px 8px;border-radius:20px;font-weight:600;white-space:nowrap}
+.tag.lancado{background:#12301d;color:#6ee7a0}.tag.alerta{background:#3a1414;color:#fca5a5}
+.tag.aguardando{background:#33270d;color:#fcd34d}.tag.ignorado{background:#26262b;color:#a1a1aa}
+.vazio{color:var(--mut);font-size:13px;padding:8px 2px}
+button,select,input{font:inherit;color:inherit}
+.btn.mini{padding:2px 8px;font-size:12.5px;margin-right:6px}.treino-l{display:block;color:var(--mut);font-size:12.5px;margin-top:4px}
+.btn{background:var(--sub);border:1px solid var(--ln);border-radius:9px;padding:6px 12px;cursor:pointer}
+.btn.or{background:var(--or);border-color:var(--or);color:#fff;font-weight:600}
+.zed{display:grid;gap:8px;margin-top:10px}
+.zed .z{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--sub);border:1px solid var(--ln);border-radius:10px;padding:8px}
+.zed input[type=text]{background:#111;border:1px solid var(--ln);border-radius:8px;padding:5px 8px;width:130px}
+.zed select{background:#111;border:1px solid var(--ln);border-radius:8px;padding:5px}
+.zed .z.atual{border-color:var(--or)}
+.aviso{background:#33270d;border:1px solid #6b4f12;color:#fde68a;border-radius:10px;padding:8px 12px;font-size:13px;grid-column:1/-1}
+dialog{background:#000;border:0;padding:0;max-width:96vw}dialog img{max-width:96vw;max-height:90vh;display:block}
+pre{white-space:pre-wrap;margin:0;font:12.5px/1.45 ui-monospace,monospace;color:#d4d4d8}
+</style>
+</head>
+<body>
+<header>
+  <div class="lg">K</div><div><b>Conferente</b> <small>câmera × mesas</small></div>
+  <div class="leds"><span class="led" id="ledCam"><i></i>Câmera</span><span class="led" id="ledOla"><i></i>Olá Click</span><span class="led" id="ledTeste"><i></i><span id="txtTeste">Avisos</span></span></div>
+</header>
+<main>
+  <div class="aviso" id="avisoTeste" hidden>Modo teste ligado: os avisos aparecem aqui, mas nada é enviado no WhatsApp. Para ligar, mude <b>modo_teste = false</b> no config.toml.</div>
+  <div class="kpis">
+    <div class="c kpi ok"><small>Conferidos hoje</small><b id="kOk">0</b><span class="treino-l" id="kTr">marque certo/errado nos avisos para treinar</span></div>
+    <div class="c kpi wt"><small>Aguardando lançamento</small><b id="kWt">0</b></div>
+    <div class="c kpi al"><small>Avisos de esquecimento</small><b id="kAl">0</b></div>
+  </div>
+
+  <section class="c">
+    <h2>Câmera ao vivo <span class="r"><button class="btn" id="btEdit">Desenhar zonas</button></span></h2>
+    <div class="cam" id="cam"><img id="img" alt="Imagem ao vivo da câmera"><svg id="svg" viewBox="0 0 1 1" preserveAspectRatio="none"></svg></div>
+    <div class="niv" id="niv"></div>
+    <div class="zed" id="zed" hidden>
+      <div class="small" style="color:var(--mut);font-size:13px">Clique na imagem para marcar os cantos da zona escolhida (mínimo 3 pontos). Marque só a <b>porta da geladeira</b> ou o <b>ponto onde a pizza sai</b>, sem pegar passagem de clientes.</div>
+      <div id="zlist"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="btNova">+ Nova zona</button><button class="btn" id="btLimpar">Apagar pontos da zona</button><button class="btn or" id="btSalvar">Salvar zonas</button></div>
+    </div>
+  </section>
+
+  <section class="c">
+    <h2>Aguardando lançamento</h2>
+    <ul id="lWt"></ul>
+    <h2 style="margin-top:18px">Últimas conferências</h2>
+    <ul id="lHist"></ul>
+  </section>
+
+  <section class="c">
+    <h2>Avisos enviados</h2>
+    <ul id="lAv"></ul>
+  </section>
+  <section class="c">
+    <h2>Lançado nas mesas (Olá Click)</h2>
+    <ul id="lLan"></ul>
+  </section>
+</main>
+<dialog id="dlg"><img id="dlgImg" alt="Foto do evento"></dialog>
+<script>
+const $=s=>document.querySelector(s);
+const hora=t=>t?new Date(t*1000).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const foto=f=>f?`<img src="/foto?c=${encodeURIComponent(f)}" alt="Fotos do momento" data-big>`:'';
+let est=null, editando=false, zonas=[], atual=0;
+
+function rotulo(p){return {lancado:'lançado',alerta:'esqueceu?',aguardando:'aguardando',ignorado:'incerto'}[p.situacao]||p.situacao}
+function linhaPend(p){
+  const lan=p.lancamento?`→ <b>${esc(p.lancamento.mesa||'pedido')}</b> (${esc(p.lancamento.nome)}, ${hora(p.lancamento.hora)})`:'';
+  const falta=p.situacao==='aguardando'?` · avisa às ${hora(p.prazo)}`:'';
+  const tr=p.situacao==='aguardando'?'':(p.treino?`<span class="tag ${p.treino==='certo'?'lancado':'alerta'}">você marcou: ${p.treino}</span>`:`<span class="treino"><button class="btn mini" data-treino="${p.id}" data-certo="1" title="A câmera acertou">✓ certo</button><button class="btn mini" data-treino="${p.id}" data-certo="0" title="A câmera errou: conte o que era">✗ errado</button></span>`);
+  return `<li>${foto(p.foto)}<div><div><span class="t">${hora(p.hora_evento)}</span> <span class="tag ${p.situacao}">${rotulo(p)}</span> <b>${esc(p.nome)}</b> <span style="color:var(--mut)">· ${esc(p.zona)}${falta}</span></div><div style="font-size:13px;color:#c4c4cc">${lan||esc(p.descricao||p.motivo||'')}</div><div style="margin-top:4px">${tr}</div></div></li>`;
+}
+function render(){
+  if(!est)return;
+  const s=est;
+  $('#ledCam').className='led '+(s.camera_conectada?'ok':'bad');
+  $('#ledOla').className='led '+(s.olaclick.erro?'bad':(s.olaclick.ultima_leitura?'ok':'warn'));
+  $('#ledOla').title=s.olaclick.erro||`${s.olaclick.pedidos_hoje} pedidos hoje`;
+  $('#ledTeste').className='led '+(s.modo_teste?'warn':'ok');$('#txtTeste').textContent=s.modo_teste?'Modo teste':'Avisos ligados';
+  $('#avisoTeste').hidden=!s.modo_teste;
+  $('#kOk').textContent=s.totais.conferidos;if($('#kTr'))$('#kTr').textContent=s.treino&&s.treino.marcados?`${s.treino.acerto}% de acerto em ${s.treino.marcados} marcados`:'marque certo/errado nos avisos para treinar';$('#kAl').textContent=s.totais.alertas;$('#kWt').textContent=s.aguardando.length;
+  $('#lWt').innerHTML=s.aguardando.map(linhaPend).join('')||'<div class="vazio">Nada aguardando.</div>';
+  $('#lHist').innerHTML=s.historico.slice().reverse().slice(0,25).map(linhaPend).join('')||'<div class="vazio">Ainda nada hoje.</div>';
+  $('#lAv').innerHTML=s.avisos.slice().reverse().map(a=>`<li>${foto(a.foto)}<div><span class="t">${esc(a.hora.slice(11,16))}</span> <span class="tag alerta">${esc(a.canais.join(', ')||'falhou')}</span><pre>${esc(a.texto)}</pre></div></li>`).join('')||'<div class="vazio">Nenhum aviso.</div>';
+  $('#lLan').innerHTML=s.olaclick.lancamentos.slice().reverse().slice(0,25).map(l=>`<li><span class="t">${hora(l.hora)}</span><div><b>${l.qtd}x ${esc(l.nome)}</b> <span style="color:var(--mut)">· ${esc(l.mesa||'')}</span></div></li>`).join('')||`<div class="vazio">${s.olaclick.erro?esc(s.olaclick.erro):'Nenhum lançamento lido ainda.'}</div>`;
+  $('#niv').innerHTML=s.zonas.map(z=>`<div><b>${esc(z.nome)}</b> <span style="color:var(--mut)">· confere ${esc(z.o_que_conferir)}</span>${z.em_evento?' <span class="tag aguardando">mexendo</span>':''}<div class="bar"><i style="width:${Math.min(100,z.nivel*100*3)}%"></i><s style="left:${Math.min(100,z.sensibilidade*100*3)}%"></s></div></div>`).join('');
+  if(!editando)desenharSvg(s.zonas.map(z=>({...z})));
+}
+function desenharSvg(lista){
+  $('#svg').innerHTML=lista.map((z,i)=>`<polygon points="${z.pontos.map(p=>p.join(',')).join(' ')}" fill="${editando&&i===atual?'#f2541b33':'none'}" stroke="${z.em_evento?'#f2541b':'#22c55e'}" stroke-width="0.004"/>`+
+   (editando?z.pontos.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="0.008" fill="#f2541b"/>`).join(''):'')).join('');
+}
+function renderEditor(){
+  $('#zlist').innerHTML=zonas.map((z,i)=>`<div class="z ${i===atual?'atual':''}" data-i="${i}">
+    <input type="text" value="${esc(z.nome)}" data-k="nome" aria-label="Nome da zona">
+    <select data-k="o_que_conferir" aria-label="O que conferir">${['bebida','comida','tudo'].map(o=>`<option ${o===z.o_que_conferir?'selected':''}>${o}</option>`).join('')}</select>
+    <label style="font-size:12.5px;color:var(--mut)">sensibilidade <input type="range" min="0.02" max="0.3" step="0.01" value="${z.sensibilidade}" data-k="sensibilidade"></label>
+    <span style="font-size:12px;color:var(--mut)">${z.pontos.length} pontos</span>
+    <button class="btn" data-del>Remover</button></div>`).join('');
+  desenharSvg(zonas);
+}
+$('#zlist').addEventListener('click',e=>{const d=e.target.closest('.z');if(!d)return;const i=+d.dataset.i;
+  if(e.target.matches('[data-del]')){zonas.splice(i,1);atual=Math.max(0,atual-1);}else atual=i;renderEditor();});
+$('#zlist').addEventListener('change',e=>{const d=e.target.closest('.z');const k=e.target.dataset.k;if(!d||!k)return;
+  zonas[+d.dataset.i][k]=k==='sensibilidade'?+e.target.value:e.target.value;});
+$('#btEdit').onclick=()=>{editando=!editando;$('#zed').hidden=!editando;$('#cam').classList.toggle('edit',editando);
+  $('#btEdit').textContent=editando?'Cancelar':'Desenhar zonas';
+  if(editando){zonas=(est?.zonas||[]).map(z=>({nome:z.nome,o_que_conferir:z.o_que_conferir,sensibilidade:z.sensibilidade,pontos:z.pontos.map(p=>[...p])}));atual=0;renderEditor();}};
+$('#btNova').onclick=()=>{zonas.push({nome:'zona'+(zonas.length+1),o_que_conferir:'bebida',sensibilidade:0.06,pontos:[]});atual=zonas.length-1;renderEditor();};
+$('#btLimpar').onclick=()=>{if(zonas[atual]){zonas[atual].pontos=[];renderEditor();}};
+$('#cam').addEventListener('click',e=>{if(!editando||!zonas[atual])return;const r=$('#img').getBoundingClientRect();
+  const x=+((e.clientX-r.left)/r.width).toFixed(3),y=+((e.clientY-r.top)/r.height).toFixed(3);
+  if(x<0||y<0||x>1||y>1)return;zonas[atual].pontos.push([x,y]);renderEditor();});
+$('#btSalvar').onclick=async()=>{const ruins=zonas.filter(z=>z.pontos.length<3);if(ruins.length){alert('A zona "'+ruins[0].nome+'" precisa de pelo menos 3 pontos.');return;}
+  const r=await fetch('/api/zonas',{method:'POST',body:JSON.stringify(zonas)});const j=await r.json();
+  if(j.ok){$('#btEdit').click();}else alert('Erro: '+j.erro);};
+document.addEventListener('click',e=>{if(e.target.matches('[data-big]')){$('#dlgImg').src=e.target.src;$('#dlg').showModal();}});
+$('#dlg').onclick=()=>$('#dlg').close();
+/* Treino: cada marcação vira lição para a IA da câmera (fica só neste PC) */
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-treino]');if(!b)return;
+  const certo=b.dataset.certo==='1';let nota='';
+  if(!certo){nota=prompt('O que era de verdade? (ex.: era reposição; era Guaraná, não Coca; funcionário pegou para ele)');if(nota===null)return;}
+  const r=await fetch('/api/treino',{method:'POST',body:JSON.stringify({id:+b.dataset.treino,certo,nota})});const j=await r.json();
+  if(!j.ok)alert('Não salvou: '+j.erro);puxar();});
+async function puxar(){try{est=await (await fetch('/api/estado')).json();render();}catch(e){}}
+setInterval(puxar,2000);puxar();
+setInterval(()=>{$('#img').src=(editando?'/limpo.jpg':'/ao-vivo.jpg')+'?t='+Date.now();},1000);
+</script>
+</body>
+</html>

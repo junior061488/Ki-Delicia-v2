@@ -19,4 +19,5 @@ O robô (worker kidelicia) não foi alterado; só o painel.
 | fbbe3656-b04b-40b4-a0f1-c951f01fa542 | painel novo + laboratório + Vigilante com detectores novos | mesmo procedimento, com este id |
 | d3be06b3-59ac-4b86-939c-f5a36dab8209 | tela Vendas (dia da semana, noite a noite, comparar noites) | mesmo procedimento, com este id |
 | 79d5b642-31ae-455c-a6ad-480e412c3ba7 | Agora: faturamento e ticket contra a mesma noite da semana anterior | mesmo procedimento, com este id |
-| 49cec03e-89a0-4e6f-a6c1-29d421dfd9f3 | tela Rede de agentes | versão atual |
+| 49cec03e-89a0-4e6f-a6c1-29d421dfd9f3 | tela Rede de agentes | mesmo procedimento, com este id |
+| d950c1ab-873b-4006-8ca9-ac6c3ec0c6c1 | agentes de Entregas, Cancelamentos e Previsão | versão atual |

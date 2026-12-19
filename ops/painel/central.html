@@ -804,10 +804,12 @@ function tabelaNoites(todas) {
    os agentes criativos do Brain e os próximos agentes, cada um com o dado que falta para ele existir. */
 const PROXIMOS = [
   ['Entrega', 'Vigia da entrega', 'Avisa o dono quando o pedido sai para entrega, com botão para avisar o cliente.', 'no ar desde 19/12'],
+  ['Entrega', 'Pedido parado', 'Acha pedido esquecido na cozinha ou há tempo demais na rua.', 'no ar desde 19/12 (Agente de Entregas)'],
   ['Entrega', 'Tempo de entrega', 'Mede o tempo entre "saiu" e "entregue" por bairro e por entregador.', 'precisa do horário de cada mudança de status (a OlaClick só mostra o status atual)'],
   ['Cozinha', 'Tempo de cozinha', 'Mostra quanto cada pedido ficou "em preparo" e avisa quando a cozinha atrasa.', 'mesmo dado do tempo de entrega'],
+  ['Controle', 'Cancelamentos', 'Mede quanto se perde com pedido cancelado, por hora e por canal.', 'no ar desde 19/12 (Agente de Cancelamentos)'],
   ['Cardápio', 'Estoque e esgotados', 'Tira do robô o que acabou e avisa antes de acabar.', 'precisa do estoque ligado na OlaClick'],
-  ['Vendas', 'Previsão da noite', 'Diz quantos pedidos esperar hoje pelo dia da semana e pelas últimas semanas.', 'precisa de pelo menos 3 noites de cada dia guardadas (a tela Vendas está juntando)'],
+  ['Vendas', 'Previsão da noite', 'Diz quantos pedidos esperar hoje pelo dia da semana e pelas últimas semanas.', 'no ar desde 19/12 (Agente de Previsão); fica mais certeira com 3 noites de cada dia'],
   ['Marketing', 'Instagram', 'Lê comentários e mensagens do Instagram e sugere respostas.', 'o robô do Instagram (kidelicia-insta) existe; falta ligar os dados no painel'],
   ['Marketing', 'Campanhas no WhatsApp', 'Manda promoção para quem já comprou (com permissão do cliente).', 'precisa da API oficial do WhatsApp Business; o WhatsAuto só responde'],
   ['Reputação', 'Avaliações no Google', 'Junta as notas e comentários e sugere respostas.', 'precisa do acesso ao perfil da empresa no Google'],
@@ -831,7 +833,7 @@ function vRede() {
   anel.forEach((a, i) => { const ang = -Math.PI / 2 - (Math.PI / anel.length) + (i * 2 * Math.PI) / anel.length; pos.set(a.id, [cx + R * 1.55 * Math.cos(ang), cy + R * Math.sin(ang)]); });
   const maxF = Math.max(1, ...fluxo.values());
   const raio = (id) => (id === 'vigilante' ? 48 : 42);
-  const CURTO = { experiencia: 'Experiência', clientes: 'Clientes', estrategista: 'Estratégia', automacao: 'Automação', financeiro: 'Financeiro', operacoes: 'Operações' };
+  const CURTO = { cancelamentos: 'Cancelados', experiencia: 'Experiência', clientes: 'Clientes', estrategista: 'Estratégia', automacao: 'Automação', financeiro: 'Financeiro', operacoes: 'Operações' };
   const rotulo = (id) => CURTO[id] || nomeAgente(id);
   const linhas = [...fluxo].map(([k, n]) => {
     const [de, para] = k.split('|'); const a0 = pos.get(de), b0 = pos.get(para); if (!a0 || !b0) return '';

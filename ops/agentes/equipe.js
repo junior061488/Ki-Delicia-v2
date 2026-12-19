@@ -372,6 +372,103 @@ export const financeiro = {
 };
 
 /* ======================================================================
+   ENTREGAS — pedido parado na cozinha ou na rua
+   ====================================================================== */
+const FASE = (st) => (/CANCEL/.test(st) ? 'cancelado' : /DELIVERED|FINALIZ/.test(st) ? 'entregue' : /ON_THE_WAY|DRIVER_ON|DISPATCH/.test(st) ? 'saiu' : /READY/.test(st) ? 'pronto' : /PREPAR|ACCEPT/.test(st) ? 'preparando' : /PENDING/.test(st) ? 'recebido' : 'outro');
+export const entregas = {
+  id: 'entregas', nome: 'Agente de Entregas', time: 'Operação',
+  missao: 'Achar pedido esquecido: parado na cozinha, pronto sem sair, ou na rua há tempo demais.',
+  objetivos: ['Nenhum pedido mais de 50 min na cozinha', 'Nenhum pedido mais de 60 min na rua'],
+  le: ['pedidos OlaClick (status atual e última atualização)'],
+  rodar(d) {
+    const LIM = { recebido: 15, preparando: 50, pronto: 15, saiu: 60 };
+    const agora = d.agora.getTime();
+    const abertos = d.pedidos.filter((o) => LIM[FASE(o.status)] && agora - o._d.getTime() < 6 * 3600e3);
+    const parados = abertos.map((o) => ({ o, fase: FASE(o.status), min: Math.round((agora - (data(o.updated_at) || o._d).getTime()) / 60000) })).filter((x) => x.min > LIM[x.fase]).sort((a, b) => b.min - a.min);
+    const contagem = contar(d.pedidos.map((o) => FASE(o.status)));
+    const achados = [];
+    if (parados.length) achados.push(achado('entregas', {
+      codigo: 'parado', severidade: 'alta',
+      titulo: `${parados.length} pedido(s) parado(s) há mais tempo que o normal`,
+      detalhe: 'Pela última mudança de status na OlaClick. Pode ser só falta de atualizar o status, ou pedido esquecido.',
+      sugestao: 'Conferir na cozinha e atualizar o status na OlaClick (o robô usa esse status para responder "cadê meu pedido").',
+      evidencias: parados.slice(0, 6).map(({ o, fase, min }) => ({ cliente: o.client?.name || '', quando: fmtData(o._d), nota: `#${o.daily_id} · ${fase} há ${min} min` })),
+      para: ['operacoes', 'supervisor'],
+    }));
+    const presos = d.pedidos.filter((o) => ['recebido', 'preparando', 'pronto', 'saiu'].includes(FASE(o.status)) && agora - o._d.getTime() >= 6 * 3600e3);
+    if (presos.length) achados.push(achado('entregas', {
+      codigo: 'semfechar', tipo: 'melhoria', severidade: 'media',
+      titulo: `${presos.length} pedido(s) antigos ainda abertos na OlaClick`,
+      detalhe: 'Pedidos de noites passadas que nunca foram marcados como entregues ou finalizados.',
+      sugestao: 'Finalizar esses pedidos na OlaClick no fim da noite, para os números e o robô ficarem certos.',
+      evidencias: presos.slice(-5).map((o) => ({ cliente: o.client?.name || '', quando: fmtData(o._d), nota: `#${o.daily_id} · ${FASE(o.status)}` })),
+    }));
+    return { resumo: `${abertos.length} pedido(s) em andamento, ${parados.length} parado(s) além do normal.`, metricas: { abertos: abertos.length, parados: parados.length, antigosAbertos: presos.length }, contagem, achados };
+  },
+};
+
+/* ======================================================================
+   CANCELAMENTOS — quanto se perde e quando
+   ====================================================================== */
+export const cancelamentos = {
+  id: 'cancelamentos', nome: 'Agente de Cancelamentos', time: 'Controle',
+  missao: 'Medir pedido cancelado: quanto custa, em que hora e em que canal acontece mais.',
+  objetivos: ['Cancelamento abaixo de 5% dos pedidos'],
+  le: ['pedidos OlaClick'],
+  rodar(d) {
+    const canc = d.pedidos.filter((o) => o.status === 'CANCELLED');
+    const taxa = d.pedidos.length ? canc.length / d.pedidos.length : 0;
+    const valor = soma(canc, (o) => o._valor);
+    const porHora = contar(canc.map((o) => brt(o._d).getUTCHours()));
+    const porCanal = contar(canc.map((o) => CANAL[o.service_type] || '?'));
+    const achados = [];
+    if (canc.length) achados.push(achado('cancelamentos', {
+      codigo: 'taxa', tipo: taxa > 0.05 ? 'alerta' : 'info', severidade: taxa > 0.08 ? 'alta' : taxa > 0.05 ? 'media' : 'baixa',
+      titulo: `${canc.length} pedido(s) cancelado(s): ${pct(canc.length, d.pedidos.length)}% dos pedidos, ${reais(valor)} que não entrou`,
+      detalhe: 'Por canal: ' + Object.entries(porCanal).map(([k, v]) => `${k} ${v}`).join(' · ') + '. Por hora: ' + Object.entries(porHora).sort((a, b) => +a[0] - +b[0]).map(([h, v]) => `${h}h ${v}`).join(' · ') + '.',
+      sugestao: taxa > 0.05 ? 'Anotar o motivo de cada cancelamento por uma semana (demora, endereço, desistência, duplicado) para atacar o maior.' : '',
+      impacto: { reais: Math.round(valor) },
+    }));
+    return { resumo: `${canc.length} cancelado(s), ${pct(canc.length, d.pedidos.length)}% dos pedidos.`, metricas: { cancelados: canc.length, taxa: Math.round(taxa * 1000) / 10, valor: Math.round(valor) }, porHora, porCanal, achados };
+  },
+};
+
+/* ======================================================================
+   PREVISÃO — quanto esperar da próxima noite
+   ====================================================================== */
+export const previsao = {
+  id: 'previsao', nome: 'Agente de Previsão', time: 'Direção',
+  missao: 'Dizer quantos pedidos e quanto faturamento esperar na próxima noite, pela média do mesmo dia da semana.',
+  objetivos: ['Equipe e compras na medida certa'],
+  le: ['pedidos OlaClick'],
+  rodar(d) {
+    const val = d.pedidos.filter(valido);
+    const cortada = d.pedidos.length >= 300 ? val.map((o) => o._noite).sort()[0] : null; // noite mais antiga veio pela metade
+    const porNoite = {};
+    for (const o of val) { if (o._noite === cortada) continue; const x = (porNoite[o._noite] ||= { n: 0, v: 0 }); x.n++; x.v += o._valor; }
+    // a próxima noite de trabalho: depois da meia-noite, a data de hoje já é a da noite que vem
+    const hojeNoite = brt(d.agora).toISOString().slice(0, 10);
+    const alvo = new Date(hojeNoite + 'T12:00:00Z');
+    const dia = alvo.getUTCDay();
+    const mesmas = Object.entries(porNoite).filter(([n]) => new Date(n + 'T12:00:00Z').getUTCDay() === dia && n !== hojeNoite);
+    const achados = [];
+    let prev = null;
+    if (mesmas.length) {
+      const ped = media(mesmas.map(([, x]) => x.n)), fat = media(mesmas.map(([, x]) => x.v));
+      prev = { noite: hojeNoite, dia: DIAS[dia], pedidos: Math.round(ped), faturamento: Math.round(fat), base: mesmas.length };
+      achados.push(achado('previsao', {
+        codigo: 'proxima', tipo: 'info', severidade: 'baixa',
+        titulo: `${DIAS[dia]} (${fmtData(hojeNoite + 'T15:00:00Z')}): esperar uns ${prev.pedidos} pedidos e ${reais(prev.faturamento)}`,
+        detalhe: `Média de ${mesmas.length} ${DIAS[dia].toLowerCase()}(s) anteriores${mesmas.length < 3 ? '. Ainda é pouco dado: a previsão melhora a cada semana.' : '.'}`,
+      }));
+    } else {
+      achados.push(achado('previsao', { codigo: 'semdado', tipo: 'info', severidade: 'baixa', titulo: `Ainda não há ${DIAS[dia].toLowerCase()} anterior com pedidos para prever a próxima noite`, detalhe: Object.keys(porNoite).length <= 1 ? 'Escolha "Todas as noites" no alto da tela para a previsão usar o histórico.' : '' }));
+    }
+    return { resumo: prev ? `Próxima noite (${prev.dia}): ~${prev.pedidos} pedidos, ~${reais(prev.faturamento)}.` : 'Sem base para prever esta noite.', metricas: prev || {}, achados };
+  },
+};
+
+/* ======================================================================
    AUTOMAÇÃO — o que dá para o robô/agente fazer sozinho
    ====================================================================== */
 export const automacao = {
@@ -484,7 +581,7 @@ export const supervisor = {
   },
 };
 
-export const AGENTES = [vigilante, conversao, auditoria, experiencia, vendas, operacoes, clientes, financeiro, automacao, estrategista, supervisor];
+export const AGENTES = [vigilante, conversao, auditoria, experiencia, vendas, operacoes, entregas, clientes, financeiro, cancelamentos, previsao, automacao, estrategista, supervisor];
 
 /** Os 27 agentes criativos que já existem no KiDelícia Brain (marketing, pesquisa, conteúdo). Mostrados no painel para a equipe ficar completa. */
 export const EQUIPE_BRAIN = {

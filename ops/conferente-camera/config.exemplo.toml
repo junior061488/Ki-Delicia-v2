@@ -1,0 +1,91 @@
+# ============================================================
+#  CONFERENTE KIDELÍCIA — configuração
+#  Copie este arquivo para "config.toml" e preencha.
+#  Linhas que começam com # são comentários.
+# ============================================================
+
+[camera]
+# Endereço da câmera iCSee na rede da pizzaria.
+# Troque IP, USUARIO e SENHA. Se não abrir, o programa testa sozinho
+# outros formatos de endereço (veja "python -m conferente.testar_camera").
+ip = "192.168.1.50"
+usuario = "admin"
+senha = ""
+porta = 554
+# Deixe vazio para o programa descobrir o formato certo.
+# Exemplo manual: "rtsp://192.168.1.50:554/user=admin&password=&channel=1&stream=1.sdp"
+url_manual = ""
+# stream 1 = qualidade menor (mais leve). 0 = qualidade máxima.
+stream = 1
+# Quantas imagens por segundo analisar (5 já basta).
+fps_analise = 5
+
+[olaclick]
+# O mesmo token que o robô do WhatsApp usa (variável OLA_CLICK_TOKEN).
+token = ""
+api = "https://public-api.olaclick.app/v1"
+# De quantos em quantos segundos olhar os pedidos.
+intervalo_segundos = 20
+
+[visao]
+# Chave do Gemini (a mesma do robô, GEMINI_API_KEY).
+gemini_chave = ""
+modelo = "gemini-2.5-flash"
+modelos_reserva = ["gemini-2.5-flash-lite"]
+
+[casamento]
+# Depois que a câmera vê alguém pegando uma bebida, quanto tempo
+# esperar o lançamento no sistema antes de avisar (minutos).
+espera_minutos = 8
+# Lançamentos feitos ATÉ este tempo ANTES do evento também contam
+# (o garçom às vezes lança primeiro e pega depois).
+antecedencia_minutos = 15
+
+[aviso]
+# Para onde mandar: "callmebot" (WhatsApp grátis para o seu número),
+# "evolution" (WhatsApp com foto, precisa de servidor Evolution/Z-API),
+# "telegram", "ntfy". Pode pôr mais de um: ["callmebot","telegram"]
+canais = ["callmebot"]
+# Não manda aviso fora deste horário.
+hora_inicio = "17:00"
+hora_fim = "23:59"
+# Teste: escreve o aviso só na tela, não manda nada.
+modo_teste = true
+
+[aviso.callmebot]
+# Seu número com DDI e DDD, só números. Ex: 5531999998888
+telefone = ""
+# Chave que o CallMeBot manda no seu WhatsApp (veja o LEIA-ME).
+apikey = ""
+
+[aviso.evolution]
+url = ""          # ex: https://minha-evolution.com/message/sendMedia/minhaInstancia
+apikey = ""
+telefone = ""
+
+[aviso.telegram]
+token = ""
+chat_id = ""
+
+[aviso.ntfy]
+servidor = "https://ntfy.sh"
+topico = ""
+
+# ------------------------------------------------------------
+# ZONAS: pedaços da imagem que o programa vigia.
+# Use "python -m conferente.marcar_zonas" para desenhar com o mouse;
+# ele preenche isto sozinho. Pontos são frações da imagem (0 a 1).
+# o_que_conferir: "bebida" | "comida" | "tudo"
+# ------------------------------------------------------------
+[[zonas]]
+nome = "geladeira"
+o_que_conferir = "bebida"
+pontos = [[0.05, 0.10], [0.30, 0.10], [0.30, 0.80], [0.05, 0.80]]
+# Quanto da zona precisa mexer (0.0 a 1.0) para contar como evento.
+sensibilidade = 0.06
+
+[[zonas]]
+nome = "balcao"
+o_que_conferir = "tudo"
+pontos = [[0.55, 0.45], [0.95, 0.45], [0.95, 0.90], [0.55, 0.90]]
+sensibilidade = 0.08
