@@ -208,6 +208,50 @@ dialog .linha{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
 .form-linha{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .form-linha input[type=text]{flex:1;min-width:220px;border:1px solid var(--linha2);border-radius:10px;padding:8px 11px}
 
+
+/* vendas */
+.aviso-v{margin:14px 0 0;padding:10px 14px;background:var(--queijoS);border:1px solid #ecd7a8;border-radius:var(--r2);font-size:14px;color:#6E4A0B;max-width:90ch}
+.rank-v{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.rank-v li{display:grid;grid-template-columns:78px minmax(0,1fr) auto;column-gap:10px;align-items:center}
+.rank-v .nm{font:650 15px var(--tit)}
+.rank-v .barra{height:14px;background:var(--sup2);border-radius:4px;overflow:hidden}
+.rank-v .barra i{display:block;height:100%;background:var(--tinta2);border-radius:0 4px 4px 0}
+.rank-v li.top .barra i{background:var(--marca)} .rank-v li.baixo .barra i{background:var(--mfraco)}
+.rank-v .vl{font-size:15.5px}
+.rank-v .mt{grid-column:2/4;font-size:12.5px;color:var(--fraco)}
+.fech-v{font-size:12.5px;color:var(--fraco);margin:10px 0 0}
+.sub-v{font:650 15px var(--tit);margin:20px 0 8px}
+.pilha-v{display:flex;gap:2px;height:22px;border-radius:6px;overflow:hidden}
+.pilha-v i{display:block;min-width:3px}
+.leg-v{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.leg-v li{display:grid;grid-template-columns:14px 1fr auto 44px;gap:8px;align-items:center;font-size:14px}
+.leg-v li span{color:var(--fraco);text-align:right;font-size:13px}
+.leg-v i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.leg-v i.tr{width:18px;height:0;border-radius:0;border-top:2px dashed var(--mfraco)}
+.leg-v.so{display:flex;flex-wrap:wrap;gap:16px;font-size:12.5px;color:var(--fraco);margin-top:6px}
+.leg-v.so span{display:inline-flex;gap:6px;align-items:center}
+.leg-v i.hach{background:repeating-linear-gradient(45deg,#F7B79C 0 3px,#fff 3px 5px);border:1px solid #F7B79C}
+.horas-v{display:flex;gap:4px;height:90px;align-items:flex-end}
+.horas-v>div{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}
+.horas-v .b{display:block;width:70%;max-width:26px;background:var(--linha2);border-radius:4px 4px 0 0;min-height:2px}
+.horas-v .b[data-pico]{background:var(--marca)}
+.horas-v small{font-size:11.5px;color:var(--fraco);margin-top:3px}
+.serie-v{display:block;width:100%;height:auto}
+.serie-v .bar{fill:var(--tinta2)} .serie-v .bar.cort{fill:url(#hach)}
+.serie-v g[data-n]{cursor:pointer;outline:none} .serie-v g[data-n]:hover .bar,.serie-v g[data-n]:focus-visible .bar{fill:var(--azul)}
+.serie-v g.sel .bar{fill:var(--marca)} .serie-v g.sel .bar.cort{fill:url(#hach);stroke:var(--marca);stroke-width:2}
+.serie-v g[data-n]:focus-visible rect{stroke:var(--azul);stroke-width:2}
+.serie-v .rx{font-size:11.5px;fill:var(--tinta2);text-anchor:middle} .serie-v .rx.f{fill:var(--mfraco)}
+.serie-v .vx{font:650 11.5px var(--tit);fill:var(--tinta);text-anchor:middle}
+.serie-v .eixo{stroke:var(--linha2)} .serie-v .media{stroke:var(--mfraco);stroke-dasharray:4 4} .serie-v .mx{font-size:11.5px;fill:var(--fraco);text-anchor:end}
+.cmp-esc{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:10px 0 12px}
+.cmp-esc label{display:flex;flex-direction:column;font-size:12.5px;color:var(--fraco);gap:3px}
+.cmp-esc select{padding:6px 10px;border:1px solid var(--linha2);border-radius:8px;background:var(--sup);font-size:14px;color:var(--tinta)}
+.frase-v{font-size:15.5px;margin:0 0 10px}
+.dif{white-space:nowrap;font-weight:700;color:var(--fraco)} .dif.sobe{color:var(--manj)} .dif.desce{color:var(--tom)} .dif small{font-weight:400}
+tr.apagada td{color:var(--mfraco)}
+.cmp-t td.n,.cmp-t th.n,.caixa.rolar td.n{white-space:nowrap}
+@media (max-width:820px){.serie-v{width:860px!important;max-width:none}.cmp-t{font-size:13px}.cmp-t th,.cmp-t td{padding:7px 6px}}
 @media print{.nav,.topo .dir,.kds,.acoes-a,.ev .acoes,details summary{display:none!important}.app{display:block}main{padding:0}details{display:block}details>*{display:block}.achado{break-inside:avoid}}
 @media (max-width:1100px){.grade2{grid-template-columns:1fr}.faixa{grid-template-columns:repeat(3,minmax(0,1fr))}.faixa>div:nth-child(3){border-right:0}.faixa>div:nth-child(n+4){border-top:1px solid var(--linha)}}
 @media (max-width:820px){
@@ -236,6 +280,7 @@ dialog .linha{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
     <button data-v="agora" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Agora</span></button>
     <button data-v="vigilante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Vigilante</span><b class="cont esconde" id="contVig"></b></button>
     <button data-v="conversas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg><span>Conversas</span></button>
+    <button data-v="vendas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Vendas</span></button>
     <button data-v="pedidos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Pedidos</span></button>
     <button data-v="equipe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M11 7 6 16M13 7l5 9M7 18h10"/></svg><span>Equipe</span></button>
     <button data-v="laboratorio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 3h6M10 3v6L4 19a1.5 1.5 0 0 0 1.3 2h13.4A1.5 1.5 0 0 0 20 19l-6-10V3"/></svg><span>Testes</span></button>
@@ -250,7 +295,7 @@ dialog .linha{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
   <textarea name="correcao" required placeholder="Como o robô deveria ter respondido? Ex.: Quando pedirem a chave Pix, mande a chave e o valor do pedido."></textarea>
   <div class="linha"><button class="bt" value="cancelar" formnovalidate>Cancelar</button><button class="bt forte" value="ok">Ensinar</button></div>
 </form></dialog>
-<script type="module">import { analisar } from '/painel/central/js/analise.js'; window.KD_ANALISAR = analisar; dispatchEvent(new Event('kd-motor'));</script>
+<script type="module">import { analisar } from '/painel/central/js/analise.js'; import * as vendas from '/painel/central/js/vendas.js'; window.KD_VENDAS = vendas; window.KD_ANALISAR = analisar; dispatchEvent(new Event('kd-motor'));</script>
 <script>
 "use strict";
 const $ = (s, el = document) => el.querySelector(s);
@@ -348,7 +393,7 @@ function erroTela(e) { $('#main').innerHTML = `<div class="vazio">Não consegui 
 
 function render() {
   if (!D) return;
-  const f = { agora: vAgora, vigilante: vVigilante, conversas: vConversas, pedidos: vPedidos, equipe: vEquipe, laboratorio: vLab, controles: vControles }[VIEW] || vAgora;
+  const f = { agora: vAgora, vigilante: vVigilante, conversas: vConversas, pedidos: vPedidos, vendas: vVendas, equipe: vEquipe, laboratorio: vLab, controles: vControles }[VIEW] || vAgora;
   f();
   ligarTopo();
 }
@@ -568,6 +613,161 @@ function abrirEnsinar({ contexto, pergunta = '', resposta = '', msgId = '', tipo
     if (await acao({ acao: tipo, correcao, pergunta, resposta, msgId })) carregar(true);
   };
   dlg.showModal();
+}
+
+/* ---------- VENDAS ---------- */
+/* Resumo por noite guardado no aparelho (kdc_arquivo): a OlaClick só entrega os últimos 300 pedidos,
+   então cada visita soma as noites novas e a comparação entre dias cresce com o tempo. Só números, nenhum dado de cliente. */
+const NOME_DIA_LONGO = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+const COR_FORMA = { Pix: '#2366A8', Dinheiro: '#16804F', Cartão: '#E08A2E', 'Sem forma': '#B9C1BD' };
+let VCMP = { a: null, b: null };
+function arquivoVendas() {
+  const V = window.KD_VENDAS; if (!V || !BRUTO) return [];
+  let guardadas = [];
+  try { guardadas = JSON.parse(localStorage.getItem('kdc_arquivo') || '[]'); } catch { guardadas = []; }
+  const todas = V.juntarNoites(Array.isArray(guardadas) ? guardadas : [], V.resumoNoites(BRUTO));
+  try { localStorage.setItem('kdc_arquivo', JSON.stringify(todas)); } catch { /* aparelho sem espaço: segue só com os dados de agora */ }
+  return todas;
+}
+const pctTxt = (p) => (p === null || p === undefined ? '—' : (p > 0 ? '+' : '') + p.toLocaleString('pt-BR') + '%');
+function difTxt(d, dinheiro, menosMelhor = false) {
+  if (!d.dif) return '<span class="dif">igual</span>';
+  const sobe = d.dif > 0, bom = menosMelhor ? !sobe : sobe, v = dinheiro ? reais0(Math.abs(d.dif)) : Math.abs(d.dif).toLocaleString('pt-BR');
+  return `<span class="dif ${bom ? 'sobe' : 'desce'}">${sobe ? '▲ +' : '▼ −'}${v}${d.pct !== null ? ` <small>(${pctTxt(d.pct)})</small>` : ''}</span>`;
+}
+function vVendas() {
+  const V = window.KD_VENDAS;
+  if (!V) { $('#main').innerHTML = topo('Vendas') + '<div class="vazio">O cálculo de vendas não carregou. Atualize a página.</div>'; return; }
+  const todas = arquivoVendas();
+  const comPed = todas.filter((x) => x.pedidos > 0);
+  if (!comPed.length) { $('#main').innerHTML = topo('Vendas') + '<div class="vazio">Ainda não há pedidos para mostrar. Quando a loja vender, as noites aparecem aqui.</div>'; return; }
+  const completas = comPed.filter((x) => !x.cortada);
+  const sem = V.porDiaDaSemana(todas);
+  const fat = completas.reduce((s, x) => s + x.fat, 0), ped = completas.reduce((s, x) => s + x.pedidos, 0);
+  const guardadasAntes = todas.length - V.resumoNoites(BRUTO).length;
+  // comparação: última noite com pedido contra a mesma noite da semana anterior (ou a noite aberta anterior)
+  const ultima = comPed[comPed.length - 1];
+  if (!VCMP.b || !comPed.some((x) => x.noite === VCMP.b)) VCMP.b = ultima.noite;
+  const nb = comPed.find((x) => x.noite === VCMP.b);
+  if (!VCMP.a || VCMP.a === VCMP.b || !comPed.some((x) => x.noite === VCMP.a)) {
+    const ant = V.semanaAnterior(todas, nb.noite) || comPed.filter((x) => x.noite < nb.noite && !x.cortada).pop() || comPed.find((x) => x.noite !== nb.noite);
+    VCMP.a = ant ? ant.noite : null;
+  }
+  const na = comPed.find((x) => x.noite === VCMP.a);
+  const de = comPed[0].noite, ate = ultima.noite;
+  $('#main').innerHTML = topo('Vendas', `${comPed.length} noites com pedido, de ${nomeNoite(de)} a ${nomeNoite(ate)}${guardadasAntes > 0 ? ` · ${guardadasAntes} vieram do histórico guardado neste aparelho` : ''}`) + `
+  <div class="faixa" role="list">
+    ${kpi(reais0(fat), 'faturamento', `${completas.length} noites completas`)}
+    ${kpi(ped.toLocaleString('pt-BR'), 'pedidos', `${(ped / (completas.length || 1)).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} por noite`)}
+    ${kpi(reais0(fat / (completas.length || 1)), 'média por noite aberta')}
+    ${kpi(reais(ped ? fat / ped : 0), 'ticket médio')}
+    ${kpi(sem.melhor ? NOME_DIA_LONGO[sem.melhor.dia] : '—', 'dia que mais vende', sem.melhor ? `<span class="d bom">${reais0(sem.melhor.fatMedio)} por noite</span>` : '')}
+    ${kpi(sem.pior ? NOME_DIA_LONGO[sem.pior.dia] : '—', 'dia que menos vende', sem.pior ? `<span class="d ruim">${reais0(sem.pior.fatMedio)} por noite</span>` : '')}
+  </div>
+  ${sem.poucoDado ? `<p class="aviso-v">Ainda é pouco tempo para cravar o melhor e o pior dia: ${sem.dias.filter((d) => d.noites && d.noites < 3).map((d) => `${NOME_DIA_LONGO[d.dia].toLowerCase()} (${d.noites} noite${d.noites > 1 ? 's' : ''})`).join(', ')}. Com 3 noites de cada dia a média fica confiável. O painel guarda cada noite neste aparelho, então o ranking melhora sozinho a cada semana.</p>` : ''}
+  <div class="grade2 sec">
+    <section class="caixa" aria-labelledby="tDias"><h2 id="tDias" style="font-size:17px">Que dia da semana vende mais</h2>
+      <p class="expl" style="color:var(--fraco);font-size:13.5px;margin:2px 0 12px">Faturamento médio por noite, do maior para o menor. Noites cortadas pelo limite de 300 pedidos ficam de fora da média.</p>
+      ${rankingDias(sem)}</section>
+    <section class="caixa" aria-labelledby="tFormas"><h2 id="tFormas" style="font-size:17px">Como o cliente paga</h2>
+      <p class="expl" style="color:var(--fraco);font-size:13.5px;margin:2px 0 12px">Valor vendido por forma de pagamento, somando as noites completas.</p>
+      ${formas(completas)}
+      <h3 class="sub-v">Horário dos pedidos</h3>${horasV(completas)}</section>
+  </div>
+  <section class="sec caixa" aria-labelledby="tSerie"><h2 id="tSerie" style="font-size:17px">Noite a noite</h2>
+    <p class="expl" style="color:var(--fraco);font-size:13.5px;margin:2px 0 12px">Faturamento de cada noite. Toque numa barra para compará-la abaixo. Traço: noite sem pedido. Interrogação: noite antes dos últimos 300 pedidos, sem dados.</p>
+    ${serieNoites(todas, fat / (completas.length || 1))}</section>
+  <section class="sec caixa" aria-labelledby="tCmp"><h2 id="tCmp" style="font-size:17px">Comparar duas noites</h2>
+    <div class="cmp-esc"><label>Antes <select id="cmpA">${comPed.map((x) => `<option value="${x.noite}"${x.noite === VCMP.a ? ' selected' : ''}>${nomeNoite(x.noite)}${x.cortada ? ' (cortada)' : ''}</option>`).join('')}</select></label>
+      <label>Depois <select id="cmpB">${comPed.map((x) => `<option value="${x.noite}"${x.noite === VCMP.b ? ' selected' : ''}>${nomeNoite(x.noite)}${x.cortada ? ' (cortada)' : ''}</option>`).join('')}</select></label>
+      <button class="bt pequeno" id="cmpSemana" title="Mesmo dia da semana anterior">Mesmo dia, semana passada</button></div>
+    ${na && nb ? tabelaCmp(V, na, nb) : '<div class="vazio">Escolha duas noites.</div>'}</section>
+  <section class="sec" aria-labelledby="tTodas"><h2 id="tTodas">Todas as noites</h2>
+    <p class="expl">A noite vai das 18h às 5h: pedido da madrugada conta na noite anterior.</p>
+    <div class="caixa rolar" style="padding:4px 8px">${tabelaNoites(todas)}</div></section>`;
+  const rs = $('.serie-v')?.parentElement; if (rs) rs.scrollLeft = rs.scrollWidth; // no celular, mostra as noites mais novas primeiro
+  $('#cmpA').addEventListener('change', (e) => { VCMP.a = e.target.value; vVendas(); ligarTopo(); });
+  $('#cmpB').addEventListener('change', (e) => { VCMP.b = e.target.value; VCMP.a = null; vVendas(); ligarTopo(); });
+  $('#cmpSemana').addEventListener('click', () => { const s = V.semanaAnterior(todas, VCMP.b); if (!s) return toast('Não tenho a mesma noite da semana anterior guardada.', true); VCMP.a = s.noite; vVendas(); ligarTopo(); });
+  $$('.serie-v [data-n]').forEach((g) => {
+    const esc1 = () => { VCMP.b = g.dataset.n; VCMP.a = null; vVendas(); ligarTopo(); $('#tCmp').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    g.addEventListener('click', esc1);
+    g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); esc1(); } });
+  });
+}
+function rankingDias(sem) {
+  const abertos = sem.dias.filter((d) => d.noites).sort((a, b) => b.fatMedio - a.fatMedio);
+  const max = Math.max(...abertos.map((d) => d.fatMedio), 1);
+  const linhas = abertos.map((d, i) => `<li class="${d === sem.melhor ? 'top' : d === sem.pior ? 'baixo' : ''}">
+      <span class="nm">${NOME_DIA_LONGO[d.dia]}</span>
+      <span class="barra"><i style="width:${Math.max(2, (d.fatMedio / max) * 100).toFixed(1)}%"></i></span>
+      <span class="vl num">${reais0(d.fatMedio)}</span>
+      <span class="mt">${d.pedidosMedio.toLocaleString('pt-BR')} pedidos · ticket ${reais0(d.ticket)} · ${d.noites} noite${d.noites > 1 ? 's' : ''}${i === 0 ? ' · <b>o melhor</b>' : d === sem.pior ? ' · <b>o mais fraco</b>' : ''}</span></li>`).join('');
+  const fech = sem.dias.filter((d) => !d.noites).map((d) => NOME_DIA_LONGO[d.dia].toLowerCase());
+  return `<ol class="rank-v">${linhas}</ol>${fech.length ? `<p class="fech-v">Sem pedidos registrados: ${fech.join(', ')}.</p>` : ''}`;
+}
+function formas(noites) {
+  const soma = {};
+  for (const x of noites) for (const [f, v] of Object.entries(x.formas || {})) soma[f] = (soma[f] || 0) + v;
+  const ordem = ['Pix', 'Dinheiro', 'Cartão', 'Sem forma'].filter((f) => soma[f]);
+  const tot = ordem.reduce((s, f) => s + soma[f], 0) || 1;
+  return `<div class="pilha-v" role="img" aria-label="${ordem.map((f) => `${f} ${Math.round((soma[f] / tot) * 100)}%`).join(', ')}">${ordem.map((f) => `<i style="flex:${soma[f]};background:${COR_FORMA[f]}" title="${f}: ${reais0(soma[f])}"></i>`).join('')}</div>
+    <ul class="leg-v">${ordem.map((f) => `<li><i style="background:${COR_FORMA[f]}"></i>${f}<b class="num">${reais0(soma[f])}</b><span>${Math.round((soma[f] / tot) * 100)}%</span></li>`).join('')}</ul>
+    ${soma['Sem forma'] ? '<p class="fech-v">“Sem forma” são pedidos em que a forma de pagamento não foi marcada na OlaClick.</p>' : ''}`;
+}
+function horasV(noites) {
+  const H = [18, 19, 20, 21, 22, 23, 0, 1, 2], c = {};
+  for (const x of noites) for (const [h, n] of Object.entries(x.horas || {})) c[h] = (c[h] || 0) + n;
+  const usadas = H.filter((h) => c[h] || (h >= 18)); const max = Math.max(...usadas.map((h) => c[h] || 0), 1);
+  const pico = usadas.slice().sort((a, b) => (c[b] || 0) - (c[a] || 0))[0];
+  return `<div class="horas-v">${usadas.map((h) => `<div title="${h}h: ${c[h] || 0} pedidos"><span class="b" style="height:${(((c[h] || 0) / max) * 100).toFixed(1)}%"${h === pico ? ' data-pico' : ''}></span><small>${h}h</small></div>`).join('')}</div>
+    <p class="fech-v">Hora mais cheia: <b>${pico}h às ${(pico + 1) % 24}h</b>, com ${c[pico] || 0} pedidos somando as noites.</p>`;
+}
+function serieNoites(todas, media) {
+  // de primeira a última noite com pedido; dias sem registro entram como vazio para o tempo ficar honesto
+  const comPed = todas.filter((x) => x.pedidos > 0); if (!comPed.length) return '';
+  const mapa = new Map(todas.map((x) => [x.noite, x])), dias = [];
+  for (let d = new Date(comPed[0].noite + 'T12:00:00Z'); d.toISOString().slice(0, 10) <= comPed[comPed.length - 1].noite; d.setUTCDate(d.getUTCDate() + 1)) dias.push(d.toISOString().slice(0, 10));
+  const W = Math.max(1080, dias.length * 64), Hh = 220, base = 180, topoY = 24, max = Math.max(...comPed.map((x) => x.fat), 1) * 1.08;
+  const y = (v) => base - (v / max) * (base - topoY), bw = Math.min(30, (W / dias.length) * 0.62);
+  const marcas = dias.map((n, i) => {
+    const x = mapa.get(n), cx = (i + 0.5) * (W / dias.length), dia = new Date(n + 'T12:00:00Z').getUTCDay();
+    const rot = `<text x="${cx}" y="${base + 16}" class="rx">${DIAS_C[dia]}</text><text x="${cx}" y="${base + 30}" class="rx f">${n.slice(8)}/${n.slice(5, 7)}</text>`;
+    if (!x || !x.pedidos) return `<g>${rot}<text x="${cx}" y="${base - 6}" class="rx f">${x?.foraDoAlcance ? '?' : '–'}</text><title>${nomeNoite(n)}: ${x?.foraDoAlcance ? 'sem dados (antes dos últimos 300 pedidos)' : 'sem pedidos'}</title></g>`;
+    const sel = n === VCMP.b || n === VCMP.a;
+    return `<g data-n="${n}" tabindex="0" role="button" aria-label="${nomeNoite(n)}: ${reais0(x.fat)}, ${x.pedidos} pedidos${x.cortada ? ', noite cortada' : ''}" class="${sel ? 'sel' : ''}">
+      <rect x="${cx - W / dias.length / 2}" y="${topoY - 10}" width="${W / dias.length}" height="${base - topoY + 44}" fill="transparent"/>
+      <path d="M${cx - bw / 2} ${base}V${y(x.fat) + 4}q0 -4 4 -4h${bw - 8}q4 0 4 4V${base}z" class="bar${x.cortada ? ' cort' : ''}"/>
+      <text x="${cx}" y="${y(x.fat) - 6}" class="vx">${(x.fat / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mil</text>${rot}
+      <title>${nomeNoite(n)}: ${reais0(x.fat)} em ${x.pedidos} pedidos (ticket ${reais0(x.ticket)})${x.cortada ? '. Noite cortada: a OlaClick só mandou parte dos pedidos.' : ''}</title></g>`;
+  }).join('');
+  return `<div class="rolar"><svg class="serie-v" viewBox="0 0 ${W} ${Hh}" style="min-width:640px" role="group" aria-label="Faturamento por noite">
+    <defs><pattern id="hach" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#F7B79C"/><line x1="0" y1="0" x2="0" y2="6" stroke="#fff" stroke-width="2.5"/></pattern></defs>
+    <line x1="0" x2="${W}" y1="${base}" y2="${base}" class="eixo"/>
+    <line x1="0" x2="${W}" y1="${y(media)}" y2="${y(media)}" class="media"/>
+    ${marcas}</svg></div>
+    <div class="leg-v so"><span><i class="tr"></i>média das noites completas: ${reais0(media)}</span>${todas.some((x) => x.cortada) ? '<span><i class="hach"></i>noite cortada: a OlaClick só entrega os últimos 300 pedidos, então parte dela não veio</span>' : ''}</div>`;
+}
+const DIAS_C = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+function tabelaCmp(V, a, b) {
+  const c = V.compararNoites(a, b);
+  const L = [['Faturamento', 'fat', true], ['Pedidos', 'pedidos'], ['Ticket médio', 'ticket', true], ['Entregas', 'entrega'], ['Retiradas', 'retirada'], ['Cancelados', 'cancelados', false, true], ['Clientes no WhatsApp', 'atendimentos'], ['Mensagens recebidas', 'mensagens'], ['Vieram do site', 'site'], ['Finalizados sem pagamento marcado', 'semPagamento', false, true]];
+  const val = (v, din) => (din ? reais(v) : v.toLocaleString('pt-BR'));
+  const fraseF = c.fat.dif === 0 ? 'faturou o mesmo' : `faturou ${reais0(Math.abs(c.fat.dif))} ${c.fat.dif > 0 ? 'a mais' : 'a menos'}${c.fat.pct !== null ? ` (${pctTxt(c.fat.pct)})` : ''}`;
+  return `<p class="frase-v"><b>${nomeNoite(b.noite)}</b> ${fraseF} que ${nomeNoite(a.noite)}${a.dia === b.dia && b.noite > a.noite ? ', mesmo dia da semana' : ''}.${a.cortada || b.cortada ? ' <span class="selo media">uma das noites está cortada: compare com cuidado</span>' : ''}</p>
+  <div class="rolar"><table class="cmp-t"><thead><tr><th>Número</th><th class="n">${esc(nomeNoite(a.noite))}</th><th class="n">${esc(nomeNoite(b.noite))}</th><th class="n">Diferença</th></tr></thead><tbody>
+  ${L.map(([rot, k, din, menosMelhor]) => { const d = c[k]; return `<tr><td>${rot}</td><td class="n">${val(d.a, din)}</td><td class="n">${val(d.b, din)}</td><td class="n">${difTxt(d, din, menosMelhor)}</td></tr>`; }).join('')}
+  <tr><td>Primeiro e último pedido</td><td class="n">${a.primeiro || '—'} – ${a.ultimo || '—'}</td><td class="n">${b.primeiro || '—'} – ${b.ultimo || '—'}</td><td></td></tr>
+  <tr><td>Hora mais cheia</td><td class="n">${a.pico !== null ? a.pico + 'h' : '—'}</td><td class="n">${b.pico !== null ? b.pico + 'h' : '—'}</td><td></td></tr>
+  </tbody></table></div><p class="fech-v">Verde é melhor, vermelho é pior. Em cancelados e pagamento sem marcar, menos é melhor.</p>`;
+}
+function tabelaNoites(todas) {
+  const linhas = todas.slice().reverse().filter((x) => x.pedidos > 0 || x.atendimentos > 0);
+  return `<table><thead><tr><th>Noite</th><th class="n">Faturamento</th><th class="n">Pedidos</th><th class="n">Ticket</th><th class="n">Entrega / retirada</th><th class="n">Cancelados</th><th class="n">Pico</th><th class="n">Pedidos de</th><th class="n">WhatsApp</th></tr></thead><tbody>
+  ${linhas.map((x) => `<tr${x.pedidos ? '' : ' class="apagada"'}><td>${nomeNoite(x.noite)}${x.cortada ? ' <span class="selo media">cortada</span>' : ''}${x.foraDoAlcance && !x.pedidos ? ' <span class="selo">sem dados de pedido</span>' : !x.pedidos ? ' <span class="selo">sem pedido</span>' : ''}</td>
+    <td class="n">${x.pedidos ? reais(x.fat) : '—'}</td><td class="n">${x.pedidos || '—'}</td><td class="n">${x.pedidos ? reais(x.ticket) : '—'}</td><td class="n">${x.pedidos ? `${x.entrega} / ${x.retirada}` : '—'}</td>
+    <td class="n">${x.cancelados ? `${x.cancelados} <small>(${reais0(x.valorCancelado)})</small>` : '0'}</td><td class="n">${x.pico !== null ? x.pico + 'h' : '—'}</td><td class="n">${x.primeiro ? `${x.primeiro}–${x.ultimo}` : '—'}</td>
+    <td class="n">${x.atendimentos ? `${x.atendimentos} clientes` : '—'}</td></tr>`).join('')}</tbody></table>`;
 }
 
 /* ---------- PEDIDOS ---------- */

@@ -10,3 +10,11 @@ bacdd471 escolha "Deploy". Ou pela API:
     {"strategy":"percentage","versions":[{"version_id":"bacdd471-1947-4c5c-9ec2-2886a8c90433","percentage":100}]}
 
 O robô (worker kidelicia) não foi alterado; só o painel.
+
+## Histórico de versões publicadas do painel (kr-nkjjsw39wau14fj8o7)
+
+| Versão | O que trouxe | Para voltar a ela |
+|---|---|---|
+| bacdd471-1947-4c5c-9ec2-2886a8c90433 | painel original (antes da operação noturna) | ver acima |
+| fbbe3656-b04b-40b4-a0f1-c951f01fa542 | painel novo + laboratório + Vigilante com detectores novos | mesmo procedimento, com este id |
+| d3be06b3-59ac-4b86-939c-f5a36dab8209 | tela Vendas (dia da semana, noite a noite, comparar noites) | versão atual |

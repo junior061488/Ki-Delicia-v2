@@ -9,7 +9,7 @@ const backup = join(ops, 'backup-producao', 'kr-painel-robo-20261219');
 rmSync(dist, { recursive: true, force: true }); mkdirSync(dist);
 const copiar = (de, para) => copyFileSync(de, join(dist, para));
 copiar(join(aqui, 'worker.js'), 'worker.js');
-for (const f of ['analise.js', 'base.js', 'equipe.js', 'vigilante.js']) copiar(join(ops, 'agentes', f), 'm-' + f + '.txt');
+for (const f of ['analise.js', 'base.js', 'equipe.js', 'vigilante.js', 'vendas.js']) copiar(join(ops, 'agentes', f), 'm-' + f + '.txt');
 copiar(join(aqui, 'central.html'), 'central.html.txt');
 copiar(join(aqui, 'suite.css.txt'), 'suite.css.txt');
 copiar(join(aqui, 'suite.js.txt'), 'suite.js.txt');

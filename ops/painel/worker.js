@@ -17,7 +17,8 @@ import M_ANALISE from './m-analise.js.txt';
 import M_BASE from './m-base.js.txt';
 import M_EQUIPE from './m-equipe.js.txt';
 import M_VIGILANTE from './m-vigilante.js.txt';
-const MOTOR = { 'analise.js': M_ANALISE, 'base.js': M_BASE, 'equipe.js': M_EQUIPE, 'vigilante.js': M_VIGILANTE };
+import M_VENDAS from './m-vendas.js.txt';
+const MOTOR = { 'analise.js': M_ANALISE, 'base.js': M_BASE, 'equipe.js': M_EQUIPE, 'vigilante.js': M_VIGILANTE, 'vendas.js': M_VENDAS };
 
 const ROBO = 'https://kidelicia.jg061488.workers.dev';
 const SUITE = {
