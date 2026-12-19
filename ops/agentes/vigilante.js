@@ -55,6 +55,8 @@ export const vigilante = {
   rodar(d, bus) {
     const achados = [];
     const robo = d.interacoes.filter((m) => !CANAL_EQUIPE(m));
+    const marcas = []; // {t, codigo, cliente} — cada mensagem com problema, para a linha do tempo
+    const marcar = (m, codigo) => marcas.push({ t: m.createdAt, codigo, cliente: m.identificador });
 
     /* 1. Robô repetindo a mesma resposta para o mesmo cliente (loop) */
     const loops = [];
@@ -65,7 +67,7 @@ export const vigilante = {
         const mesmaEntrada = nrm(r[i].perguntaCliente) === nrm(r[i - 1].perguntaCliente) || (ehLinkSite(r[i].perguntaCliente) && ehLinkSite(r[i - 1].perguntaCliente));
         if (!mesmaEntrada && miolo(resposta(r[i])) === miolo(resposta(r[i - 1]))) {
           seguidas++;
-          if (seguidas === 2) loops.push({ s, m: r[i], ant: r[i - 1] });
+          if (seguidas === 2) { loops.push({ s, m: r[i], ant: r[i - 1] }); marcar(r[i], 'loop'); }
         } else seguidas = 1;
       }
     }
@@ -91,7 +93,7 @@ export const vigilante = {
       for (let i = 1; i < r.length; i++) {
         const int = intencaoDe(r[i].perguntaCliente);
         if (!int || !resposta(r[i])) continue;
-        if (miolo(resposta(r[i])) === miolo(resposta(r[i - 1]))) ignoradas.push({ m: r[i], int });
+        if (miolo(resposta(r[i])) === miolo(resposta(r[i - 1]))) { ignoradas.push({ m: r[i], int }); marcar(r[i], 'ignorada'); }
       }
     }
     if (ignoradas.length) {
@@ -114,7 +116,7 @@ export const vigilante = {
         if (CANAL_EQUIPE(m) || !ehFrustracao(m.perguntaCliente) || /^[?!.]+$/.test(m.perguntaCliente.trim())) return;
         const t = data(m.createdAt).getTime();
         const equipeDepois = ms.slice(i + 1).some((x) => CANAL_EQUIPE(x) && data(x.createdAt).getTime() - t < 15 * 60e3);
-        if (!equipeDepois) irritados.push(m);
+        if (!equipeDepois) { irritados.push(m); marcar(m, 'irritado'); }
       });
     }
     if (irritados.length) {
@@ -136,7 +138,7 @@ export const vigilante = {
         const t = data(m.createdAt).getTime();
         const respondida = s.msgs.slice(i + 1).some((x) => CANAL_EQUIPE(x) && data(x.createdAt).getTime() - t <= 10 * 60e3)
           || s.msgs.slice(Math.max(0, i - 3), i).some((x) => CANAL_EQUIPE(x) && t - data(x.createdAt).getTime() <= 2 * 60e3);
-        if (!respondida && !/^(ok|obrigad[oa]|vlw|valeu|t[aá]|beleza|blz|👍)/i.test(nrm(m.perguntaCliente))) vacuo.push(m);
+        if (!respondida && !/^(ok|obrigad[oa]|vlw|valeu|t[aá]|beleza|blz|👍)/i.test(nrm(m.perguntaCliente))) { vacuo.push(m); marcar(m, 'vacuo'); }
       });
     }
     if (vacuo.length) {
@@ -159,7 +161,7 @@ export const vigilante = {
       const modoSite = m.estadoSnapshot?.modoAdicaoSite || /pedido do site/i.test(m.etapaRobo || '') || /pedido feito pelo site|pedido do site/i.test(m.respostaRobo || '');
       if (!tot || !carrinho || modoSite) continue;
       const v = parseFloat(tot[1].replace(/\./g, '').replace(',', '.'));
-      if (Math.abs(v - carrinho) > 0.5) totais.push({ m, v, carrinho });
+      if (Math.abs(v - carrinho) > 0.5) { totais.push({ m, v, carrinho }); marcar(m, 'total'); }
     }
     if (totais.length) {
       achados.push(achado(ID, {
@@ -191,6 +193,7 @@ export const vigilante = {
     const tempos = robo.map((m) => m.tempoRespostaMs).filter((x) => x > 0);
     const p50 = quantil(tempos, 0.5), p90 = quantil(tempos, 0.9);
     const lentas = robo.filter((m) => m.tempoRespostaMs > 8000);
+    lentas.forEach((m) => marcar(m, 'lento'));
     if (p90 > 5000 || lentas.length) {
       achados.push(achado(ID, {
         codigo: 'lento', severidade: p90 > 8000 ? 'alta' : 'media', tipo: 'melhoria',
@@ -217,6 +220,7 @@ export const vigilante = {
 
     /* 9. Pedido de atendente */
     const humanos = d.interacoes.filter((m) => !CANAL_EQUIPE(m) && pedeHumano(m.perguntaCliente));
+    humanos.forEach((m) => marcar(m, 'humano'));
     if (humanos.length) {
       achados.push(achado(ID, {
         codigo: 'humano', severidade: 'media',
@@ -280,7 +284,7 @@ export const vigilante = {
       const ruim = [];
       if (/^(rua|r\.|av\.?|avenida|travessa|tv\.?|bairro|estrada|rodovia|s[ií]tio|fazenda|c[oó]rrego)\b/i.test(nome.trim()) || /\d{2,}/.test(nome)) ruim.push('nome parece endereço');
       if (tel && (tel.length < 10 || tel.length > 13)) ruim.push('telefone com ' + tel.length + ' dígitos');
-      if (ruim.length) trocados.push({ m, ruim });
+      if (ruim.length) { trocados.push({ m, ruim }); marcar(m, 'dados'); }
     }
     if (trocados.length) {
       achados.push(achado(ID, {
@@ -315,6 +319,7 @@ export const vigilante = {
         p50ms: p50, p90ms: p90, lentas: lentas.length, pedidosHumano: humanos.length, reclamacoes: recl.length,
         pctComEquipe: pct(d.sessoes.filter((s) => s.msgs.some(CANAL_EQUIPE)).length, d.sessoes.length),
       },
+      marcas,
       notas: notas.map((n) => ({ cliente: n.s.cliente, nome: n.s.nome, inicio: n.s.inicio, nota: n.nota, motivos: n.motivos, finalizou: n.finalizou, msgs: n.s.msgs.length })),
       achados,
     };

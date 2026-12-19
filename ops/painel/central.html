@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Robô KiDelícia · Central</title>
+<!--SUITE-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,650;12..96,750&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --azulejo:#ECEFEA; --sup:#FFFFFF; --sup2:#F6F8F5; --linha:#D9DED7; --linha2:#C4CBC2;
+  --tinta:#1C2321; --tinta2:#3E4744; --fraco:#68726E; --mfraco:#8D9692;
+  --manj:#1F6F4A; --manjS:#E3F1E9; --tom:#C8361D; --tomS:#FBE7E2; --queijo:#B87A12; --queijoS:#FBF0DA; --marca:#F2541B; --azul:#2C5F8A; --azulS:#E4EDF5;
+  --tit:"Bricolage Grotesque",system-ui,sans-serif; --txt:"Atkinson Hyperlegible",system-ui,sans-serif;
+  --r1:6px; --r2:12px; --r3:18px;
+}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--azulejo);color:var(--tinta);font:15px/1.5 var(--txt);-webkit-text-size-adjust:100%}
+body{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--azul);outline-offset:2px;border-radius:4px}
+h1,h2,h3{font-family:var(--tit);margin:0;letter-spacing:-.01em;line-height:1.15}
+.num{font-family:var(--tit);font-variant-numeric:tabular-nums;font-weight:650}
+a{color:var(--azul)}
+.esconde{display:none!important}
+
+/* ---------- estrutura ---------- */
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:calc(100vh - 52px);background:linear-gradient(90deg,var(--tinta) 220px,transparent 220px)}
+a.bt{text-decoration:none;display:inline-block}
+.rolar-svg{overflow-x:auto;scrollbar-width:thin}
+.nav{background:var(--tinta);color:#E7ECE8;padding:18px 12px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;align-self:start}
+.nav .marca{display:flex;align-items:center;gap:10px;padding:4px 10px 18px}
+.nav .marca i{width:30px;height:30px;border-radius:9px;background:var(--marca);display:grid;place-items:center;font:750 16px var(--tit);font-style:normal;color:#fff}
+.nav .marca b{font:650 17px var(--tit)}
+.nav .marca small{display:block;color:#9DA9A3;font-size:12px;font-weight:400}
+.nav button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:#C9D2CD;padding:10px 12px;border-radius:10px;text-align:left;font-weight:700;font-size:14.5px}
+.nav button svg{width:19px;height:19px;flex:none;opacity:.85}
+.nav button:hover{background:#ffffff12;color:#fff}
+.nav button[aria-current=page]{background:#ffffff1c;color:#fff;box-shadow:inset 3px 0 0 var(--marca)}
+.nav .cont{margin-left:auto;background:var(--tom);color:#fff;border-radius:99px;font-size:11.5px;padding:1px 7px;font-weight:700}
+.nav .rodape{margin-top:auto;font-size:12.5px;color:#9DA9A3;padding:10px 12px;display:grid;gap:6px}
+.nav .rodape a{color:#C9D2CD}
+main{padding:22px 28px 60px;max-width:1280px;width:100%}
+
+.topo{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.topo h1{font-size:28px;font-weight:750}
+.topo .sub{color:var(--fraco);font-size:14px}
+.topo .dir{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.estado{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;background:var(--sup);border:1px solid var(--linha);font-weight:700;font-size:13.5px}
+.estado i{width:9px;height:9px;border-radius:50%;background:var(--manj)}
+.estado.pausado i{background:var(--queijo)} .estado.erro i{background:var(--tom)}
+select.noite{border:1px solid var(--linha2);background:var(--sup);border-radius:10px;padding:7px 10px;font-weight:700}
+.bt{border:1px solid var(--linha2);background:var(--sup);border-radius:10px;padding:7px 12px;font-weight:700;font-size:14px}
+.bt:hover{border-color:var(--tinta2)}
+.bt.forte{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.bt.perigo{color:var(--tom);border-color:#e7b2a7}
+.bt.pequeno{padding:4px 9px;font-size:13px;border-radius:8px}
+.bt:disabled{opacity:.5;cursor:default}
+
+/* ---------- blocos ---------- */
+.sec{margin-top:26px}
+.sec>h2{font-size:19px;font-weight:650;margin-bottom:4px}
+.sec>.expl{color:var(--fraco);margin:0 0 12px;font-size:14px;max-width:72ch}
+.caixa{background:var(--sup);border:1px solid var(--linha);border-radius:var(--r3);padding:16px 18px}
+.grade2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px}
+
+/* números do período: uma faixa, não cartões */
+.faixa{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--sup);border:1px solid var(--linha);border-radius:var(--r3);overflow:hidden}
+.faixa>div{padding:14px 16px;border-right:1px solid var(--linha)}
+.faixa>div:last-child{border-right:0}
+.faixa .v{font:650 25px/1.1 var(--tit);font-variant-numeric:tabular-nums;display:block}
+.faixa .l{color:var(--fraco);font-size:13px}
+.faixa .d{font-size:12.5px;font-weight:700}
+.faixa .d.ruim{color:var(--tom)} .faixa .d.bom{color:var(--manj)}
+
+/* Linha da noite */
+.trilho{background:var(--tinta);color:#E7ECE8;border-radius:var(--r3);padding:18px 18px 12px;position:relative}
+.trilho h2{font-size:19px;font-weight:650;color:#fff}
+.trilho .expl{color:#AEB9B3;font-size:13.5px;margin:2px 0 10px}
+.trilho svg{display:block;width:100%;height:auto;overflow:visible}
+.trilho .leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:#C9D2CD;margin-top:6px}
+.trilho .leg span{display:inline-flex;align-items:center;gap:6px}
+.trilho .leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.dica-svg{position:absolute;pointer-events:none;background:#fff;color:var(--tinta);border-radius:10px;padding:8px 10px;font-size:13px;box-shadow:0 8px 24px #0004;max-width:280px;z-index:5}
+
+/* precisa de você */
+.lista-voce{display:flex;flex-direction:column;gap:10px}
+.achado{background:var(--sup);border:1px solid var(--linha);border-left:5px solid var(--linha2);border-radius:var(--r2);padding:12px 14px}
+.achado.critica{border-left-color:var(--tom)} .achado.alta{border-left-color:#E06B3A} .achado.media{border-left-color:var(--queijo)} .achado.baixa{border-left-color:var(--linha2)}
+.achado.visto{opacity:.55}
+.achado h3{font:650 15.5px/1.3 var(--tit)}
+.achado .meta{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0;align-items:center}
+.selo{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--sup2);border:1px solid var(--linha);color:var(--tinta2);white-space:nowrap}
+.selo.critica{background:var(--tomS);color:var(--tom);border-color:#efc4ba} .selo.alta{background:#FCEBE1;color:#B4471C;border-color:#f0c8b3}
+.selo.media{background:var(--queijoS);color:var(--queijo);border-color:#ecd7a8} .selo.ok{background:var(--manjS);color:var(--manj);border-color:#bcdcc8}
+.selo.azul{background:var(--azulS);color:var(--azul);border-color:#c3d5e6}
+.achado p{margin:6px 0 0;color:var(--tinta2);font-size:14px}
+.achado .faz{background:var(--sup2);border-radius:var(--r1);padding:8px 10px;margin-top:8px;font-size:14px}
+.achado details{margin-top:8px}
+.achado summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--azul)}
+.ev{border-top:1px dashed var(--linha);padding:8px 0 2px;font-size:13.5px;display:grid;gap:2px}
+.ev .q{color:var(--fraco);font-size:12.5px}
+.ev .c{color:var(--tinta)} .ev .r{color:var(--tinta2)}
+.ev .acoes{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}
+.achado .acoes-a{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.vazio{color:var(--fraco);padding:18px;text-align:center;background:var(--sup);border:1px dashed var(--linha2);border-radius:var(--r2)}
+
+/* gráficos simples */
+.barras{display:grid;gap:7px}
+.barra{display:grid;grid-template-columns:minmax(120px,210px) minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:14px}
+.barra .t{height:22px;background:var(--sup2);border-radius:6px;overflow:hidden}
+.barra .t i{display:block;height:100%;background:var(--tinta2);border-radius:6px}
+.barra .n{text-align:right;font:650 14px var(--tit);font-variant-numeric:tabular-nums}
+.barra.perda .t i{background:var(--tom)}
+.calor{display:grid;grid-template-columns:42px repeat(var(--h),minmax(0,1fr));gap:3px;font-size:12px}
+.calor .c{aspect-ratio:1.4;border-radius:4px;background:var(--sup2)}
+.calor .h,.calor .dl{color:var(--fraco);text-align:center;align-self:center}
+.calor .dl{text-align:left;font-weight:700}
+
+/* vigilante */
+.nota-grande{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.anel{width:132px;height:132px;flex:none}
+.nota-grande .txt{flex:1;min-width:220px}
+.nota-grande .txt h2{font-size:22px}
+.contagens{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:14px;border:1px solid var(--linha);border-radius:var(--r2);overflow:hidden}
+.contagens div{padding:10px 12px;border-right:1px solid var(--linha);background:var(--sup)}
+.contagens div:nth-child(4n){border-right:0}
+.contagens div:nth-child(n+5){border-top:1px solid var(--linha)}
+.contagens b{display:block;font:650 21px var(--tit);font-variant-numeric:tabular-nums}
+.contagens span{font-size:12.5px;color:var(--fraco)}
+.histo{display:flex;align-items:flex-end;gap:4px;height:90px;padding-top:6px}
+.histo div{flex:1;background:var(--tinta2);border-radius:4px 4px 0 0;position:relative}
+.histo div.ruim{background:var(--tom)} .histo div.medio{background:var(--queijo)} .histo div.bom{background:var(--manj)}
+.histo-l{display:flex;gap:4px;font-size:11.5px;color:var(--fraco)} .histo-l span{flex:1;text-align:center}
+
+/* conversas */
+.conv{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;height:calc(100vh - 200px);min-height:520px}
+.conv .lista{background:var(--sup);border:1px solid var(--linha);border-radius:var(--r3);display:flex;flex-direction:column;overflow:hidden}
+.conv .filtros{padding:10px;border-bottom:1px solid var(--linha);display:grid;gap:8px}
+.conv .filtros input{border:1px solid var(--linha2);border-radius:10px;padding:8px 11px;width:100%}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--linha2);background:var(--sup);border-radius:99px;padding:4px 10px;font-size:13px;font-weight:700}
+.chip[aria-pressed=true]{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.conv .itens{overflow-y:auto;flex:1}
+.ci{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;padding:10px 12px;border:0;border-bottom:1px solid var(--linha);background:transparent;text-align:left;width:100%}
+.ci:hover{background:var(--sup2)} .ci[aria-current=true]{background:var(--azulS)}
+.ci .av{grid-row:span 2;width:36px;height:36px;border-radius:10px;background:var(--sup2);border:1px solid var(--linha);display:grid;place-items:center;font:650 15px var(--tit)}
+.ci b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci .ul{color:var(--fraco);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;grid-column:2/4}
+.ci .nt{font:650 13px var(--tit);padding:1px 7px;border-radius:7px}
+.nt.ruim{background:var(--tomS);color:var(--tom)} .nt.medio{background:var(--queijoS);color:var(--queijo)} .nt.bom{background:var(--manjS);color:var(--manj)}
+.conv .aberta{background:var(--sup);border:1px solid var(--linha);border-radius:var(--r3);display:flex;flex-direction:column;overflow:hidden}
+.conv .cab{padding:12px 16px;border-bottom:1px solid var(--linha);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.conv .cab h2{font-size:18px}
+.conv .cab .acoes{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px;background:var(--sup2)}
+.bolha{max-width:78%;padding:8px 11px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;position:relative}
+.bolha.cli{align-self:flex-start;background:#fff;border:1px solid var(--linha)}
+.bolha.rob{align-self:flex-end;background:#E4EFE8;border:1px solid #c5ddcf}
+.bolha.eq{align-self:flex-end;background:var(--azulS);border:1px solid #c3d5e6}
+.bolha.pausa{align-self:center;background:var(--queijoS);border:1px solid #ecd7a8;font-size:12.5px}
+.bolha .h{display:block;font-size:11.5px;color:var(--fraco);margin-bottom:2px}
+.bolha.marca{box-shadow:0 0 0 2px var(--tom)}
+.bolha .corr{position:absolute;right:-6px;top:-10px}
+.motivos{padding:10px 16px;border-top:1px solid var(--linha);font-size:13.5px;color:var(--tinta2)}
+
+/* tabelas */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--linha);vertical-align:top}
+th{font-size:12.5px;color:var(--fraco);font-weight:700}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.rolar{overflow-x:auto}
+
+/* equipe */
+.times{display:grid;gap:18px}
+.time h3{font:650 16px var(--tit);margin-bottom:8px;color:var(--tinta2)}
+.agentes{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.ag{background:var(--sup);border:1px solid var(--linha);border-radius:var(--r2);padding:13px 14px;display:flex;flex-direction:column;gap:6px}
+.ag .c1{display:flex;gap:8px;align-items:center}
+.ag .c1 b{font:650 15.5px var(--tit)}
+.ag .c1 .selo{margin-left:auto}
+.ag p{margin:0;font-size:13.5px;color:var(--tinta2)}
+.ag .res{background:var(--sup2);border-radius:var(--r1);padding:7px 9px;font-size:13.5px}
+.ag ul{margin:0;padding-left:18px;font-size:13px;color:var(--fraco)}
+.recados{display:grid;gap:6px;max-height:360px;overflow-y:auto}
+.recado{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:8px;align-items:baseline;font-size:13.5px;padding:6px 0;border-bottom:1px solid var(--linha)}
+.plano{counter-reset:p;display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.plano li{counter-increment:p;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;background:var(--sup);border:1px solid var(--linha);border-radius:var(--r2);padding:12px 14px}
+.plano li::before{content:counter(p);width:28px;height:28px;border-radius:50%;background:var(--tinta);color:#fff;display:grid;place-items:center;font:650 14px var(--tit)}
+.plano b{display:block;font-family:var(--tit);font-weight:650}
+.plano p{margin:3px 0 0;font-size:14px;color:var(--tinta2)}
+.plano small{color:var(--fraco)}
+.brain{display:flex;flex-wrap:wrap;gap:6px}
+.brain span{font-size:13px;padding:3px 9px;border-radius:99px;border:1px solid var(--linha);background:var(--sup)}
+
+/* aviso / toast */
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:11px 16px;border-radius:12px;font-weight:700;z-index:50;max-width:min(560px,92vw);box-shadow:0 10px 30px #0005}
+.toast.erro{background:var(--tom)}
+.carregando{padding:60px;text-align:center;color:var(--fraco)}
+dialog{border:0;border-radius:var(--r3);padding:20px;max-width:min(520px,94vw);width:100%;box-shadow:0 30px 80px #0006}
+dialog::backdrop{background:#1c232188}
+dialog h3{font-size:19px;margin-bottom:6px}
+dialog textarea{width:100%;min-height:110px;border:1px solid var(--linha2);border-radius:10px;padding:10px}
+dialog .linha{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+.form-linha{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.form-linha input[type=text]{flex:1;min-width:220px;border:1px solid var(--linha2);border-radius:10px;padding:8px 11px}
+
+@media print{.nav,.topo .dir,.kds,.acoes-a,.ev .acoes,details summary{display:none!important}.app{display:block}main{padding:0}details{display:block}details>*{display:block}.achado{break-inside:avoid}}
+@media (max-width:1100px){.grade2{grid-template-columns:1fr}.faixa{grid-template-columns:repeat(3,minmax(0,1fr))}.faixa>div:nth-child(3){border-right:0}.faixa>div:nth-child(n+4){border-top:1px solid var(--linha)}}
+@media (max-width:820px){
+  .app{grid-template-columns:1fr;background:none}
+  .rolar-svg svg{min-width:760px}
+  .nav{position:fixed;bottom:0;top:auto;left:0;right:0;height:auto;flex-direction:row;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:20;overflow-x:auto;gap:0}
+  .nav .marca,.nav .rodape{display:none}
+  .nav button{flex-direction:column;gap:2px;font-size:11px;padding:6px 8px;min-width:64px;align-items:center}
+  .nav button[aria-current=page]{box-shadow:inset 0 3px 0 var(--marca)}
+  .nav .cont{position:absolute;margin:0 0 0 22px;font-size:10px}
+  main{padding:14px 14px 96px}
+  .topo h1{font-size:23px}
+  .faixa{grid-template-columns:repeat(2,minmax(0,1fr))}.faixa>div{border-right:1px solid var(--linha)!important;border-top:1px solid var(--linha)}.faixa>div:nth-child(2n){border-right:0!important}.faixa>div:nth-child(-n+2){border-top:0}
+  .conv{grid-template-columns:1fr;height:auto}.conv .lista{max-height:60vh}.conv.aberto .lista{display:none}.conv:not(.aberto) .aberta{display:none}.conv .aberta{height:78vh}
+  .contagens{grid-template-columns:repeat(2,minmax(0,1fr))}.contagens div{border-right:1px solid var(--linha)!important;border-top:1px solid var(--linha)}.contagens div:nth-child(2n){border-right:0!important}
+  .barra{grid-template-columns:minmax(90px,130px) minmax(0,1fr) 54px;font-size:13px}
+  .bolha{max-width:90%}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="nav" aria-label="Seções">
+    <div class="marca"><i>K</i><div><b>Robô</b><small>Central da noite</small></div></div>
+    <button data-v="agora" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Agora</span></button>
+    <button data-v="vigilante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Vigilante</span><b class="cont esconde" id="contVig"></b></button>
+    <button data-v="conversas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg><span>Conversas</span></button>
+    <button data-v="pedidos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Pedidos</span></button>
+    <button data-v="equipe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M11 7 6 16M13 7l5 9M7 18h10"/></svg><span>Equipe</span></button>
+    <button data-v="laboratorio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 3h6M10 3v6L4 19a1.5 1.5 0 0 0 1.3 2h13.4A1.5 1.5 0 0 0 20 19l-6-10V3"/></svg><span>Testes</span></button>
+    <button data-v="controles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Controles</span></button>
+    <div class="rodape"><span id="atualizado">—</span><a href="/painel">Painel clássico</a></div>
+  </nav>
+  <main id="main"><div class="carregando">Lendo o robô e rodando a equipe de agentes…</div></main>
+</div>
+<dialog id="dlgCorrigir"><form method="dialog" id="fCorrigir">
+  <h3>Ensinar o robô</h3>
+  <p style="margin:0 0 8px;color:var(--fraco);font-size:14px" id="dlgCtx"></p>
+  <textarea name="correcao" required placeholder="Como o robô deveria ter respondido? Ex.: Quando pedirem a chave Pix, mande a chave e o valor do pedido."></textarea>
+  <div class="linha"><button class="bt" value="cancelar" formnovalidate>Cancelar</button><button class="bt forte" value="ok">Ensinar</button></div>
+</form></dialog>
+<script type="module">import { analisar } from '/painel/central/js/analise.js'; window.KD_ANALISAR = analisar; dispatchEvent(new Event('kd-motor'));</script>
+<script>
+"use strict";
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const reais = (v) => 'R$ ' + (Number(v) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const reais0 = (v) => 'R$ ' + Math.round(Number(v) || 0).toLocaleString('pt-BR');
+const BRT = (t) => new Date(new Date(t).getTime() - 3 * 3600e3);
+const hora = (t) => BRT(t).toISOString().slice(11, 16);
+const dataCurta = (t) => { const d = BRT(t).toISOString(); return d.slice(8, 10) + '/' + d.slice(5, 7); };
+const NOME_DIA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+const nomeNoite = (n) => { const d = new Date(n + 'T12:00:00Z'); return `${NOME_DIA[d.getUTCDay()]}, ${n.slice(8)}/${n.slice(5, 7)}`; };
+const SEV = { critica: 'Urgente', alta: 'Importante', media: 'Atenção', baixa: 'Para saber' };
+const TIPO = { alerta: 'Problema', oportunidade: 'Oportunidade', melhoria: 'Melhoria', info: 'Informação' };
+const ROTULO_MARCA = { loop: 'Resposta repetida', ignorada: 'Pedido ignorado', irritado: 'Cliente irritado', vacuo: 'Sem resposta (robô pausado)', total: 'Total errado', dados: 'Dado trocado', lento: 'Resposta lenta', humano: 'Pediu atendente' };
+const COR_MARCA = { irritado: '#FF7A5C', vacuo: '#FF7A5C', loop: '#FF7A5C', ignorada: '#FF7A5C', total: '#FF4D2E', dados: '#FF4D2E', lento: '#FFA98F', humano: '#FF7A5C' };
+
+let D = null, VIEW = location.hash.slice(1) || 'agora', NOITE = localStorage.getItem('kdc_noite') || '', CONV = null, FILTRO_CONV = 'todas';
+const vistos = new Set(JSON.parse(localStorage.getItem('kdc_vistos') || '[]'));
+const chaveAchado = (a) => a.agente + ':' + a.codigo + ':' + a.titulo.replace(/\d+/g, '#');
+
+function toast(msg, erro = false) {
+  const t = document.createElement('div'); t.className = 'toast' + (erro ? ' erro' : ''); t.textContent = msg; t.setAttribute('role', 'status');
+  document.body.append(t); setTimeout(() => t.remove(), 4200);
+}
+
+/* ---------- dados ---------- */
+/* A análise roda aqui no aparelho (motor de agentes em /painel/central/js/): o servidor só entrega os dados do robô. */
+const motor = new Promise((ok, falha) => {
+  if (window.KD_ANALISAR) return ok(window.KD_ANALISAR);
+  addEventListener('kd-motor', () => ok(window.KD_ANALISAR), { once: true });
+  setTimeout(() => falha(new Error('o motor de análise não carregou')), 20e3);
+});
+let BRUTO = null, BRUTO_EM = 0;
+async function carregar(forcar = false, silencioso = false) {
+  if (forcar || !BRUTO || Date.now() - BRUTO_EM > 55e3) {
+    const r = await fetch('/painel/central/api/bruto' + (forcar ? '?forcar=1' : ''), { credentials: 'same-origin' });
+    if (r.status === 401) { location.reload(); return; }
+    const b = await r.json();
+    if (b.erro) throw new Error(b.erro);
+    BRUTO = b; BRUTO_EM = Date.now();
+  }
+  const analisar = await motor;
+  const j = analisar(BRUTO, /^\d{4}-\d\d-\d\d$/.test(NOITE) ? NOITE : 'tudo');
+  const antes = D;
+  D = j;
+  if (!NOITE && D.noites[0]) { NOITE = D.noites[0]; localStorage.setItem('kdc_noite', NOITE); return carregar(); }
+  alertarNovidades(antes, D);
+  $('#atualizado').textContent = 'Atualizado às ' + hora(D.geradoEm);
+  const urg = D.relatorio.achados.filter((a) => (a.severidade === 'critica' || a.severidade === 'alta') && !vistos.has(chaveAchado(a))).length;
+  const c = $('#contVig'); c.textContent = urg; c.classList.toggle('esconde', !urg);
+  render();
+}
+
+/* Alertas: com a página aberta, toca e vibra quando surge problema urgente novo */
+function alertarNovidades(antes, agora) {
+  if (!antes || localStorage.getItem('kdc_som') !== '1') return;
+  const k = new Set(antes.relatorio.achados.map((a) => a.id.replace(/-\d+$/, '') + a.contagem));
+  const novos = agora.relatorio.achados.filter((a) => a.severidade === 'critica' && !k.has(a.id.replace(/-\d+$/, '') + a.contagem));
+  if (!novos.length) return;
+  try { const ctx = new AudioContext(); const o = ctx.createOscillator(); const g = ctx.createGain(); o.frequency.value = 880; g.gain.value = .08; o.connect(g).connect(ctx.destination); o.start(); setTimeout(() => { o.frequency.value = 660; }, 160); setTimeout(() => { o.stop(); ctx.close(); }, 340); } catch {}
+  navigator.vibrate?.([120, 60, 120]);
+  if ('Notification' in window && Notification.permission === 'granted') new Notification('Vigilante: ' + novos[0].titulo, { icon: '/icone-192.png' });
+  toast('Vigilante: ' + novos[0].titulo, true);
+}
+
+/* ---------- ações (as mesmas do painel clássico) ---------- */
+async function acao(campos) {
+  const body = new URLSearchParams({ ...campos, volta: '/painel/central/ok' });
+  const r = await fetch('/painel/acao', { method: 'POST', body, credentials: 'same-origin' });
+  let j = {}; try { j = await r.json(); } catch { j = { erro: 'Sessão expirou. Recarregue e entre de novo.' }; }
+  if (j.erro) toast(j.erro, true); else toast(j.ok || 'Feito.');
+  return !j.erro;
+}
+
+/* ---------- navegação ---------- */
+function ir(v) { VIEW = v; location.hash = v; $$('.nav button').forEach((b) => b.toggleAttribute('aria-current', b.dataset.v === v)); $$('.nav button[aria-current]').forEach((b) => b.setAttribute('aria-current', 'page')); render(); scrollTo(0, 0); }
+$$('.nav button').forEach((b) => b.addEventListener('click', () => ir(b.dataset.v)));
+addEventListener('hashchange', () => { const v = location.hash.slice(1); if (v && v !== VIEW) ir(v); });
+
+function topo(titulo, sub = '') {
+  const r = D.robo;
+  const est = r.status !== 'em_execucao' ? ['erro', 'Robô sem resposta'] : r.pausadoAgora ? ['pausado', 'Robô pausado'] : ['', 'Robô ligado'];
+  const opts = ['<option value="tudo">Todas as noites</option>'].concat(D.noites.map((n) => `<option value="${n}"${n === NOITE ? ' selected' : ''}>${nomeNoite(n)}</option>`)).join('');
+  return `<header class="topo"><div><h1>${esc(titulo)}</h1>${sub ? `<div class="sub">${sub}</div>` : ''}</div>
+    <div class="dir"><span class="estado ${est[0]}" title="Última mensagem: ${D.robo.ultimaMsg ? dataCurta(D.robo.ultimaMsg) + ' ' + hora(D.robo.ultimaMsg) : '—'}"><i></i>${est[1]}</span>
+    <label class="esconde" for="selNoite">Noite</label><select id="selNoite" class="noite" aria-label="Escolher a noite">${opts.replace(`value="tudo"`, `value="tudo"${NOITE === 'tudo' ? ' selected' : ''}`)}</select>
+    <button class="bt" id="btAtualizar" title="Ler o robô de novo">Atualizar</button></div></header>`;
+}
+function ligarTopo() {
+  $('#selNoite')?.addEventListener('change', (e) => { NOITE = e.target.value; localStorage.setItem('kdc_noite', NOITE); CONV = null; $('#main').innerHTML = '<div class="carregando">Analisando a noite…</div>'; carregar().catch(erroTela); });
+  $('#btAtualizar')?.addEventListener('click', () => carregar(true).then(() => toast('Dados atualizados.')).catch(erroTela));
+}
+function erroTela(e) { $('#main').innerHTML = `<div class="vazio">Não consegui ler o robô agora (${esc(e.message || e)}). <button class="bt" onclick="location.reload()">Tentar de novo</button></div>`; }
+
+function render() {
+  if (!D) return;
+  const f = { agora: vAgora, vigilante: vVigilante, conversas: vConversas, pedidos: vPedidos, equipe: vEquipe, laboratorio: vLab, controles: vControles }[VIEW] || vAgora;
+  f();
+  ligarTopo();
+}
+const rel = (id) => D.relatorio.relatorios[id] || { metricas: {}, achados: [] };
+const periodoTxt = () => (NOITE === 'tudo' ? `${D.relatorio.periodo.noites} noites analisadas` : 'Noite de ' + nomeNoite(NOITE));
+
+/* ---------- AGORA ---------- */
+function vAgora() {
+  const fin = rel('financeiro').metricas, vig = rel('vigilante').metricas, con = rel('conversao').metricas;
+  const urg = D.relatorio.achados.filter((a) => (a.severidade === 'critica' || a.severidade === 'alta') && a.tipo !== 'info' && !vistos.has(chaveAchado(a))).slice(0, 6);
+  const plano = rel('estrategista').plano || [];
+  $('#main').innerHTML = topo('Agora', periodoTxt()) + `
+  <div class="faixa" role="list">
+    ${kpi(reais0(fin.faturamento), 'faturamento', `${fin.pedidos || 0} pedidos`)}
+    ${kpi(reais(fin.ticket), 'ticket médio')}
+    ${kpi(vig.atendimentos ?? 0, 'atendimentos no WhatsApp', `${vig.mensagens || 0} mensagens`)}
+    ${kpi(vig.notaMedia ?? '—', 'nota do atendimento', vig.notaMedia >= 85 ? '<span class="d bom">dentro da meta</span>' : vig.notaMedia ? '<span class="d ruim">abaixo de 85</span>' : '')}
+    ${kpi((con.taxa ?? 0) + '%', 'conversa vira pedido', `${con.abandonados || 0} carrinhos parados`)}
+    ${kpi(vig.vacuo ?? 0, 'sem resposta com robô pausado', vig.vacuo ? '<span class="d ruim">meta: 0</span>' : '<span class="d bom">nenhum</span>')}
+  </div>
+  <section class="sec trilho" aria-labelledby="tLinha"><h2 id="tLinha">${NOITE === 'tudo' ? 'Movimento por hora' : 'Linha da noite'}</h2>
+    <p class="expl">${NOITE === 'tudo' ? 'Soma de todas as noites. Barras: mensagens que chegaram. Pontos: pedidos. Faixa amarela: horas com robô pausado.' : 'Cada coluna são 10 minutos. Barras: mensagens. Pontos verdes: pedidos. Faixa amarela: robô pausado. Marcas vermelhas: problemas que o Vigilante viu. Passe o dedo ou o mouse para ver.'}</p>
+    ${linhaNoite()}
+    <div class="leg"><span><i style="background:#5D6B66"></i>mensagens</span><span><i style="background:#5BD18F;border-radius:50%"></i>pedido</span><span><i style="background:#F2B84B55;border:1px solid #F2B84B"></i>robô pausado</span><span><i style="background:#FF7A5C"></i>problema</span></div>
+  </section>
+  <div class="grade2 sec">
+    <section aria-labelledby="tVoce"><h2 id="tVoce" style="font-size:19px;font-weight:650;margin-bottom:4px">Precisa de você</h2>
+      <p class="expl" style="color:var(--fraco);margin:0 0 12px;font-size:14px">O mais urgente que os agentes acharam. Marque como visto quando resolver.</p>
+      <div class="lista-voce">${urg.length ? urg.map((a) => cartaoAchado(a, true)).join('') : '<div class="vazio">Nada urgente. A equipe de agentes não achou problema sério neste período.</div>'}</div>
+    </section>
+    <section aria-labelledby="tPlano"><h2 id="tPlano" style="font-size:19px;font-weight:650;margin-bottom:4px">Plano da semana</h2>
+      <p class="expl" style="color:var(--fraco);margin:0 0 12px;font-size:14px">O que fazer, em ordem. O Estrategista leu todos os agentes e escolheu por impacto e facilidade.</p>
+      <ol class="plano">${plano.map((p) => `<li><div><b>${esc(p.fazer || p.titulo)}</b><p>Por quê: ${esc(p.titulo)}</p><small>Medir: ${esc(p.medir)}${p.impacto?.reais ? ` · potencial ${reais0(p.impacto.reais)}` : ''}</small></div></li>`).join('') || '<div class="vazio">Sem ações para este período.</div>'}</ol>
+    </section>
+  </div>
+  <div class="grade2 sec">
+    <section class="caixa" aria-labelledby="tFunil"><h2 id="tFunil" style="font-size:17px">Do “oi” ao pedido no WhatsApp</h2><p class="expl" style="color:var(--fraco);font-size:13.5px;margin:2px 0 12px">Só conversas que começaram no WhatsApp (pedidos que chegaram prontos do site ficam fora).</p>${funil()}</section>
+    <section class="caixa" aria-labelledby="tCalor"><h2 id="tCalor" style="font-size:17px">Quando a loja enche</h2><p class="expl" style="color:var(--fraco);font-size:13.5px;margin:2px 0 12px">Pedidos por dia da semana e hora (${NOITE === 'tudo' ? 'todas as noites' : 'esta noite'}). Mais escuro, mais pedidos.</p>${calor()}</section>
+  </div>`;
+  ligarAchados();
+  ligarLinha();
+}
+const kpi = (v, l, d = '') => `<div role="listitem"><span class="v">${v}</span><span class="l">${l}</span>${d ? `<div class="d">${d}</div>` : ''}</div>`;
+
+function cartaoAchado(a, curto = false) {
+  const visto = vistos.has(chaveAchado(a));
+  const evs = (a.evidencias || []).map((e) => `<div class="ev"><span class="q">${esc(e.cliente || '')}${e.quando ? ' · ' + esc(e.quando) : ''}${e.nota ? ' · ' + esc(e.nota) : ''}</span>${e.cliente_disse ? `<span class="c">Cliente: “${esc(e.cliente_disse)}”</span>` : ''}${e.robo ? `<span class="r">Robô: “${esc(e.robo)}”</span>` : ''}</div>`).join('');
+  return `<article class="achado ${a.severidade}${visto ? ' visto' : ''}" data-k="${esc(chaveAchado(a))}">
+    <h3>${esc(a.titulo)}</h3>
+    <div class="meta"><span class="selo ${a.severidade}">${SEV[a.severidade]}</span><span class="selo">${TIPO[a.tipo] || a.tipo}</span><span class="selo azul">${esc(nomeAgente(a.agente))}</span>${a.impacto?.reais ? `<span class="selo ok">potencial ${reais0(a.impacto.reais)}</span>` : ''}${a.automatizavel ? '<span class="selo">dá para automatizar</span>' : ''}</div>
+    ${a.detalhe ? `<p>${esc(a.detalhe)}</p>` : ''}
+    ${a.sugestao ? `<div class="faz"><b>O que fazer:</b> ${esc(a.sugestao)}</div>` : ''}
+    ${evs ? `<details${curto ? '' : ' open'}><summary>Ver ${a.evidencias.length} exemplo(s)</summary>${evs}</details>` : ''}
+    <div class="acoes-a"><button class="bt pequeno" data-visto>${visto ? 'Desmarcar' : 'Marcar como visto'}</button>${['loop', 'ignorada', 'irritado', 'midia', 'longa', 'boasvindas', 'humano'].includes(a.codigo) ? '<button class="bt pequeno" data-ensinar>Ensinar o robô</button>' : ''}${a.agente === 'vigilante' ? '<button class="bt pequeno" data-conv>Abrir conversas</button>' : ''}</div>
+  </article>`;
+}
+function ligarAchados() {
+  $$('.achado [data-visto]').forEach((b) => b.addEventListener('click', () => {
+    const k = b.closest('.achado').dataset.k; vistos.has(k) ? vistos.delete(k) : vistos.add(k);
+    localStorage.setItem('kdc_vistos', JSON.stringify([...vistos])); render();
+  }));
+  $$('.achado [data-ensinar]').forEach((b) => b.addEventListener('click', () => {
+    const t = b.closest('.achado').querySelector('h3').textContent;
+    abrirEnsinar({ contexto: 'Sobre: ' + t, pergunta: '', resposta: '' });
+  }));
+  $$('.achado [data-conv]').forEach((b) => b.addEventListener('click', () => { FILTRO_CONV = 'problema'; ir('conversas'); }));
+}
+const nomeAgente = (id) => (D.relatorio.agentes.find((a) => a.id === id)?.nome || id).replace(/^Agente (de |do )?/, '');
+
+/* Linha da noite: SVG desenhado na mão */
+function linhaNoite() {
+  const W = 1000, H = 190, top = 14, base = 140;
+  const msgs = D.conversas.flatMap((c) => c.msgs);
+  const marcas = (rel('vigilante').marcas || []);
+  const tudo = NOITE === 'tudo';
+  // eixo: 17h..02h (em minutos desde 17h)
+  const ini = 17 * 60, fim = 26 * 60, passo = tudo ? 60 : 10;
+  const mins = (t) => { const d = BRT(t); let m = d.getUTCHours() * 60 + d.getUTCMinutes(); if (m < 6 * 60) m += 24 * 60; return m; };
+  const nb = (fim - ini) / passo, bw = W / nb;
+  const cont = new Array(nb).fill(0), pausa = new Array(nb).fill(0), ped = new Array(nb).fill(0), prob = new Array(nb).fill(0).map(() => []);
+  const idx = (t) => { const m = mins(t); return m < ini || m >= fim ? -1 : Math.floor((m - ini) / passo); };
+  for (const m of msgs) { const i = idx(m.t); if (i < 0) continue; cont[i]++; if (m.a === 'robo_pausado_global') pausa[i]++; }
+  for (const p of D.pedidos) { const i = idx(p.t); if (i >= 0 && p.st !== 'CANCELLED') ped[i]++; }
+  for (const k of marcas) { const i = idx(k.t); if (i >= 0) prob[i].push(k.codigo); }
+  const max = Math.max(1, ...cont), maxP = Math.max(1, ...ped);
+  let svg = `<div class="rolar-svg"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mensagens, pedidos e problemas ao longo da noite" id="svgLinha">`;
+  for (let i = 0; i < nb; i++) if (pausa[i]) svg += `<rect x="${i * bw}" y="${top}" width="${bw + .5}" height="${base - top}" fill="#F2B84B" fill-opacity=".18"/>`;
+  for (let h = 17; h <= 26; h++) { const x = ((h * 60 - ini) / (fim - ini)) * W; svg += `<line x1="${x}" x2="${x}" y1="${top}" y2="${base}" stroke="#ffffff14"/><text x="${x + 3}" y="${base + 16}" fill="#AEB9B3" font-size="12">${h % 24}h</text>`; }
+  for (let i = 0; i < nb; i++) {
+    const h = (cont[i] / max) * (base - top - 18);
+    if (cont[i]) svg += `<rect x="${i * bw + 1}" y="${base - h}" width="${Math.max(1, bw - 2)}" height="${h}" rx="2" fill="#5D6B66"/>`;
+    if (ped[i]) svg += `<circle cx="${i * bw + bw / 2}" cy="${base - h - 9}" r="${Math.min(bw / 2 - 1, 3 + (ped[i] / maxP) * 5)}" fill="#5BD18F"/>`;
+    prob[i].slice(0, 4).forEach((c, j) => { svg += `<rect x="${i * bw + 1}" y="${base + 24 + j * 6}" width="${Math.max(2, bw - 2)}" height="4" rx="1" fill="${COR_MARCA[c] || '#FF7A5C'}"/>`; });
+    svg += `<rect class="alvo" data-i="${i}" x="${i * bw}" y="0" width="${bw}" height="${H}" fill="transparent"/>`;
+  }
+  svg += '</svg></div><div class="dica-svg esconde" id="dicaLinha"></div>';
+  window.__linha = { cont, pausa, ped, prob, passo, ini };
+  return svg;
+}
+function ligarLinha() {
+  const svg = $('#svgLinha'), dica = $('#dicaLinha'); if (!svg) return;
+  const mostrar = (e) => {
+    const r = e.target.closest('.alvo'); if (!r) return;
+    const i = +r.dataset.i, L = window.__linha, m0 = L.ini + i * L.passo, m1 = m0 + L.passo;
+    const f = (m) => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+    const probs = Object.entries(L.prob[i].reduce((o, c) => ((o[c] = (o[c] || 0) + 1), o), {})).map(([c, n]) => `${ROTULO_MARCA[c] || c}: ${n}`);
+    dica.innerHTML = `<b>${f(m0)} às ${f(m1)}</b><br>${L.cont[i]} mensagem(ns) · ${L.ped[i]} pedido(s)${L.pausa[i] ? `<br>${L.pausa[i]} com robô pausado` : ''}${probs.length ? '<br><span style="color:#C8361D">' + probs.join('<br>') + '</span>' : ''}`;
+    const box = svg.getBoundingClientRect(), pai = svg.closest('.trilho').getBoundingClientRect();
+    dica.style.left = Math.min(box.width - 200, Math.max(0, (e.clientX ?? box.left) - pai.left - 60)) + 'px'; dica.style.top = (box.top - pai.top + 10) + 'px';
+    dica.classList.remove('esconde');
+  };
+  svg.addEventListener('pointermove', mostrar); svg.addEventListener('pointerdown', mostrar);
+  svg.addEventListener('pointerleave', () => dica.classList.add('esconde'));
+}
+function funil() {
+  const f = rel('conversao').funil || []; if (!f.length || !f[0].n) return '<div class="vazio">Sem conversas que começaram no WhatsApp neste período.</div>';
+  const max = f[0].n;
+  return `<div class="barras">${f.map((e, i) => `<div class="barra${i && f[i - 1].n - e.n > f[i - 1].n * 0.4 ? ' perda' : ''}"><span>${esc(e.nome)}</span><span class="t"><i style="width:${(e.n / max) * 100}%"></i></span><span class="n">${e.n}</span></div>`).join('')}</div>`;
+}
+function calor() {
+  const mapa = rel('operacoes').mapa || {}; const hs = []; for (let h = 17; h <= 23; h++) hs.push(h); hs.push(0);
+  const dias = [4, 5, 6, 0, 1, 2, 3].filter((w) => hs.some((h) => mapa[w + '-' + h]));
+  if (!dias.length) return '<div class="vazio">Sem pedidos neste período.</div>';
+  const max = Math.max(1, ...Object.values(mapa));
+  const DL = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+  return `<div class="calor" style="--h:${hs.length}"><span></span>${hs.map((h) => `<span class="h">${h}h</span>`).join('')}${dias.map((w) => `<span class="dl">${DL[w]}</span>${hs.map((h) => { const n = mapa[w + '-' + h] || 0; return `<span class="c" title="${DL[w]} ${h}h: ${n} pedido(s)" style="background:${n ? `rgba(28,35,33,${0.12 + 0.88 * n / max})` : ''}"></span>`; }).join('')}`).join('')}</div>`;
+}
+
+/* ---------- VIGILANTE ---------- */
+function vVigilante() {
+  const r = rel('vigilante'), m = r.metricas || {};
+  const notas = (r.notas || []).map((n) => n.n);
+  const faixas = [[0, 40], [40, 60], [60, 70], [70, 80], [80, 90], [90, 101]];
+  const hist = faixas.map(([a, b]) => notas.filter((n) => n >= a && n < b).length);
+  const maxH = Math.max(1, ...hist);
+  const nota = m.notaMedia ?? 0, cor = nota >= 85 ? 'var(--manj)' : nota >= 70 ? 'var(--queijo)' : 'var(--tom)';
+  const circ = 2 * Math.PI * 54;
+  $('#main').innerHTML = topo('Agente Vigilante', 'Observa cada conversa do robô e aponta erro, comportamento estranho e cliente mal atendido. ' + periodoTxt() + '.') + `
+  <section class="caixa nota-grande">
+    <svg class="anel" viewBox="0 0 132 132" role="img" aria-label="Nota média do atendimento: ${nota} de 100"><circle cx="66" cy="66" r="54" fill="none" stroke="#E3E7E2" stroke-width="14"/><circle cx="66" cy="66" r="54" fill="none" stroke="${cor}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${(nota / 100) * circ} ${circ}" transform="rotate(-90 66 66)"/><text x="66" y="72" text-anchor="middle" font-family="Bricolage Grotesque" font-weight="750" font-size="34" fill="#1C2321">${nota}</text><text x="66" y="92" text-anchor="middle" font-size="12" fill="#68726E">de 100</text></svg>
+    <div class="txt"><h2>Nota média do atendimento</h2><p style="margin:4px 0 0;color:var(--tinta2)">${esc(r.resumo || '')} Cada atendimento começa com 100 e perde pontos por resposta repetida, demora, cliente irritado, cliente sem resposta e mensagens longas demais. Meta: 85.</p>
+      <div style="margin-top:12px"><div class="histo" aria-hidden="true">${hist.map((h, i) => `<div class="${i < 2 ? 'ruim' : i < 4 ? 'medio' : 'bom'}" style="height:${(h / maxH) * 100}%" title="${h} atendimento(s)"></div>`).join('')}</div><div class="histo-l"><span>0–39</span><span>40–59</span><span>60–69</span><span>70–79</span><span>80–89</span><span>90–100</span></div></div>
+    </div>
+  </section>
+  <div class="contagens">
+    ${cont(m.vacuo, 'sem resposta com robô pausado')}${cont(m.irritados, 'cliente irritado sem pessoa')}${cont(m.loops, 'respostas repetidas')}${cont(m.ignoradas, 'pedidos claros ignorados')}
+    ${cont(m.totalErrado, 'totais errados')}${cont(m.dadosTrocados, 'dados no campo errado')}${cont(m.audios, 'áudios recebidos')}${cont(m.p90ms ? (m.p90ms / 1000).toFixed(1) + 's' : '—', 'tempo de resposta (9 em 10)')}
+  </div>
+  <section class="sec"><h2>O que o Vigilante achou</h2><p class="expl">Do mais grave para o menos grave. Cada item traz exemplos reais e o que fazer.</p>
+    <div class="lista-voce">${(r.achados || []).map((a) => cartaoAchado(a)).join('') || '<div class="vazio">Nenhum problema neste período.</div>'}</div></section>
+  <section class="sec"><h2>Como o Vigilante trabalha</h2><p class="expl">Ele não manda mensagem nem muda o robô. Lê, compara e avisa. Os achados dele vão para outros agentes: Experiência, Automação, Conversão, Auditoria e Supervisor.</p>
+    <div class="caixa"><ul style="margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px">
+      <li>Compara cada resposta com a anterior para pegar o robô repetindo frase (ignorando a moldura do KI DELÍCIA).</li>
+      <li>Reconhece a intenção do cliente (chave Pix, endereço, tempo, atendente, cancelar) e vê se a resposta mudou.</li>
+      <li>Detecta irritação por frases fortes (“cadê”, “vão mandar ou não?”, “??”) e confere se uma pessoa respondeu em até 15 minutos.</li>
+      <li>Com o robô pausado, confere se alguém da equipe respondeu em até 10 minutos.</li>
+      <li>Confere o total da mensagem contra o carrinho, e se nome, telefone e endereço estão no campo certo.</li>
+      <li>Ignora conversas de teste (nome com “teste” ou “Claude”).</li></ul></div></section>`;
+  ligarAchados();
+}
+const cont = (v, l) => `<div><b>${v ?? 0}</b><span>${l}</span></div>`;
+
+/* ---------- CONVERSAS ---------- */
+function vConversas() {
+  const notas = new Map((rel('vigilante').notas || []).map((n) => [n.c + '|' + n.i, n]));
+  const marcas = rel('vigilante').marcas || [];
+  const comProb = new Set(marcas.map((k) => k.cliente));
+  const lista = D.conversas.map((c) => ({ ...c, nota: notas.get(c.id + '|' + c.inicio) })).sort((a, b) => b.fim - a.fim);
+  const filtros = { todas: () => true, problema: (c) => (c.nota && c.nota.n < 80) || comProb.has(c.id), pausado: (c) => c.msgs.some((m) => m.a === 'robo_pausado_global'), pedido: (c) => c.msgs.some((m) => m.a === 'pedido_finalizado' || /ola\.click/i.test(m.c)), equipe: (c) => c.msgs.some((m) => m.k === 'equipe') };
+  $('#main').innerHTML = topo('Conversas', periodoTxt() + ' · ' + lista.length + ' atendimento(s)') + `
+  <div class="conv" id="conv">
+    <aside class="lista"><div class="filtros"><input id="buscaConv" type="search" placeholder="Buscar nome ou palavra" aria-label="Buscar conversa">
+      <div class="chips" role="group" aria-label="Filtrar">${[['todas', 'Todas'], ['problema', 'Com problema'], ['pausado', 'Robô pausado'], ['pedido', 'Com pedido'], ['equipe', 'Equipe falou']].map(([k, n]) => `<button class="chip" data-f="${k}" aria-pressed="${FILTRO_CONV === k}">${n}</button>`).join('')}</div></div>
+      <div class="itens" id="itensConv"></div></aside>
+    <section class="aberta" id="abertaConv"><div class="vazio" style="margin:auto;border:0">Escolha uma conversa na lista.</div></section>
+  </div>`;
+  const desenhar = () => {
+    const q = ($('#buscaConv').value || '').toLowerCase();
+    const vis = lista.filter(filtros[FILTRO_CONV]).filter((c) => !q || (c.nome + ' ' + c.id + ' ' + c.msgs.map((m) => m.c).join(' ')).toLowerCase().includes(q));
+    $('#itensConv').innerHTML = vis.map((c) => { const n = c.nota?.n; const cl = n == null ? '' : n < 60 ? 'ruim' : n < 80 ? 'medio' : 'bom'; const ult = c.msgs.at(-1);
+      return `<button class="ci" data-k="${esc(c.id + '|' + c.inicio)}" aria-current="${CONV === c.id + '|' + c.inicio}"><span class="av">${esc((c.nome || '#').trim()[0].toUpperCase())}</span><b>${esc(c.nome || mascara(c.id))}</b><span class="nt ${cl}">${n ?? ''}</span><span class="ul">${hora(ult.t)} · ${esc(ult.c)}</span></button>`; }).join('') || '<div class="vazio" style="margin:10px">Nenhuma conversa com esse filtro.</div>';
+    $$('#itensConv .ci').forEach((b) => b.addEventListener('click', () => { CONV = b.dataset.k; abrir(); desenhar(); }));
+  };
+  const abrir = () => {
+    const c = lista.find((x) => x.id + '|' + x.inicio === CONV); if (!c) return;
+    $('#conv').classList.add('aberto');
+    const ms = new Set(marcas.filter((k) => k.cliente === c.id).map((k) => k.t));
+    const bolhas = c.msgs.map((m, i) => {
+      const cli = m.k !== 'equipe' && m.c ? `<div class="bolha cli${ms.has(m.t) ? ' marca' : ''}"><span class="h">${hora(m.t)} · cliente</span>${esc(m.c)}</div>` : '';
+      let out = '';
+      if (m.k === 'equipe') out = `<div class="bolha eq"><span class="h">${hora(m.t)} · equipe</span>${esc(m.c)}</div>`;
+      else if (m.a === 'robo_pausado_global') out = `<div class="bolha pausa">${hora(m.t)} · robô pausado, ninguém respondeu automaticamente</div>`;
+      else if (m.r) out = `<div class="bolha rob"><span class="h">${hora(m.t)} · robô${m.ms > 8000 ? ` · demorou ${(m.ms / 1000).toFixed(1)}s` : ''}</span>${esc(m.r)}<button class="bt pequeno corr" data-i="${i}" title="Ensinar a resposta certa">Corrigir</button></div>`;
+      return cli + out;
+    }).join('');
+    const humano = D.atual.find((a) => a.id === c.id)?.humano;
+    $('#abertaConv').innerHTML = `<div class="cab"><button class="bt pequeno" id="voltarConv" aria-label="Voltar para a lista">‹</button><div><h2>${esc(c.nome || mascara(c.id))}</h2><span style="color:var(--fraco);font-size:13px">${dataCurta(c.inicio)} · ${hora(c.inicio)}–${hora(c.fim)} · ${c.msgs.length} mensagens</span></div>
+      <div class="acoes"><a class="bt pequeno" href="https://wa.me/${esc(String(c.id).replace(/\D/g, ''))}" target="_blank" rel="noopener">Abrir no WhatsApp</a>${humano ? `<button class="bt pequeno" id="btDevolver">Devolver ao robô</button>` : `<button class="bt pequeno" id="btDeixa" title="O robô para de responder só este cliente por 1 hora">Deixa comigo</button>`}</div></div>
+      <div class="chat">${bolhas}</div>${c.nota?.m?.length ? `<div class="motivos"><b>Nota ${c.nota.n}.</b> ${esc(c.nota.m.join(' · '))}</div>` : ''}`;
+    $('#voltarConv').onclick = () => { $('#conv').classList.remove('aberto'); };
+    $('#btDeixa')?.addEventListener('click', async () => { if (await acao({ acao: 'pausar_cliente', id: c.id, minutos: 60 })) carregar(true); });
+    $('#btDevolver')?.addEventListener('click', async () => { if (await acao({ acao: 'devolver_cliente', id: c.id })) carregar(true); });
+    $$('#abertaConv .corr').forEach((b) => b.addEventListener('click', () => { const m = c.msgs[+b.dataset.i]; abrirEnsinar({ contexto: `Cliente: “${m.c.slice(0, 120)}”`, pergunta: m.c, resposta: m.r, msgId: m.id, tipo: 'corrigir_msg' }); }));
+    const ch = $('#abertaConv .chat'); ch.scrollTop = ch.scrollHeight;
+  };
+  $('#buscaConv').addEventListener('input', desenhar);
+  $$('.chips .chip').forEach((b) => b.addEventListener('click', () => { FILTRO_CONV = b.dataset.f; $$('.chips .chip').forEach((x) => x.setAttribute('aria-pressed', x === b)); desenhar(); }));
+  desenhar(); if (CONV) abrir();
+}
+const mascara = (id) => { const d = String(id).replace(/\D/g, ''); return d.length >= 8 ? d.slice(0, 4) + '•••' + d.slice(-3) : String(id).slice(0, 20); };
+
+function abrirEnsinar({ contexto, pergunta = '', resposta = '', msgId = '', tipo = 'nova_regra' }) {
+  const dlg = $('#dlgCorrigir'); $('#dlgCtx').textContent = contexto; dlg.querySelector('textarea').value = '';
+  dlg.onclose = async () => {
+    if (dlg.returnValue !== 'ok') return;
+    const correcao = dlg.querySelector('textarea').value.trim(); if (correcao.length < 3) return;
+    if (await acao({ acao: tipo, correcao, pergunta, resposta, msgId })) carregar(true);
+  };
+  dlg.showModal();
+}
+
+/* ---------- PEDIDOS ---------- */
+const ST = { FINALIZED: ['Finalizado', 'ok'], DELIVERED: ['Entregue', 'ok'], CANCELLED: ['Cancelado', 'critica'], PREPARING: ['Em preparo', 'media'], PENDING: ['Pendente', 'media'], READY: ['Pronto', 'azul'], DRIVER_ON_THE_WAY_TO_DESTINATION: ['Saiu para entrega', 'azul'] };
+const SV = { DELIVERY: 'Entrega', TAKEAWAY: 'Retirada', TABLE: 'Mesa', ONSITE: 'Mesa' };
+const FP = { pix: 'Pix', cash: 'Dinheiro', card: 'Cartão' };
+function vPedidos() {
+  const ps = [...D.pedidos].sort((a, b) => b.t.localeCompare(a.t));
+  const val = ps.filter((p) => p.st !== 'CANCELLED');
+  const porCanal = {}; for (const p of val) porCanal[SV[p.sv] || p.sv] = (porCanal[SV[p.sv] || p.sv] || 0) + p.v;
+  const tot = val.reduce((s, p) => s + p.v, 0);
+  const aud = rel('auditoria'), fin = rel('financeiro');
+  const serie = fin.serie || [];
+  const maxS = Math.max(1, ...serie.map((x) => x.valor));
+  $('#main').innerHTML = topo('Pedidos', periodoTxt() + (D.robo.olaclick ? '' : ' · OlaClick sem resposta: ' + esc(D.robo.erroOla))) + `
+  <div class="faixa">${kpi(reais0(tot), 'faturamento')}${kpi(val.length, 'pedidos válidos')}${kpi(ps.length - val.length, 'cancelados')}${Object.entries(porCanal).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => kpi(reais0(v), k.toLowerCase(), Math.round(v / tot * 100) + '% do total')).join('')}</div>
+  ${NOITE === 'tudo' && serie.length > 1 ? `<section class="sec caixa"><h2 style="font-size:17px">Faturamento por noite</h2><div class="barras" style="margin-top:12px">${serie.map((x) => `<div class="barra"><span>${nomeNoite(x.noite)}</span><span class="t"><i style="width:${x.valor / maxS * 100}%"></i></span><span class="n">${reais0(x.valor)}</span></div>`).join('')}</div></section>` : ''}
+  <section class="sec"><h2>O que a Auditoria encontrou</h2><p class="expl">Pedido que ficou aberto, pagamento sem marcar, cancelamentos e acréscimos que podem não ter chegado na cozinha.</p><div class="lista-voce">${(aud.achados || []).map((a) => cartaoAchado(a, true)).join('') || '<div class="vazio">Tudo batendo.</div>'}</div></section>
+  <section class="sec"><h2>Lista de pedidos</h2><div class="caixa rolar" style="padding:0"><table><thead><tr><th>#</th><th>Hora</th><th>Cliente</th><th>Como</th><th>Situação</th><th>Pagamento</th><th class="n">Valor</th></tr></thead><tbody>
+    ${ps.slice(0, 400).map((p) => `<tr><td>${p.n ?? ''}</td><td>${dataCurta(p.t)} ${hora(p.t)}</td><td>${esc(p.cli)}</td><td>${SV[p.sv] || esc(p.sv)}</td><td><span class="selo ${(ST[p.st] || [])[1] || ''}">${(ST[p.st] || [p.st])[0]}</span></td><td>${FP[p.f] || '—'} ${p.pg === 'PAID' ? '<span class="selo ok">pago</span>' : p.st !== 'CANCELLED' ? '<span class="selo media">não marcado</span>' : ''}</td><td class="n">${reais(p.v)}</td></tr>`).join('')}
+  </tbody></table></div></section>`;
+  ligarAchados();
+}
+
+/* ---------- EQUIPE ---------- */
+function vEquipe() {
+  const ags = D.relatorio.agentes, sup = rel('supervisor');
+  const porTime = {}; for (const a of ags) (porTime[a.time] ||= []).push(a);
+  const saude = new Map((sup.saude || []).map((s) => [s.id, s]));
+  const recados = D.relatorio.recados || [];
+  const fluxo = {}; for (const r of recados) { const k = r.de + '→' + r.para; fluxo[k] = (fluxo[k] || 0) + 1; }
+  $('#main').innerHTML = topo('Equipe de agentes', `${ags.length} agentes operacionais trabalhando sozinhos + ${D.relatorio.brain.times.reduce((s, t) => s + t[1].length, 0)} agentes criativos no Brain`) + `
+  <div class="faixa">${kpi(`${sup.metricas?.agentesOk ?? 0}/${sup.metricas?.agentes ?? 0}`, 'agentes funcionando')}${kpi(recados.length, 'recados trocados entre eles')}${kpi(D.relatorio.achados.length, 'achados no período')}${kpi(sup.metricas?.notaEquipe ?? '—', 'nota da equipe (Supervisor)')}${kpi(D.ms + ' ms', 'tempo para analisar tudo')}${kpi(sup.metricas?.ultimaMsgMin != null ? sup.metricas.ultimaMsgMin + ' min' : '—', 'desde a última mensagem')}</div>
+  <section class="sec"><h2>Como eles trabalham juntos</h2><p class="expl">Cada agente lê os dados do robô e da OlaClick, publica achados e manda recados para quem precisa agir. O Estrategista junta tudo no plano da semana e o Supervisor confere se todos rodaram e se os números batem entre si. Nenhum deles manda mensagem a cliente.</p>
+    <div class="grade2"><div class="caixa"><h3 style="font-size:16px;margin-bottom:8px">Quem fala com quem</h3><div class="barras">${Object.entries(fluxo).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, n]) => { const [de, para] = k.split('→'); return `<div class="barra"><span>${esc(nomeAgente(de))} para ${esc(nomeAgente(para))}</span><span class="t"><i style="width:${n / Math.max(...Object.values(fluxo)) * 100}%"></i></span><span class="n">${n}</span></div>`; }).join('') || '<div class="vazio">Sem recados neste período.</div>'}</div></div>
+    <div class="caixa"><h3 style="font-size:16px;margin-bottom:8px">Últimos recados</h3><div class="recados">${recados.slice(-30).reverse().map((r) => `<div class="recado"><span class="selo azul">${esc(nomeAgente(r.de))}</span><span class="selo">${esc(nomeAgente(r.para))}</span><span>${esc(r.texto)}</span></div>`).join('')}</div></div></div></section>
+  <section class="sec times">${Object.entries(porTime).map(([t, as]) => `<div class="time"><h3>${esc(t)}</h3><div class="agentes">${as.map((a) => { const s = saude.get(a.id) || {}; return `<article class="ag"><div class="c1"><b>${esc(a.nome)}</b><span class="selo ${a.ok ? 'ok' : 'critica'}">${a.ok ? 'rodou' : 'falhou'}</span></div><p>${esc(a.missao)}</p><div class="res">${esc(a.resumo)}</div><ul>${(a.objetivos || []).map((o) => `<li>${esc(o)}</li>`).join('')}</ul><p style="font-size:12.5px;color:var(--fraco)">Lê: ${esc((a.le || []).join(', '))} · ${a.nAchados} achado(s) · ${a.ms} ms</p></article>`; }).join('')}</div></div>`).join('')}</section>
+  <section class="sec"><h2>Equipe criativa (no Brain)</h2><p class="expl">Estes 27 agentes já existem no KiDelícia Brain e fazem missões sob pedido: pesquisa na internet, promoções, posts, Reels e mensagens. A equipe operacional acima entrega os números reais para eles.</p>
+    <div class="caixa">${D.relatorio.brain.times.map(([t, ns]) => `<div style="margin-bottom:10px"><b style="font-family:var(--tit)">${esc(t)}</b><div class="brain" style="margin-top:6px">${ns.map((n) => `<span>${esc(n)}</span>`).join('')}</div></div>`).join('')}<a class="bt" href="${esc(D.relatorio.brain.url)}">Abrir a equipe no Brain</a></div></section>`;
+}
+
+/* ---------- LABORATÓRIO ---------- */
+let LAB = null;
+async function vLab() {
+  $('#main').innerHTML = topo('Testes do robô', 'Simulações feitas num ambiente separado: nenhum cliente recebeu mensagem e nenhum pedido foi criado.') + '<div class="carregando">Carregando resultados…</div>';
+  if (!LAB) { try { LAB = await (await fetch('/painel/central/api/laboratorio')).json(); } catch { LAB = { cenarios: [] }; } }
+  const cs = LAB.cenarios || []; const ok = cs.filter((c) => c.passou).length;
+  const grupos = {}; for (const c of cs) (grupos[c.grupo] ||= []).push(c);
+  $('#main').innerHTML = topo('Testes do robô', 'Simulações feitas num ambiente separado: nenhum cliente recebeu mensagem e nenhum pedido foi criado.') + `
+  <div class="faixa">${kpi(cs.length, 'cenários simulados')}${kpi(ok, 'passaram')}${kpi(cs.length - ok, 'falharam')}${kpi(Object.keys(grupos).length, 'tipos de situação')}${kpi(LAB.repeticoes || 1, 'vezes cada cenário')}${kpi(LAB.data ? dataCurta(LAB.data) : '—', 'quando rodou')}</div>
+  ${LAB.resumo ? `<section class="sec caixa"><p style="margin:0">${esc(LAB.resumo)}</p></section>` : ''}
+  ${Object.entries(grupos).map(([g, lst]) => `<section class="sec"><h2>${esc(g)}</h2><div class="lista-voce">${lst.map((c) => `<article class="achado ${c.passou ? 'baixa' : c.gravidade || 'alta'}"><h3>${c.passou ? 'Passou' : 'Falhou'}: ${esc(c.nome)}</h3>${c.falha ? `<p><b>O que deu errado:</b> ${esc(c.falha)}</p>` : ''}${c.correcao ? `<div class="faz"><b>Correção preparada:</b> ${esc(c.correcao)}</div>` : ''}<details><summary>Ver a conversa simulada</summary>${(c.conversa || []).map((t) => `<div class="ev"><span class="c">Cliente: “${esc(t.c)}”</span><span class="r">Robô: “${esc(t.r)}”</span></div>`).join('')}</details></article>`).join('')}</div></section>`).join('') || '<div class="vazio">Nenhum teste registrado ainda.</div>'}`;
+  ligarTopo();
+}
+
+/* ---------- CONTROLES ---------- */
+function vControles() {
+  const pausado = D.robo.pausadoAgora;
+  $('#main').innerHTML = topo('Controles', 'As mesmas ações do painel clássico. Tudo o que é mais avançado continua lá.') + `
+  <section class="sec caixa"><h2 style="font-size:17px">Atendimento automático</h2><p style="color:var(--tinta2);margin:4px 0 12px">${pausado ? 'Pelas últimas mensagens, o robô está <b>pausado</b>: clientes não recebem resposta automática.' : 'Pelas últimas mensagens, o robô está <b>ligado</b>.'}</p>
+    <div class="form-linha"><button class="bt forte" id="btLigar">Ligar o robô</button><button class="bt perigo" id="btPausar">Pausar o robô</button></div>
+    <p style="font-size:13.5px;color:var(--fraco);margin:10px 0 0">Dica do Agente de Operações: em vez de pausar o robô inteiro no pico, use “Deixa comigo” na conversa do cliente que a equipe está atendendo.</p></section>
+  <section class="sec caixa"><h2 style="font-size:17px">Aviso do dia</h2><p style="color:var(--tinta2);margin:4px 0 12px">O robô usa este aviso nas respostas. Ex.: “Hoje a entrega está demorando 1h30”. Deixe vazio para apagar.</p>
+    <form class="form-linha" id="fAviso"><input type="text" name="aviso" maxlength="400" placeholder="Aviso de hoje"><button class="bt forte">Salvar aviso</button></form></section>
+  <section class="sec caixa"><h2 style="font-size:17px">Alertas do Vigilante neste aparelho</h2><p style="color:var(--tinta2);margin:4px 0 12px">Com esta página aberta, toca um som, vibra e mostra notificação quando aparecer problema urgente novo. Os avisos no celular pelo ntfy continuam no painel clássico.</p>
+    <div class="form-linha"><button class="bt" id="btSom">${localStorage.getItem('kdc_som') === '1' ? 'Desligar alertas' : 'Ligar alertas'}</button><span style="font-size:13.5px;color:var(--fraco)">A página confere a cada minuto.</span></div></section>
+  <section class="sec caixa"><h2 style="font-size:17px">O que o robô já aprendeu</h2><ul style="margin:8px 0 0;padding-left:18px;display:grid;gap:4px">${D.correcoes.map((c) => `<li>${esc(c.texto)}${c.pergunta ? ` <span style="color:var(--fraco)">(quando o cliente diz “${esc(c.pergunta.slice(0, 60))}”)</span>` : ''}</li>`).join('') || '<li>Nenhuma correção ainda.</li>'}</ul>
+    <div class="form-linha" style="margin-top:12px"><button class="bt" id="btNovaRegra">Ensinar uma regra nova</button><a class="bt" href="/painel#ensinar">Apagar ou ver no painel clássico</a></div></section>
+  <section class="sec caixa"><h2 style="font-size:17px">Fechamento</h2><p style="color:var(--tinta2);margin:4px 0 12px">Imprime ou salva em PDF o relatório desta noite: números, o que o Vigilante viu e o plano.</p><button class="bt" id="btImprimir">Imprimir relatório</button></section>`;
+  $('#btLigar').onclick = async () => { if (await acao({ acao: 'robo_ligar' })) carregar(true); };
+  $('#btPausar').onclick = async () => { if (confirm('Pausar o robô? Nenhum cliente recebe resposta automática até você ligar de novo.') && await acao({ acao: 'robo_pausar' })) carregar(true); };
+  $('#fAviso').onsubmit = async (e) => { e.preventDefault(); await acao({ acao: 'salvar_aviso', aviso: e.target.aviso.value }); };
+  $('#btSom').onclick = async () => { const on = localStorage.getItem('kdc_som') !== '1'; localStorage.setItem('kdc_som', on ? '1' : '0'); if (on && 'Notification' in window && Notification.permission === 'default') await Notification.requestPermission(); toast(on ? 'Alertas ligados neste aparelho.' : 'Alertas desligados.'); vControles(); ligarTopo(); };
+  $('#btNovaRegra').onclick = () => abrirEnsinar({ contexto: 'Regra geral para o robô seguir.' });
+  $('#btImprimir').onclick = () => { ir('vigilante'); setTimeout(() => print(), 300); };
+}
+
+$$('.nav button').forEach((b) => b.toggleAttribute('aria-current', b.dataset.v === VIEW));
+$$('.nav button[aria-current]').forEach((b) => b.setAttribute('aria-current', 'page'));
+carregar().catch(erroTela);
+setInterval(() => { if (!document.hidden && !$('dialog[open]')) carregar(false, true).catch(() => {}); }, 60e3);
+</script>
+</body>
+</html>
