@@ -1,0 +1,3097 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex,nofollow" />
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icone-180.png">
+<meta name="theme-color" content="#121214">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Agente">
+<link rel="stylesheet" href="/suite.css">
+<script src="/suite.js" data-app="agente" data-sair="/sair" defer></script>
+
+  <title>Ki Delícia Agente no celular</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Nunito:wght@200..1000&display=swap" rel="stylesheet" />
+  <style>/* =====================================================================
+   Ki Delícia Agente — Visual 2.2 "Balcão da pizzaria"
+   Inspirado em painéis de cozinha (KDS) e centrais de agentes de IA:
+   - trilho de navegação à esquerda (no celular vira barra embaixo)
+   - Início = central de comando: falar com o agente + números + "precisa de você" + ao vivo
+   - Pedidos = quadro em colunas (cozinha → pronto → saiu → entregue), com cronômetro
+   Fontes dentro do programa (funciona sem internet): Fredoka (títulos) + Nunito (texto)
+   ===================================================================== */
+@property --giro { syntax: "<angle>"; initial-value: 0deg; inherits: true; }
+
+:root {
+  --papel: #f4ece3;
+  --cartao: #ffffff;
+  --cartao-2: #fbf6f0;
+  --linha: #eadfd3;
+  --linha-forte: #dccbbb;
+  --texto: #2a1c15;
+  --fraco: #77645a;
+  --mais-fraco: #a59388;
+  --carvao: #1d1411;
+  --carvao-2: #2b1f1a;
+  --carvao-3: #3a2b24;
+  --tomate: #e0452b;
+  --tomate-2: #ff6a3d;
+  --queijo: #f5a524;
+  --manjericao: #2f9e5e;
+  --azul: #2f7fd8;
+  --roxo: #8b5cf6;
+  --vermelho: #d93a2b;
+  --acento: var(--tomate);
+  --cores: #ff6a3d, #ffc145, #e0452b, #ff9f43, #2f9e5e, #ff6a3d;
+  --velocidade: 6s;
+  --titulo: "Fredoka", "Nunito", "Segoe UI", system-ui, sans-serif;
+  --raio: 20px;
+  --sombra: 0 1px 2px #2a1c150f, 0 8px 24px -12px #2a1c1533;
+  --sombra-alta: 0 2px 4px #2a1c1512, 0 22px 48px -20px #2a1c1555;
+  --mola: cubic-bezier(.2, .9, .25, 1.15);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+body { font-family: "Nunito", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; color: var(--texto); padding: 10px; font-size: 14.5px; letter-spacing: .1px; }
+body.maximizada { padding: 0; }
+body.maximizada .app { border-radius: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:active:not(:disabled) { transform: scale(.96); }
+h1, h2, h3, legend { font-family: var(--titulo); font-weight: 600; letter-spacing: .2px; }
+
+/* ---------- Estrutura: trilho + palco ---------- */
+.app {
+  height: 100%; display: grid; grid-template-columns: 92px 1fr; border-radius: 22px; overflow: hidden;
+  background: var(--papel); box-shadow: 0 20px 60px -20px #000a, 0 0 0 1px #00000026; isolation: isolate;
+  animation: abrirApp .5s ease-out both;
+}
+.trilho {
+  -webkit-app-region: drag; background: linear-gradient(180deg, var(--carvao-2), var(--carvao)); color: #f6e9de;
+  display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 14px 10px; position: relative;
+}
+.trilho::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: linear-gradient(180deg, var(--queijo), var(--tomate)); }
+.trilho button { -webkit-app-region: no-drag; }
+.logo { display: grid; place-items: center; margin-bottom: 12px; }
+.logo-pizza {
+  width: 54px; height: 54px; border-radius: 50%; position: relative;
+  background: conic-gradient(from var(--giro), var(--cores)); animation: girar var(--velocidade) linear infinite;
+  box-shadow: 0 0 24px #ff6a3d55;
+}
+.logo-pizza::after { content: "🍕"; position: absolute; inset: 4px; border-radius: 50%; display: grid; place-items: center; font-size: 24px; background: radial-gradient(circle at 35% 30%, #4a2614, #160c08 70%); }
+.aba {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; border: 0; background: transparent;
+  color: #bfa999; padding: 10px 4px 8px; border-radius: 16px; font-family: var(--titulo); font-size: 12.5px; font-weight: 500;
+  transition: background .2s, color .2s;
+}
+.aba:hover { color: #fff; background: #ffffff0d; }
+.aba.ativa { color: #fff; background: linear-gradient(160deg, #ff6a3d40, #e0452b26); box-shadow: inset 0 0 0 1px #ff6a3d55; }
+.aba.ativa .ic { background: linear-gradient(135deg, var(--queijo), var(--tomate-2)); }
+.ic { width: 24px; height: 24px; display: block; background: currentColor; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+.ic-casa { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'/%3E%3C/svg%3E"); }
+.ic-conversa { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z'/%3E%3Cpath d='M8.5 10.5h7M8.5 13.5h4.5'/%3E%3C/svg%3E"); }
+.ic-pedido { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='5' height='18' rx='1.5'/%3E%3Crect x='10' y='3' width='5' height='12' rx='1.5'/%3E%3Crect x='17' y='3' width='4' height='8' rx='1.5'/%3E%3C/svg%3E"); }
+.ic-gente { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='4'/%3E%3Cpath d='M2 21a7 7 0 0 1 14 0'/%3E%3Cpath d='M16 4a4 4 0 0 1 0 8M22 21a6 6 0 0 0-4-5.6'/%3E%3C/svg%3E"); }
+.ic-ajuste { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0'/%3E%3Ccircle cx='16' cy='6' r='2'/%3E%3Ccircle cx='10' cy='12' r='2'/%3E%3Ccircle cx='18' cy='18' r='2'/%3E%3C/svg%3E"); }
+.contador { position: absolute; top: 4px; right: 10px; background: linear-gradient(135deg, var(--queijo), var(--tomate)); color: #fff; font-size: 11px; min-width: 20px; padding: 1px 6px; border-radius: 99px; font-weight: 800; font-family: "Nunito", sans-serif; }
+.contador[hidden] { display: none; }
+.trilho-fim { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+.pausar { border: 1px solid #ffffff22; background: #ffffff0e; color: #f6e9de; border-radius: 14px; padding: 10px 4px; font-family: var(--titulo); font-size: 13px; font-weight: 500; }
+.pausar:hover { background: #ffffff1c; }
+.pausar.retomar { background: linear-gradient(135deg, var(--queijo), #ff8a3d); color: #2a1200; border-color: transparent; animation: pulsarAmbar 1.6s ease-in-out infinite; }
+@keyframes pulsarAmbar { 50% { box-shadow: 0 0 0 6px #f5a52433; } }
+
+.palco { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.barra { -webkit-app-region: drag; display: flex; align-items: center; gap: 14px; padding: 14px 14px 10px 26px; }
+.barra button, .barra .pilula { -webkit-app-region: no-drag; }
+.barra-titulo { display: flex; flex-direction: column; min-width: 0; }
+.barra-titulo h1 { margin: 0; font-size: 26px; line-height: 1.1; }
+.barra-data { color: var(--fraco); font-size: 12.5px; }
+.barra-meio { font-size: 12px; color: #8a5a00; background: #fff3d6; border: 1px solid #f5a52466; padding: 4px 12px; border-radius: 99px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.barra-meio[hidden] { display: none; }
+.barra-status { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.pilula { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; padding: 6px 12px; border-radius: 99px; background: var(--cartao); color: var(--fraco); border: 1px solid var(--linha); box-shadow: var(--sombra); white-space: nowrap; }
+button.pilula:hover { border-color: var(--linha-forte); color: var(--texto); }
+.pilula.ok { color: var(--manjericao); }
+.pilula.ruim { color: var(--vermelho); border-color: #d93a2b55; }
+.estado-pilula b { color: var(--texto); font-family: var(--titulo); font-weight: 600; font-size: 13.5px; }
+.led { width: 10px; height: 10px; border-radius: 50%; background: var(--manjericao); box-shadow: 0 0 0 3px #2f9e5e26; }
+.app[data-estado="ativo"] .led { animation: respirar 2.4s ease-in-out infinite; }
+.app[data-estado="pausado"] .led { background: var(--queijo); box-shadow: 0 0 0 3px #f5a52433; }
+.app[data-estado="erro"] .led { background: var(--vermelho); box-shadow: 0 0 0 3px #d93a2b33; }
+.app[data-estado="conectando"] .led { background: var(--azul); animation: piscar .8s ease-in-out infinite alternate; }
+@keyframes respirar { 50% { box-shadow: 0 0 0 7px #2f9e5e10; } }
+.versao-mini { font-size: 11px; color: var(--mais-fraco); }
+.botoes-janela { display: flex; gap: 2px; }
+.botoes-janela button { width: 36px; height: 30px; border: 0; border-radius: 10px; background: transparent; color: var(--fraco); }
+.botoes-janela button:hover { background: #2a1c1510; color: var(--texto); }
+#btFechar:hover { background: #e0452b22; color: var(--vermelho); }
+
+.conteudo { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.painel { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 4px 22px 20px 26px; }
+.painel[hidden] { display: none; }
+.painel:not([hidden]) { animation: subir .4s var(--mola) both; }
+.rolavel { overflow-y: auto; }
+*::-webkit-scrollbar { width: 9px; height: 9px; }
+*::-webkit-scrollbar-thumb { background: #2a1c1522; border-radius: 9px; border: 2px solid transparent; background-clip: padding-box; }
+*::-webkit-scrollbar-thumb:hover { background-color: #2a1c1544; }
+
+/* ---------- Blocos (cartões) ---------- */
+.bloco { background: var(--cartao); border: 1px solid var(--linha); border-radius: var(--raio); box-shadow: var(--sombra); min-height: 0; display: flex; flex-direction: column; }
+.bloco-titulo { display: flex; align-items: center; gap: 8px; padding: 14px 16px 8px; font-family: var(--titulo); font-size: 16px; font-weight: 600; }
+.bloco-titulo > span:first-child { display: inline-flex; align-items: center; gap: 8px; }
+.link { margin-left: auto; border: 0; background: transparent; color: var(--tomate); font-size: 12.5px; font-weight: 700; padding: 2px 4px; }
+.vazio-mini { margin: 6px 2px; color: var(--mais-fraco); font-size: 13px; }
+
+/* ---------- INÍCIO: central de comando ---------- */
+.inicio {
+  flex: 1; min-height: 0; display: grid; gap: 16px;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: "comando kpis" "aovivo lado";
+}
+.comando { grid-area: comando; }
+.kpis { grid-area: kpis; }
+.lado { grid-area: lado; }
+.ao-vivo { grid-area: aovivo; }
+
+.comando {
+  position: relative; overflow: hidden; color: #fbefe4; border: 0; padding: 18px 20px 16px; gap: 12px;
+  background: radial-gradient(120% 140% at 0% 0%, #5a2410 0%, transparent 55%), radial-gradient(90% 120% at 100% 0%, #e0452b55 0%, transparent 60%), linear-gradient(160deg, var(--carvao-2), var(--carvao));
+  box-shadow: var(--sombra-alta);
+}
+.comando::before { content: ""; position: absolute; right: -60px; top: -70px; width: 240px; height: 240px; border-radius: 50%; background: radial-gradient(circle, #ffc14526, transparent 65%); pointer-events: none; }
+.comando-topo { display: flex; align-items: center; gap: 14px; }
+.orbe { width: 58px; height: 58px; border-radius: 50%; flex: none; position: relative; background: conic-gradient(from var(--giro), var(--cores)); animation: girar var(--velocidade) linear infinite; box-shadow: 0 0 30px #ff6a3d66; }
+.orbe span { position: absolute; inset: 5px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #5a2c16, #140b07 70%); }
+.orbe span::after { content: "🤖"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; }
+@keyframes girar { to { --giro: 360deg; } }
+.app[data-estado="pausado"] { --cores: #ffb547, #6b6880, #ffb547, #6b6880, #ffb547; --velocidade: 14s; }
+.app[data-estado="erro"] { --cores: #ff6b6b, #5a2030, #ff6b6b, #5a2030, #ff6b6b; }
+.app[data-estado="conectando"] { --velocidade: 2.5s; }
+/* computador da loja desligado: os números ficam apagados, para não parecer que vendeu zero */
+.app.fora .kpis > .kpi { opacity: .45; filter: grayscale(.6); }
+.kd-hoje { grid-column: 1 / -1; padding: 10px 14px; border-radius: 16px; background: linear-gradient(90deg,#fff1e4,#fffaf5); border: 1px solid #f6d3b8; border-left: 4px solid #e0452b; font-size: 13.5px; line-height: 1.45; color: #3b2418; }
+.kd-hoje b { color: #c2410c; }
+.app.fora .kpis[data-resumo]::after { content: attr(data-resumo) " Os números de hoje aparecem quando o computador da loja ligar."; }
+.app.fora .kpis::after { content: "Números aparecem quando o computador da loja ligar"; grid-column: 1 / -1; font-size: 12.5px; text-align: center; opacity: .9; }
+body.pensando .app { --velocidade: 1.2s; }
+body.ouvindo-voz .app { --cores: #ff4f6d, #ff8a3d, #ff4f6d, #ff4fa3, #ff4f6d; --velocidade: 1.1s; }
+.comando-oi { font-family: var(--titulo); font-size: 24px; font-weight: 600; line-height: 1.15; }
+.comando-sub { color: #d8c1b1; font-size: 13px; margin-top: 2px; }
+.entrada { display: flex; gap: 8px; position: relative; }
+.entrada input { flex: 1; min-width: 0; background: #ffffff12; border: 1px solid #ffffff24; color: #fff; border-radius: 16px; padding: 14px 16px; font: inherit; font-size: 15px; outline: none; transition: border-color .2s, box-shadow .2s, background .2s; }
+.entrada input::placeholder { color: #c9b2a3; }
+.entrada input:focus { background: #ffffff1a; border-color: #ffc14599; box-shadow: 0 0 0 4px #ffc14522; }
+.mic, .entrada .enviar { width: 52px; border-radius: 16px; font-size: 18px; transition: transform .15s var(--mola), filter .2s; }
+.mic { border: 1px solid #ffffff24; background: #ffffff12; color: #fff; }
+.mic:hover { background: #ffffff22; }
+.mic.gravando { background: #ff4f6d; border-color: transparent; animation: pulsar 1s ease-in-out infinite; }
+@keyframes pulsar { 50% { box-shadow: 0 0 0 8px #ff4f6d40; } }
+.entrada .enviar { border: 0; background: linear-gradient(135deg, var(--queijo), var(--tomate-2) 50%, var(--tomate)); color: #fff; }
+.entrada .enviar:hover { filter: brightness(1.08); }
+.ouvindo { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #ffc2cd; }
+.ouvindo[hidden] { display: none; }
+.ouvindo small { color: #c9b2a3; }
+.onda { width: 40px; height: 14px; background: repeating-linear-gradient(90deg, #ff4f6d 0 3px, transparent 3px 6px); animation: onda .6s linear infinite; }
+@keyframes onda { to { background-position: 12px 0; } }
+.atalhos { display: flex; gap: 6px; flex-wrap: wrap; }
+.atalhos button { border: 1px solid #ffffff22; background: #ffffff0a; color: #f1dfd2; border-radius: 99px; padding: 6px 12px; font-size: 12.5px; transition: background .2s, transform .2s var(--mola); }
+.atalhos button:hover { background: #ffffff1e; transform: translateY(-1px); }
+.voz-lateral { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; font-size: 12.5px; color: #d8c1b1; padding-top: 10px; border-top: 1px solid #ffffff14; }
+.voz-lateral small { color: #a8907f; font-size: 11.5px; }
+.ponto { width: 9px; height: 9px; border-radius: 50%; background: #8c7464; flex: none; }
+.ponto.ligado { background: #43d17f; box-shadow: 0 0 8px #43d17f; }
+.ponto.gravando { background: #ff4f6d; box-shadow: 0 0 10px #ff4f6d; animation: piscar .8s ease-in-out infinite alternate; }
+@keyframes piscar { to { opacity: .35; } }
+.voz-medidor { width: 90px; height: 5px; border-radius: 3px; background: #ffffff18; overflow: hidden; }
+.voz-medidor > div { height: 100%; width: 0; background: #7d7a8c; transition: width .08s linear; }
+.voz-medidor > div.alto { background: linear-gradient(90deg, #43d17f, #ffcf5c); }
+.voz-ouvi { color: #ffc89e !important; flex-basis: 100%; }
+.voz-ouvi:empty { display: none; }
+#txtAtalho { margin-left: auto; }
+.bt-escuta { border: 1px solid #ff6a3d66; background: #ff6a3d22; color: #fff; border-radius: 12px; padding: 7px 12px; font-family: var(--titulo); font-weight: 500; font-size: 13px; }
+.bt-escuta:hover { background: #ff6a3d3a; }
+.bt-escuta.pausada { border-color: #43d17f77; background: #43d17f22; }
+.bt-escuta[hidden] { display: none; }
+
+.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-content: start; }
+.kpi { background: var(--cartao); border: 1px solid var(--linha); border-radius: 18px; box-shadow: var(--sombra); padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; position: relative; overflow: hidden; transition: transform .25s var(--mola), box-shadow .25s; }
+.kpi:hover { transform: translateY(-2px); box-shadow: var(--sombra-alta); }
+.kpi i { font-style: normal; font-size: 15px; width: 28px; height: 28px; border-radius: 10px; display: grid; place-items: center; background: var(--cartao-2); border: 1px solid var(--linha); margin-bottom: 4px; }
+.kpi strong { font-family: var(--titulo); font-weight: 600; font-size: 21px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.1; }
+.kpi span { font-size: 12px; color: var(--fraco); line-height: 1.25; }
+.kpi-dinheiro { background: linear-gradient(150deg, #fff7e6, #ffffff 60%); border-color: #f5a52455; }
+.kpi-dinheiro strong { color: #b35c00; }
+.kpi.destaque { background: linear-gradient(150deg, #ffece7, #fff 60%); border-color: #e0452b44; }
+.kpi.destaque strong { color: var(--tomate); }
+
+.lado { min-height: 0; display: flex; flex-direction: column; gap: 16px; }
+.voce-bloco { max-height: 48%; }
+.fila-bloco { flex: 1; }
+.contador-local, .voce-bloco .contador { position: static; margin-left: auto; }
+.lista-voce, .lista-mini { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; min-height: 0; padding: 4px 12px 14px; }
+.voce-item { background: linear-gradient(150deg, #fff3e8, #fff); border: 1px solid #f5a52466; border-left: 4px solid var(--queijo); border-radius: 14px; padding: 9px 11px; font-size: 13px; cursor: pointer; transition: transform .2s var(--mola); }
+.voce-item:hover { transform: translateX(2px); }
+.voce-item b { display: block; }
+.voce-item span { color: var(--fraco); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-ped { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 10px; align-items: center; background: var(--cartao-2); border: 1px solid var(--linha); border-radius: 14px; padding: 9px 12px; font-size: 13px; cursor: pointer; transition: border-color .2s, transform .2s var(--mola); }
+.mini-ped:hover { border-color: #e0452b66; transform: translateY(-1px); }
+.mini-ped .num { font-family: var(--titulo); font-weight: 600; font-size: 16px; color: var(--tomate); }
+.mini-ped .nome { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-ped .valor { font-variant-numeric: tabular-nums; font-weight: 700; }
+.mini-ped .sub { grid-column: 1 / -1; color: var(--fraco); font-size: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+
+.ao-vivo { overflow: hidden; }
+.ao-vivo-ponto { width: 9px; height: 9px; border-radius: 50%; background: var(--tomate); box-shadow: 0 0 0 0 #e0452b88; animation: aoVivo 1.6s ease-out infinite; display: inline-block; }
+@keyframes aoVivo { to { box-shadow: 0 0 0 9px #e0452b00; } }
+.filtros-feed { display: flex; gap: 6px; padding: 0 14px 10px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--linha); }
+.filtro, .filtro-ped { border: 1px solid var(--linha); background: var(--cartao); color: var(--fraco); border-radius: 99px; padding: 6px 13px; font-size: 12.5px; font-weight: 700; transition: background .2s, color .2s; }
+.filtro:hover, .filtro-ped:hover { color: var(--texto); }
+.filtro.ativo, .filtro-ped.ativo { background: var(--carvao); border-color: var(--carvao); color: #fff; }
+.busca { margin-left: auto; min-width: 200px; background: var(--cartao-2); border: 1px solid var(--linha); color: var(--texto); border-radius: 99px; padding: 8px 14px; font: inherit; font-size: 13px; outline: none; }
+.busca:focus { border-color: #e0452b88; box-shadow: 0 0 0 3px #e0452b1a; }
+
+/* Linha do tempo "ao vivo" */
+.feed { flex: 1; overflow-y: auto; padding: 14px 18px 14px 44px; display: flex; flex-direction: column; gap: 9px; background: linear-gradient(var(--cartao-2), var(--cartao-2)) 0 0 / 100% 100%; }
+.item { max-width: 74%; padding: 9px 12px; border-radius: 16px; line-height: 1.45; white-space: pre-wrap; word-wrap: break-word; position: relative; animation: subirMola .35s var(--mola); box-shadow: 0 1px 2px #2a1c150d; }
+.item .quem { display: block; font-size: 11.5px; color: var(--fraco); margin-bottom: 2px; font-weight: 700; }
+.item .hora { float: right; margin-left: 10px; font-size: 10.5px; color: var(--mais-fraco); font-weight: 600; }
+.cliente { align-self: flex-start; background: var(--cartao); border: 1px solid var(--linha); border-bottom-left-radius: 5px; }
+.enviado, .corrigido { align-self: flex-end; border-bottom-right-radius: 5px; }
+.enviado { background: #e5f6ec; border: 1px solid #2f9e5e33; }
+.corrigido { background: #fff1e2; border: 1px solid #ff6a3d55; }
+.corrigido .antes { display: block; margin-top: 6px; font-size: 12px; color: var(--fraco); text-decoration: line-through; }
+.segurado { align-self: stretch; max-width: none; background: #fff6dc; border: 1px solid #f5a52477; }
+.acoes { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.segurado .acoes button, .atencao .acoes button { border: 0; border-radius: 10px; padding: 7px 12px; background: var(--carvao); color: #fff; font-weight: 700; }
+.segurado .acoes button.sec, .atencao .acoes button.sec { background: #2a1c1510; color: var(--texto); }
+.sistema, .info, .voce { align-self: center; max-width: 92%; background: transparent; box-shadow: none; color: var(--fraco); font-size: 12.5px; text-align: center; padding: 2px 8px; }
+.info::before { content: "🧠 "; }
+.alerta { align-self: center; max-width: 92%; background: #fde8e4; border: 1px solid #d93a2b44; font-size: 12.5px; }
+.dono { align-self: flex-end; background: linear-gradient(135deg, var(--tomate-2), var(--tomate)); color: #fff; border-bottom-right-radius: 5px; box-shadow: 0 8px 20px -10px #e0452b99; }
+.dono .quem, .dono .hora { color: #ffe3d6; }
+.resposta { align-self: flex-start; background: var(--cartao); border: 1px solid #e0452b44; border-bottom-left-radius: 5px; }
+.resposta .quem { color: var(--tomate); }
+.atencao { align-self: stretch; max-width: none; background: #fde8e4; border: 1px solid #d93a2b55; border-left: 4px solid var(--vermelho); }
+.pedido { align-self: stretch; max-width: none; background: #e6f5ec; border: 1px solid #2f9e5e55; border-left: 4px solid var(--manjericao); }
+.vazio { margin: auto; text-align: center; color: var(--fraco); font-size: 13.5px; max-width: 360px; }
+#feed:empty::before { content: "Tudo o que o agente fizer aparece aqui: pedidos, conversas e avisos."; margin: auto; padding: 28px 16px; text-align: center; color: var(--fraco); font-size: 13.5px; max-width: 360px; display: block; }
+#listaClientes:empty::before { content: "Nenhum cliente nesse dia ainda."; display: block; padding: 28px 16px; text-align: center; color: var(--fraco); font-size: 13.5px; }
+.app.fora #listaClientes:empty::before { content: "Computador da loja desligado. A lista de clientes aparece quando ele ligar."; }
+.app.fora #listaVoce > .vazio-mini:only-child { display: none; }
+.app.fora #listaVoce:has(> .vazio-mini:only-child)::before { content: "Sem o computador da loja ligado não dá para saber. Confira quando ele ligar."; display: block; margin: 6px 2px; color: var(--mais-fraco); font-size: 13px; }
+.app.fora #feed:empty::before { content: "Computador da loja desligado. Quando ligar, os pedidos, conversas e avisos de hoje aparecem aqui sozinhos."; }
+.item .corrigir { position: absolute; top: 4px; left: -34px; width: 28px; height: 28px; border-radius: 9px; border: 1px solid var(--linha); background: var(--cartao); font-size: 12px; opacity: 0; transition: opacity .15s; }
+.item:hover .corrigir { opacity: 1; }
+.editor { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.editor textarea { background: #fff; color: var(--texto); border: 1px solid #e0452b88; border-radius: 12px; padding: 9px; font: inherit; resize: vertical; min-height: 70px; }
+.editor .acoes button { border: 0; border-radius: 10px; padding: 7px 12px; background: var(--tomate); color: #fff; font-weight: 700; }
+.editor .acoes button.sec { background: #2a1c1510; color: var(--texto); }
+.editor .acoes button.perigo { background: #fde8e4; color: var(--vermelho); }
+
+/* ---------- WhatsApp e modo teste ---------- */
+.whats-cartao { padding: 16px 18px; border-radius: var(--raio); display: flex; gap: 16px; align-items: center; justify-content: center; flex-wrap: wrap; background: linear-gradient(160deg, #e9f8ef, #fff 70%); border: 1px solid #2f9e5e55; box-shadow: var(--sombra); }
+.whats-cartao[hidden] { display: none; }
+.whats-texto { flex: 1; min-width: 200px; text-align: center; }
+.whats-cartao h3 { margin: 0 0 6px; font-size: 17px; }
+.whats-cartao p { margin: 4px 0; color: var(--fraco); font-size: 13px; }
+.whats-cartao .erro { color: var(--vermelho); background: #fde8e4; border-radius: 8px; padding: 6px 8px; }
+.whats-cartao ol { text-align: left; font-size: 13px; margin: 8px 0 4px; padding-left: 22px; line-height: 1.6; }
+.qr-caixa img { width: 220px; height: 220px; background: #fff; border-radius: 14px; padding: 8px; display: block; border: 1px solid var(--linha); }
+.qr-caixa[hidden], .carregando[hidden], .whats-cartao ol[hidden], .whats-cartao .erro[hidden], .botao-grande[hidden] { display: none; }
+.carregando { display: grid; place-items: center; padding: 10px; }
+.carregando span { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #2f9e5e22; border-top-color: var(--manjericao); animation: rodar .9s linear infinite; }
+@keyframes rodar { to { transform: rotate(360deg); } }
+.botao-grande { margin-top: 10px; border: 0; border-radius: 14px; padding: 12px 20px; font-family: var(--titulo); font-weight: 600; font-size: 15px; background: var(--manjericao); color: #fff; }
+.botao-grande:disabled { opacity: .5; cursor: default; }
+.teste-faixa { padding: 12px 14px; border-radius: var(--raio); background: #fff6dc; border: 1px solid #f5a52488; display: flex; flex-direction: column; gap: 6px; }
+.teste-faixa[hidden] { display: none; }
+.teste-titulo { font-size: 13px; color: #8a5a00; }
+.teste-resumo { font-size: 12.5px; }
+.teste-linha { display: flex; gap: 6px; }
+.teste-linha input { flex: 1; min-width: 0; background: #fff; border: 1px solid var(--linha); color: var(--texto); border-radius: 10px; padding: 8px 10px; font: inherit; font-size: 13px; }
+.teste-linha button { border: 0; border-radius: 10px; padding: 8px 12px; background: var(--queijo); color: #2a1200; font-weight: 800; }
+.teste-faixa small { color: var(--fraco); font-size: 11.5px; }
+
+/* ---------- PEDIDOS: quadro da cozinha ---------- */
+.pedidos-resumo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+.pedidos-resumo div { background: var(--cartao); border: 1px solid var(--linha); border-radius: 16px; padding: 12px 14px; box-shadow: var(--sombra); }
+.pedidos-resumo strong { display: block; font-family: var(--titulo); font-weight: 600; font-size: 22px; font-variant-numeric: tabular-nums; }
+.pedidos-resumo span { font-size: 12px; color: var(--fraco); }
+#painel-pedidos .filtros-feed, #painel-clientes .filtros-feed { padding: 0 0 12px; border: 0; }
+.grade-pedidos { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; align-content: start; padding: 2px 2px 8px; }
+.grade-pedidos.quadro { overflow: auto hidden; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(300px, 1fr); align-content: stretch; }
+.coluna-quadro { min-height: 0; display: flex; flex-direction: column; background: #ebe1d6; border-radius: 22px; padding: 10px; border: 1px solid #e0d3c5; }
+.coluna-cab { display: flex; align-items: center; gap: 8px; padding: 4px 6px 10px; font-family: var(--titulo); font-weight: 600; font-size: 16px; }
+.coluna-qtd { margin-left: auto; min-width: 28px; text-align: center; padding: 2px 9px; border-radius: 99px; background: #fff; font-size: 13px; color: var(--texto); }
+.coluna-quadro.azul .coluna-cab { color: #1d5fae; } .coluna-quadro.azul { background: linear-gradient(180deg, #e3edf9, #ebe1d6 40%); }
+.coluna-quadro.ambar .coluna-cab { color: #9a5b00; } .coluna-quadro.ambar { background: linear-gradient(180deg, #fbecd0, #ebe1d6 40%); }
+.coluna-quadro.roxo .coluna-cab { color: #6a3fd1; } .coluna-quadro.roxo { background: linear-gradient(180deg, #ece5fb, #ebe1d6 40%); }
+.coluna-quadro.verde .coluna-cab { color: #1f7a45; } .coluna-quadro.verde { background: linear-gradient(180deg, #e0f2e7, #ebe1d6 40%); }
+.coluna-corpo { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 2px; }
+.coluna-vazia { margin: 18px auto; color: var(--mais-fraco); font-size: 13px; text-align: center; }
+
+.ped { background: var(--cartao); border: 1px solid var(--linha); border-radius: 18px; padding: 12px 13px 12px 17px; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--sombra); position: relative; overflow: hidden; animation: subirMola .45s var(--mola) both; transition: transform .25s var(--mola), box-shadow .25s; }
+.ped::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 5px; background: var(--azul); }
+.ped[data-status="pronto"]::before { background: var(--queijo); }
+.ped[data-status="saiu"]::before { background: var(--roxo); }
+.ped[data-status="entregue"]::before { background: var(--manjericao); }
+.ped.cancelado::before { background: var(--vermelho); }
+.ped:hover { transform: translateY(-2px); box-shadow: var(--sombra-alta); }
+.ped.foco { box-shadow: 0 0 0 3px #e0452b66, var(--sombra-alta); }
+.ped-topo { display: flex; align-items: center; gap: 8px; }
+.ped-num { font-family: var(--titulo); font-weight: 600; font-size: 22px; color: var(--tomate); }
+.ped-nome { font-weight: 800; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ped-hora { color: var(--fraco); font-size: 12px; }
+.ped-tempo { font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 99px; background: #eef3fb; color: #1d5fae; font-variant-numeric: tabular-nums; }
+.ped-tempo.atrasando { color: #8a5a00; background: #fff0cc; }
+.ped-tempo.atrasado { color: #fff; background: var(--vermelho); animation: piscar 1.2s ease-in-out infinite alternate; }
+.ped-valor { font-family: var(--titulo); font-weight: 600; font-size: 21px; font-variant-numeric: tabular-nums; }
+.ped-valor small { font-family: "Nunito", sans-serif; font-size: 12px; color: var(--fraco); font-weight: 600; margin-left: 6px; }
+.ped-linha { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+.selo { font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: var(--cartao-2); border: 1px solid var(--linha); color: var(--fraco); white-space: nowrap; }
+.selo.verde { color: #1f7a45; background: #e6f5ec; border-color: #2f9e5e44; }
+.selo.ambar { color: #8a5a00; background: #fff3d6; border-color: #f5a52455; }
+.selo.azul { color: #1d5fae; background: #e8f0fb; border-color: #2f7fd844; }
+.selo.roxo { color: #6a3fd1; background: #efe9fd; border-color: #8b5cf644; }
+.selo.vermelho { color: var(--vermelho); background: #fde8e4; border-color: #d93a2b44; }
+.ped-problema { font-size: 12.5px; color: var(--vermelho); font-weight: 700; }
+.ped-desconto { font-size: 12.5px; color: #8a5a00; font-weight: 700; }
+.ped-resumo { margin: 0; white-space: pre-wrap; font: 12.5px/1.45 "Nunito", sans-serif; color: var(--texto); background: var(--cartao-2); border: 1px dashed var(--linha-forte); border-radius: 12px; padding: 8px 10px; max-height: 150px; overflow: auto; }
+.ped-botoes { display: flex; gap: 6px; align-items: flex-start; flex-wrap: wrap; }
+.ped-botoes > button { flex: 1; border: 1px solid var(--linha); background: var(--cartao-2); border-radius: 12px; padding: 10px; font-size: 13px; font-weight: 800; }
+.ped-botoes > button.principal { border: 0; background: linear-gradient(135deg, var(--tomate-2), var(--tomate)); color: #fff; box-shadow: 0 8px 18px -10px #e0452b; }
+.ped-botoes > button:disabled { opacity: .5; cursor: default; }
+.mais { flex: none; }
+.mais summary { list-style: none; width: 42px; height: 40px; border-radius: 12px; border: 1px solid var(--linha); background: var(--cartao-2); display: grid; place-items: center; font-weight: 900; cursor: pointer; }
+.mais summary::-webkit-details-marker { display: none; }
+.mais[open] { flex-basis: 100%; order: 2; }
+.mais[open] summary { width: 100%; height: 30px; background: var(--carvao); color: #fff; border-color: var(--carvao); }
+.mais-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+.mais-menu button { border: 1px solid var(--linha); background: #fff; border-radius: 10px; padding: 8px; font-size: 12.5px; font-weight: 700; text-align: left; }
+.mais-menu button:hover { background: var(--cartao-2); }
+.mais-menu button.feito { color: #1f7a45; border-color: #2f9e5e55; }
+.mais-menu button.perigo { grid-column: 1 / -1; color: var(--vermelho); background: #fde8e4; border-color: #d93a2b33; }
+.ped.cancelado { opacity: .7; }
+.ped.cancelado .ped-valor { text-decoration: line-through; }
+
+/* ---------- Datas, limpar tudo ---------- */
+.ferramentas { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.seletor-dia { display: inline-flex; align-items: center; gap: 4px; background: var(--cartao); border: 1px solid var(--linha); border-radius: 99px; padding: 4px; box-shadow: var(--sombra); }
+.seletor-dia .seta { border: 0; background: var(--cartao-2); border-radius: 99px; min-width: 34px; height: 32px; font-weight: 900; font-size: 16px; color: var(--texto); }
+.seletor-dia .seta:disabled { opacity: .35; cursor: default; }
+.seletor-dia .hoje-bt { font-size: 12.5px; padding: 0 12px; background: var(--carvao); color: #fff; }
+.dia-nome { font-family: var(--titulo); font-weight: 600; font-size: 15px; padding: 0 8px; white-space: nowrap; }
+.dia-nome:not(.hoje) { color: var(--tomate); }
+.seletor-dia input[type="date"] { border: 0; background: transparent; font: inherit; font-size: 13px; font-weight: 700; color: var(--fraco); width: 128px; outline: none; }
+.bt-limpar { margin-left: auto; border: 1px solid #d93a2b33; background: #fde8e4; color: var(--vermelho); border-radius: 99px; padding: 8px 14px; font-weight: 800; font-size: 13px; }
+.bt-limpar:hover { background: #fbd5ce; }
+.aviso-dia { font-size: 12.5px; font-weight: 700; color: #8a5a00; background: #fff3d6; border-radius: 99px; padding: 6px 12px; }
+.aviso-dia[hidden] { display: none; }
+.ped-data, .cliente-data { font-size: 12px; color: var(--fraco); font-weight: 700; }
+
+/* ---------- CONVERSAS (igual WhatsApp) ---------- */
+.conversas { flex: 1; min-height: 0; display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 16px; }
+.conversas-lista { padding: 12px; gap: 10px; }
+.conversas-lista .busca { margin: 0; min-width: 0; width: 100%; flex: none !important; }
+.lista-chats { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+.chat-linha { display: flex; align-items: center; gap: 10px; border: 0; background: transparent; border-radius: 14px; padding: 9px 10px; text-align: left; position: relative; }
+.chat-linha:hover { background: var(--cartao-2); }
+.chat-linha.ativo { background: #fff1e2; box-shadow: inset 3px 0 0 var(--tomate); }
+.chat-linha .avatar { width: 42px; height: 42px; border-radius: 14px; flex: none; display: grid; place-items: center; font-family: var(--titulo); font-weight: 600; font-size: 17px; background: linear-gradient(135deg, var(--queijo), var(--tomate)); color: #fff; }
+.chat-linha .avatar.todas { background: var(--carvao); }
+.chat-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.chat-info > span { color: var(--fraco); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-l1 { display: flex; gap: 6px; align-items: baseline; }
+.chat-l1 b { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-l1 small { color: var(--mais-fraco); font-size: 11.5px; font-weight: 700; }
+.chat-alerta { position: absolute; top: 8px; left: 42px; width: 18px; height: 18px; border-radius: 50%; background: var(--vermelho); color: #fff; font-style: normal; font-size: 11px; font-weight: 900; display: grid; place-items: center; }
+.conversa-aberta { overflow: hidden; }
+.conversa-cab { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--linha); flex-wrap: wrap; }
+.conversa-cab > div:not(.conversa-acoes) { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.conversa-cab b { font-family: var(--titulo); font-weight: 600; font-size: 18px; }
+.conversa-cab span { color: var(--fraco); font-size: 12.5px; }
+.conversa-acoes { display: flex; gap: 6px; flex-wrap: wrap; }
+.conversa-acoes button { border: 0; border-radius: 12px; padding: 8px 12px; background: var(--carvao); color: #fff; font-weight: 800; font-size: 12.5px; }
+.conversa-acoes button.sec { background: #2a1c1510; color: var(--texto); }
+.voltar-chat { display: none; border: 0; background: var(--cartao-2); border-radius: 12px; width: 38px; height: 38px; font-size: 20px; font-weight: 900; }
+.feed-grande { font-size: 15px; padding-left: 22px; }
+.feed-grande .item { max-width: 70%; }
+.separador-dia { align-self: center; font-size: 12px; font-weight: 800; color: var(--fraco); background: var(--cartao); border: 1px solid var(--linha); border-radius: 99px; padding: 3px 12px; margin: 4px 0; }
+.hora-solta { color: var(--mais-fraco); font-size: 11px; }
+
+/* ---------- Clientes ---------- */
+.pedidos-topo { display: flex; align-items: flex-end; gap: 16px; justify-content: space-between; flex-wrap: wrap; padding: 0 0 8px; }
+.dica { color: var(--fraco); font-size: 13px; margin: 0; max-width: 720px; }
+.lista-clientes { flex: 1; overflow-y: auto; padding: 6px 2px; display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 10px; align-content: start; }
+.cliente-linha { display: flex; align-items: center; gap: 12px; background: var(--cartao); border: 1px solid var(--linha); border-radius: 18px; padding: 12px 14px; box-shadow: var(--sombra); animation: subirMola .45s var(--mola) both; }
+.cliente-linha .avatar { width: 42px; height: 42px; border-radius: 14px; flex: none; display: grid; place-items: center; font-family: var(--titulo); font-weight: 600; font-size: 17px; background: linear-gradient(135deg, var(--queijo), var(--tomate)); color: #fff; }
+.cliente-linha .info { flex: 1; min-width: 0; text-align: left; }
+.cliente-linha .info::before { content: none; }
+.cliente-linha .nome { font-weight: 800; display: flex; align-items: center; gap: 6px; }
+.cliente-linha .ultima { color: var(--fraco); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cliente-linha .botoes-c { display: flex; flex-direction: column; gap: 4px; }
+.cliente-linha button { border: 1px solid var(--linha); background: var(--cartao-2); border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.pendencia { font-size: 12px; color: #8a5a00; margin-top: 4px; }
+.pendencia .mini { border: 0; background: #2a1c1510; color: var(--texto); border-radius: 6px; padding: 1px 6px; font-size: 11px; margin-left: 4px; }
+
+/* ---------- Ajustes ---------- */
+#painel-ajustes { padding-top: 0; }
+#formConfig { display: flex; flex-direction: column; gap: 14px; }
+.ajustes-menu { position: sticky; top: 0; z-index: 3; display: flex; gap: 6px; flex-wrap: wrap; padding: 4px 0 10px; background: linear-gradient(var(--papel) 80%, transparent); }
+.ajustes-menu button { border: 1px solid var(--linha); background: var(--cartao); border-radius: 99px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; color: var(--fraco); }
+.ajustes-menu button.ativo, .ajustes-menu button:hover { background: var(--carvao); color: #fff; border-color: var(--carvao); }
+.grade-ajustes { columns: 2 400px; column-gap: 14px; }
+fieldset { break-inside: avoid; border: 1px solid var(--linha); border-radius: var(--raio); padding: 16px 16px 16px; margin: 0 0 14px; background: var(--cartao); box-shadow: var(--sombra); display: flex; flex-direction: column; gap: 10px; scroll-margin-top: 56px; }
+legend { float: left; width: 100%; padding: 0 0 4px; font-size: 17px; }
+legend + * { clear: both; }
+#formConfig label { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; color: var(--fraco); font-weight: 700; }
+#formConfig label small, .dica-campo { color: var(--mais-fraco); font-size: 11.5px; font-weight: 600; }
+#formConfig label.linha { flex-direction: row; align-items: center; gap: 9px; color: var(--texto); font-weight: 600; }
+#formConfig input:not([type="checkbox"]):not([type="range"]), #formConfig select, #formConfig textarea {
+  background: var(--cartao-2); border: 1px solid var(--linha); color: var(--texto); border-radius: 12px; padding: 10px 11px; font: inherit; font-weight: 600; resize: vertical; outline: none;
+}
+#formConfig input:focus, #formConfig select:focus, #formConfig textarea:focus { border-color: #e0452b88; box-shadow: 0 0 0 3px #e0452b1a; }
+#formConfig input[type="range"] { accent-color: var(--tomate); }
+#formConfig input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--tomate); flex: none; }
+.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.botoes, .linha-botoes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+#formConfig button { border: 0; border-radius: 12px; padding: 10px 14px; background: var(--carvao); color: #fff; font-weight: 800; }
+#formConfig button.sec { background: #2a1c150f; color: var(--texto); }
+#formConfig .ajustes-menu button { background: var(--cartao); color: var(--fraco); border: 1px solid var(--linha); padding: 6px 12px; }
+#formConfig .ajustes-menu button.ativo, #formConfig .ajustes-menu button:hover { background: var(--carvao); color: #fff; }
+.resultado { font-size: 12.5px; font-weight: 700; }
+.resultado.ok { color: var(--manjericao); }
+.resultado.ruim { color: var(--vermelho); }
+.linha-status { font-size: 13px; }
+.salvar-barra { position: sticky; bottom: 0; display: flex; justify-content: flex-end; align-items: center; gap: 12px; padding: 14px 0 4px; background: linear-gradient(transparent, var(--papel) 45%); }
+.salvar-barra .versao { margin-right: auto; color: var(--mais-fraco); font-size: 11.5px; }
+#formConfig .salvar-barra button { background: linear-gradient(135deg, var(--tomate-2), var(--tomate)); padding: 12px 22px; font-family: var(--titulo); font-weight: 600; font-size: 15px; box-shadow: 0 10px 24px -12px #e0452b; }
+.dias { display: flex; flex-wrap: wrap; gap: 6px; }
+#formConfig .dias label { flex-direction: row; align-items: center; gap: 4px; color: var(--texto); background: var(--cartao-2); border: 1px solid var(--linha); border-radius: 10px; padding: 6px 9px; }
+.aviso-ajuste { color: #8a5a00; font-size: 12px; background: #fff6dc; border-radius: 10px; padding: 8px 10px; }
+.voz-cadastro { display: flex; flex-direction: column; gap: 8px; margin: 6px 0 10px; }
+.voz-situacao { font-size: 13px; font-weight: 700; }
+.voz-passos { background: #fff1e2; border: 1px solid #ff6a3d55; border-radius: 12px; padding: 10px 12px; }
+.voz-frase-rotulo { font-size: 12px; color: var(--fraco); }
+.voz-frase { font-family: var(--titulo); font-size: 18px; font-weight: 600; margin: 6px 0; line-height: 1.35; }
+.voz-progresso { font-size: 12.5px; color: var(--tomate); font-weight: 700; }
+.dica-celular { margin: 0 0 8px; font-size: 13px; }
+.celular-caixa { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.celular-qr { width: 170px; height: 170px; border-radius: 12px; background: #fff; padding: 6px; border: 1px solid var(--linha); }
+.celular-qr[hidden] { display: none; }
+.celular-passos { flex: 1; min-width: 220px; font-size: 13px; }
+.celular-passos ol { margin: 0 0 6px; padding-left: 18px; line-height: 1.5; }
+.celular-endereco { font-size: 12px; color: var(--fraco); word-break: break-all; }
+
+/* ---------- Ordem por voz: contagem antes de mandar ---------- */
+.proposta { position: fixed; right: 24px; bottom: 24px; z-index: 50; width: min(440px, calc(100vw - 48px)); background: var(--carvao-2); color: #fff;
+  border: 1px solid #ff8c3c99; border-radius: 18px; padding: 14px 16px; box-shadow: 0 16px 44px #0007; overflow: hidden; animation: subirMola .3s var(--mola); }
+.proposta-txt { font-size: 14px; line-height: 1.4; margin-bottom: 10px; white-space: pre-wrap; }
+.proposta-linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.proposta-conta { font-family: var(--titulo); font-weight: 600; color: #ffb27a; }
+.proposta-cancelar { background: #e5484d; color: #fff; border: 0; border-radius: 12px; padding: 9px 18px; font-weight: 800; font-size: 14px; }
+.proposta-barra { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: linear-gradient(90deg, #ff8a3d, #ffcf5c); transform-origin: left; animation: propostaBarra linear forwards; }
+@keyframes propostaBarra { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.proposta.fim { text-align: center; font-weight: 700; }
+.proposta.fim.enviada { border-color: #3ecf8e; }
+.bt-calar { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 60; border: 0; border-radius: 99px; padding: 12px 22px;
+  font-weight: 800; font-size: 15px; color: #fff; background: linear-gradient(135deg, #e5484d, #ff8a3d); box-shadow: 0 10px 30px #0006; animation: subirMola .3s var(--mola); }
+.bt-calar[hidden] { display: none; }
+
+/* ---------- Janela de confirmar (cancelar pedido) ---------- */
+.modal-fundo { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 18px; background: #1d141188; backdrop-filter: blur(6px); animation: aparecer .2s ease-out; }
+.modal { width: min(440px, 100%); background: var(--cartao); border: 1px solid var(--linha); border-radius: 24px; padding: 22px; box-shadow: 0 30px 80px #0006; display: flex; flex-direction: column; gap: 10px; animation: subirMola .35s var(--mola); }
+.modal h3 { margin: 0; font-size: 21px; }
+.modal p { margin: 0; color: var(--fraco); }
+.modal-check { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-weight: 800; }
+.modal-check input { width: 18px; height: 18px; accent-color: var(--tomate); }
+.modal-previa { color: var(--fraco); font-style: italic; }
+.modal-aviso { color: #8a5a00; }
+.modal-botoes { display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; }
+.modal-botoes button { border: 1px solid var(--linha); background: var(--cartao-2); border-radius: 12px; padding: 10px 16px; font-weight: 800; }
+.modal-botoes button.perigo { border: 0; background: linear-gradient(135deg, #ff5d4f, #c7321f); color: #fff; }
+
+/* ---------- Comanda para imprimir (cozinha) ---------- */
+#comanda { display: none; }
+@media print {
+  @page { margin: 6mm; }
+  html, body { background: #fff !important; height: auto !important; overflow: visible !important; padding: 0 !important; }
+  body > *:not(#comanda) { display: none !important; }
+  #comanda { display: block !important; color: #000; font: 13px/1.35 "Nunito", sans-serif; width: 72mm; }
+  #comanda h1 { font: 700 18px/1.1 "Fredoka", sans-serif; margin: 0 0 4px; }
+  #comanda .grande { font-size: 22px; font-weight: 800; }
+  #comanda pre { white-space: pre-wrap; font: inherit; margin: 6px 0; border-top: 1px dashed #000; border-bottom: 1px dashed #000; padding: 6px 0; }
+}
+
+/* ---------- Animações de entrada ---------- */
+@keyframes aparecer { from { opacity: 0; } }
+@keyframes subir { from { opacity: 0; transform: translateY(14px); } }
+@keyframes subirMola { from { opacity: 0; transform: translateY(16px) scale(.98); } }
+@keyframes deslizar { from { opacity: 0; transform: translateX(-14px); } }
+@keyframes abrirApp { from { opacity: 0; transform: scale(.985); } }
+.trilho > * { animation: deslizar .5s var(--mola) both; }
+.trilho > *:nth-child(2) { animation-delay: .05s; } .trilho > *:nth-child(3) { animation-delay: .1s; } .trilho > *:nth-child(4) { animation-delay: .15s; } .trilho > *:nth-child(n+5) { animation-delay: .2s; }
+.inicio > * { animation: subirMola .55s var(--mola) both; }
+.inicio > .kpis { animation-delay: .06s; } .inicio > .lado { animation-delay: .12s; } .inicio > .ao-vivo { animation-delay: .18s; }
+.kpi { animation: subirMola .5s var(--mola) both; }
+.kpi:nth-child(2) { animation-delay: .1s; } .kpi:nth-child(3) { animation-delay: .14s; } .kpi:nth-child(4) { animation-delay: .18s; } .kpi:nth-child(5) { animation-delay: .22s; } .kpi:nth-child(6) { animation-delay: .26s; }
+.ped:nth-child(2), .cliente-linha:nth-child(2), fieldset:nth-child(2), .mini-ped:nth-child(2) { animation-delay: .04s; }
+.ped:nth-child(3), .cliente-linha:nth-child(3), fieldset:nth-child(3), .mini-ped:nth-child(3) { animation-delay: .08s; }
+.ped:nth-child(n+4), .cliente-linha:nth-child(n+4), fieldset:nth-child(n+4), .mini-ped:nth-child(n+4) { animation-delay: .12s; }
+fieldset, .mini-ped, .voce-item { animation: subirMola .45s var(--mola) both; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; } }
+
+/* ---------- Janela média ---------- */
+@media (max-width: 1350px) {
+  .inicio { grid-template-columns: minmax(0, 1fr) 330px; }
+  .kpi { padding: 10px 11px; }
+  .kpi i { display: none; }
+  .conversas { grid-template-columns: 290px minmax(0, 1fr); }
+}
+/* ---------- Janela estreita / celular: tudo numa coluna, barra de abas embaixo ---------- */
+@media (max-width: 980px) {
+  body { padding: 0; }
+  .app { border-radius: 0; grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+  .trilho { order: 2; flex-direction: row; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); gap: 4px; -webkit-app-region: no-drag; box-shadow: 0 -8px 24px -12px #0008; }
+  .trilho::after { inset: 0 0 auto 0; width: auto; height: 3px; background: linear-gradient(90deg, var(--queijo), var(--tomate)); }
+  .logo { display: none; }
+  .aba { flex: 1; padding: 7px 2px 6px; font-size: 11.5px; }
+  .contador { right: calc(50% - 26px); }
+  .trilho-fim { margin: 0; flex: none; justify-content: center; }
+  .pausar { padding: 8px 10px; font-size: 12.5px; height: 100%; }
+  .barra { padding: 10px 12px 8px 16px; flex-wrap: wrap; row-gap: 6px; }
+  .barra-titulo h1 { font-size: 22px; }
+  .barra-status { margin-left: auto; }
+  .versao-mini { display: none; }
+  .painel { padding: 0 12px 14px; overflow-y: auto; }
+  .inicio { display: flex; flex-direction: column; gap: 12px; flex: none; }
+  .comando { padding: 14px; gap: 10px; }
+  .comando-oi { font-size: 20px; }
+  .comando-sub { display: none; }
+  .orbe { width: 46px; height: 46px; }
+  .atalhos { flex-wrap: nowrap; overflow-x: auto; margin: 0 -14px; padding: 0 14px 2px; scrollbar-width: none; }
+  .atalhos::-webkit-scrollbar { display: none; }
+  .atalhos button { flex: none; }
+  .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .kpi { padding: 9px 10px; border-radius: 16px; display: flex; flex-direction: column; align-items: flex-start; }
+  .kpi i { display: none; }
+  .kpi strong { font-size: 19px; }
+  .kpi span { font-size: 11px; flex-basis: auto; }
+  #chipIA { display: none; }
+  .barra-titulo { flex: 1 0 auto; }
+  .lado { gap: 12px; }
+  .voce-bloco { max-height: none; }
+  .lista-voce, .lista-mini { max-height: 320px; }
+  .ao-vivo { min-height: 70vh; }
+  .item { max-width: 90%; }
+  .feed { padding-left: 14px; }
+  .item .corrigir { left: auto; right: -6px; top: -10px; opacity: 1; }
+  .busca { min-width: 0; flex: 1 0 140px; }
+  .filtros-feed { flex-wrap: nowrap; overflow-x: auto; }
+  .filtros-feed button { flex: none; white-space: nowrap; }
+  .pedidos-resumo { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .pedidos-resumo strong { font-size: 18px; }
+  #painel-pedidos { overflow: hidden; }
+  .grade-pedidos { grid-template-columns: 1fr; }
+  .grade-pedidos.quadro { grid-auto-columns: 86%; scroll-snap-type: x mandatory; gap: 10px; overscroll-behavior-x: contain; }
+  .coluna-quadro { scroll-snap-align: start; }
+  .lista-clientes { grid-template-columns: 1fr; }
+  .duas { grid-template-columns: 1fr; }
+  .ajustes-menu { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .ajustes-menu button { flex: none; }
+  .ped:hover, .kpi:hover, .mini-ped:hover { transform: none; }
+  .conversas { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  #painel-conversas { overflow: hidden; }
+  .conversas-lista { flex: 1; }
+  .conversa-aberta { display: none; flex: 1; }
+  .conversas.com-chat .conversas-lista { display: none; }
+  .conversas.com-chat .conversa-aberta { display: flex; }
+  .voltar-chat { display: grid; place-items: center; }
+  .feed-grande .item { max-width: 88%; }
+  .ferramentas { gap: 6px; }
+  .bt-limpar { padding: 7px 11px; }
+  .seletor-dia input[type="date"] { width: 118px; }
+  .trilho .aba span { font-size: 10.5px; }
+}
+
+/* ---------- Aberto no próprio celular (pelo site) ---------- */
+html.celular, html.celular body { height: 100%; margin: 0; padding: 0; overflow: hidden; overflow-x: hidden; }
+html.celular body { background: var(--papel); }
+html.celular .botoes-janela, html.celular .so-computador { display: none !important; }
+html.celular.sem-mic #btMic, html.celular.sem-mic #ouvindo { display: none !important; }
+html.celular .app { height: 100dvh; border-radius: 0; box-shadow: none; }
+html.celular .barra { -webkit-app-region: no-drag; padding-top: calc(10px + env(safe-area-inset-top)); }
+html.celular .proposta { right: 12px; bottom: 84px; width: calc(100vw - 24px); }
+html.celular .bt-calar { bottom: 150px; }
+html.celular.sem-pc .barra::after { content: "⚠️ Sem ligação com o computador… tentando de novo"; position: fixed; top: 0; left: 0; right: 0; z-index: 99;
+  background: #e5484d; color: #fff; text-align: center; font-size: 13px; padding: calc(6px + env(safe-area-inset-top)) 8px 6px; }
+.app.fora .whats-cartao { display: none !important; } /* sem o computador não há QR; com ele ligado, o QR aparece também no site */
+html.celular #txtAtalho { display: none; }
+html.celular .mic, html.celular .entrada .enviar { width: 54px; font-size: 20px; }
+html.celular .bt-escuta { padding: 10px 14px; font-size: 14.5px; }
+html.celular .modal-fundo { place-items: end center; }
+html.celular .mais-menu button, html.celular .ped-botoes > button { padding: 11px 8px; font-size: 13.5px; }
+
+  .faixa-exemplo{position:relative;z-index:9999;background:#2f7d4f;color:#fff;font:600 12px/1.2 Nunito,system-ui,sans-serif;text-align:center;padding:8px 12px}
+  .faixa-exemplo[data-tipo=erro]{background:#c0392b}
+
+/* faixa da suíte no topo: a tela do agente ocupa o resto */
+body { display: flex; flex-direction: column; }
+body > .kds { margin: -10px -10px 10px; }
+body.maximizada > .kds { margin: 0; }
+.app { flex: 1; min-height: 0; height: auto; }
+@media (max-width: 980px) { body > .kds { margin: 0; } }
+html.celular body { height: 100dvh; }
+html.celular .app { height: auto; flex: 1; min-height: 0; }
+html.celular .barra { padding-top: 10px; }
+  </style>
+</head>
+<body>
+<div class="faixa-exemplo" id="faixaClaude" hidden></div>
+  <main class="app" id="moldura" data-estado="conectando">
+    <!-- ===== Trilho de navegação (no celular vira a barra de baixo) ===== -->
+    <nav class="trilho" role="tablist" aria-label="Seções">
+      <div class="logo" title="Ki Delícia Agente"><span class="logo-pizza" aria-hidden="true"></span></div>
+      <button class="aba ativa" data-aba="atividade"><i class="ic ic-casa"></i><span>Início</span></button>
+      <button class="aba" data-aba="conversas"><i class="ic ic-conversa"></i><span>Conversas</span></button>
+      <button class="aba" data-aba="pedidos"><i class="ic ic-pedido"></i><span>Pedidos</span><b class="contador" id="contPedidos" hidden>0</b></button>
+      <button class="aba" data-aba="clientes"><i class="ic ic-gente"></i><span>Clientes</span></button>
+      <button class="aba" data-aba="ajustes"><i class="ic ic-ajuste"></i><span>Ajustes</span></button>
+      <div class="trilho-fim">
+        <button class="pausar" id="btPausar" title="Pausar / continuar o atendimento">⏸ Pausar</button>
+      </div>
+    </nav>
+
+    <div class="palco">
+      <header class="barra">
+        <div class="barra-titulo">
+          <h1 id="tituloPagina">Início</h1>
+          <span class="barra-data" id="barraData"></span>
+        </div>
+        <div class="barra-meio" id="barraTeste" hidden>🧪 MODO TESTE: <span id="barraTesteTxt"></span></div>
+        <div class="barra-status">
+          <span class="pilula estado-pilula"><span class="led"></span><b id="estadoTitulo">Conectando…</b></span>
+          <button class="pilula" id="chipWhats" title="Clique para conectar">WhatsApp</button>
+          <span class="pilula" id="chipIA">IA confere 100%</span>
+          <span class="versao-mini" id="versaoMini"></span>
+        </div>
+        <div class="botoes-janela">
+          <button id="btMin" title="Minimizar">–</button>
+          <button id="btMax" title="Maximizar">▢</button>
+          <button id="btFechar" title="Esconder (continua trabalhando)">✕</button>
+        </div>
+      </header>
+
+      <section class="conteudo">
+        <!-- ===== INÍCIO: central de comando ===== -->
+        <section class="painel" id="painel-atividade">
+          <div class="inicio">
+            <!-- Comando: fala ou escreve para o agente -->
+            <section class="bloco comando">
+              <div class="comando-topo">
+                <div class="orbe" aria-hidden="true"><span></span></div>
+                <div>
+                  <div class="comando-oi" id="comandoOi">Olá, chefe!</div>
+                  <div class="comando-sub">Eu atendo, confiro o robô e resolvo sozinho. Só te chamo quando é coisa fora do padrão.</div>
+                </div>
+              </div>
+              <form class="entrada" id="formOrdem">
+                <button type="button" class="mic" id="btMic" title="Falar com o agente (Ctrl+Shift+Espaço)">🎙️</button>
+                <input id="campoOrdem" autocomplete="off" placeholder="Fale ou escreva… ex: a pizza do João tá pronta" />
+                <button type="submit" class="enviar" title="Enviar">➤</button>
+              </form>
+              <div class="ouvindo" id="ouvindo" hidden><span class="onda"></span><b id="ouvindoTxt">Ouvindo…</b> <small>fale e espere, ou clique no microfone para parar</small></div>
+              <div class="atalhos">
+                <button data-ordem="Como tá indo?">📊 Como tá indo?</button>
+                <button data-preencher="a pizza do  tá pronta">🍕 Pizza pronta…</button>
+                <button data-preencher="o pedido do  saiu">🛵 Saiu…</button>
+                <button data-preencher="manda pro  que ">💬 Mandar mensagem…</button>
+                <button data-preencher="anota pro  que faltou ">📝 Pendência…</button>
+                <button data-ordem="pausa">⏸ Pausa</button>
+                <button data-ordem="continua">▶ Continua</button>
+                <button data-ordem="ajuda">❔ Ajuda</button>
+              </div>
+              <div class="voz-lateral" id="vozLateral">
+                <span class="ponto" id="pontoVoz"></span><span id="txtVozLateral">Voz desligada</span>
+                <div class="voz-medidor" title="Volume do microfone (a barra mexe quando você fala)"><div id="vozNivel"></div></div>
+                <small id="txtVozOuvi" class="voz-ouvi"></small>
+                <small id="txtAtalho">Atalho: Ctrl+Shift+Espaço</small>
+                <button type="button" class="bt-escuta" id="btEscuta" hidden>⏸ Pausar escuta</button>
+              </div>
+            </section>
+
+            <!-- Números do dia -->
+            <section class="kpis" aria-label="Números de hoje">
+              <div class="kpi kpi-dinheiro"><i>💰</i><strong id="nVendido">R$ 0</strong><span>vendido hoje</span></div>
+              <div class="kpi"><i>🧾</i><strong id="nPedidos">0</strong><span>pedidos</span></div>
+              <div class="kpi"><i>👥</i><strong id="nClientes">0</strong><span>clientes</span></div>
+              <div class="kpi"><i>🧠</i><strong id="nCorrigidas">0</strong><span>erros do robô que eu corrigi</span></div>
+              <div class="kpi destaque"><i>🔔</i><strong id="nSeguradas">0</strong><span>p/ você ver</span></div>
+              <div class="kpi"><i>💠</i><strong id="nPix">0</strong><span>Pix sem comprovante</span></div>
+            </section>
+
+            <!-- Precisa de você + fila -->
+            <section class="lado">
+              <form class="teste-faixa" id="faixaTeste" hidden>
+                <div class="teste-titulo">🧪 <b>MODO TESTE</b></div>
+                <div class="teste-resumo" id="testeResumo">não responde ninguém ainda</div>
+                <div class="teste-linha">
+                  <input id="campoTeste" inputmode="tel" placeholder="Seu número com DDD" />
+                  <button type="submit">Salvar</button>
+                </div>
+                <small>Só esse número recebe resposta.</small>
+              </form>
+              <div class="whats-cartao" id="whatsCartao" hidden>
+                <div class="whats-texto">
+                  <h3 id="whatsTitulo">Conectar o WhatsApp da loja</h3>
+                  <p id="whatsPasso">Clique no botão para abrir o WhatsApp e mostrar o QR code.</p>
+                  <p class="erro" id="whatsErro" hidden></p>
+                  <ol id="whatsPassos" hidden>
+                    <li>Desligue o <b>WhatsAuto</b> no celular.</li>
+                    <li>No celular da loja abra o WhatsApp › <b>⋮</b> › <b>Aparelhos conectados</b>.</li>
+                    <li>Toque em <b>Conectar um aparelho</b> e aponte a câmera para o código.</li>
+                  </ol>
+                  <div class="carregando" id="whatsCarregando" hidden><span></span></div>
+                  <button class="botao-grande" id="btConectar">Conectar WhatsApp</button>
+                </div>
+                <div class="qr-caixa" id="qrCaixa" hidden><img id="imgQR" alt="QR code do WhatsApp" /></div>
+              </div>
+              <div class="bloco voce-bloco">
+                <div class="bloco-titulo"><span>🔔 Precisa de você</span><span class="contador" id="contVoce" hidden>0</span></div>
+                <div class="lista-voce" id="listaVoce"><p class="vazio-mini">Tudo sob controle. 👍</p></div>
+              </div>
+              <div class="bloco fila-bloco">
+                <div class="bloco-titulo"><span>🔥 Fila da cozinha</span><button class="link" data-ir="pedidos">ver quadro ›</button></div>
+                <div class="lista-mini" id="pedidosMini"><p class="vazio-mini">Nenhum pedido ainda.</p></div>
+              </div>
+            </section>
+
+            <!-- Ao vivo -->
+            <section class="bloco ao-vivo">
+              <div class="bloco-titulo"><span><span class="ao-vivo-ponto"></span> Ao vivo: o que estou fazendo</span><button class="link" data-ir="conversas">abrir conversas em tela cheia ›</button></div>
+              <div class="filtros-feed">
+                <button class="filtro ativo" data-filtro="tudo">Tudo</button>
+                <button class="filtro" data-filtro="voce">🔔 Para você</button>
+                <button class="filtro" data-filtro="pedidos">🧾 Pedidos</button>
+                <button class="filtro" data-filtro="conversa">💬 Conversas</button>
+                <input class="busca" id="buscaFeed" placeholder="Buscar nome ou palavra…" />
+              </div>
+              <div class="feed" id="feed" aria-live="polite"></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- CONVERSAS: igual WhatsApp, por cliente e por dia -->
+        <section class="painel" id="painel-conversas" hidden>
+          <div class="ferramentas">
+            <div class="seletor-dia" data-alvo="conversas"></div>
+            <button type="button" class="bt-limpar" data-limpar>🧹 Limpar tudo</button>
+          </div>
+          <div class="conversas">
+            <aside class="bloco conversas-lista">
+              <input class="busca" id="buscaConversas" placeholder="Buscar cliente…" />
+              <div class="lista-chats" id="listaChats"></div>
+            </aside>
+            <section class="bloco conversa-aberta">
+              <div class="conversa-cab" id="conversaCab"><b>Todas as conversas</b><span>escolha um cliente na lista</span></div>
+              <div class="feed feed-grande" id="feedConversa"></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- PEDIDOS -->
+        <section class="painel" id="painel-pedidos" hidden>
+          <div class="ferramentas"><div class="seletor-dia" data-alvo="pedidos"></div><span class="aviso-dia" id="avisoDiaPedidos" hidden></span></div>
+          <div class="pedidos-resumo" id="pedidosResumo"></div>
+          <div class="filtros-feed">
+            <button class="filtro-ped ativo" data-fp="abertos">🔥 Quadro da cozinha</button>
+            <button class="filtro-ped" data-fp="todos">Quadro com entregues</button>
+            <button class="filtro-ped" data-fp="pix">Pix sem comprovante</button>
+            <button class="filtro-ped" data-fp="entregues">Entregues</button>
+            <button class="filtro-ped" data-fp="cancelados">Cancelados</button>
+            <input class="busca" id="buscaPedidos" placeholder="Buscar nome ou número…" />
+          </div>
+          <div class="grade-pedidos" id="gradePedidos"></div>
+        </section>
+
+        <!-- CLIENTES -->
+        <section class="painel" id="painel-clientes" hidden>
+          <div class="pedidos-topo">
+            <div>
+              <p class="dica">"Deixa comigo" faz o agente parar de responder aquele cliente. Para anotar algo que a loja deve:
+                <i>"anota pro João que faltou um guaraná 1L de 8 reais"</i>.</p>
+            </div>
+            <div class="ferramentas"><div class="seletor-dia" data-alvo="clientes"></div><input class="busca" id="buscaClientes" placeholder="Buscar cliente…" /><button type="button" class="bt-limpar" data-limpar>🧹 Limpar tudo</button></div>
+          </div>
+          <div class="lista-clientes" id="listaClientes"></div>
+        </section>
+
+        <!-- AJUSTES -->
+        <section class="painel rolavel" id="painel-ajustes" hidden>
+          <form id="formConfig">
+            <nav class="ajustes-menu" id="ajustesMenu" aria-label="Seções dos ajustes"></nav>
+            <div class="grade-ajustes">
+              <fieldset>
+                <legend>🧪 Modo teste</legend>
+                <label class="linha"><input name="modoTeste" type="checkbox" /> Ligado: só responder os números abaixo</label>
+                <label>Números de teste <small>com DDD, separados por vírgula</small><textarea name="numerosTeste" rows="2" placeholder="31999998888"></textarea></label>
+                <small class="aviso-ajuste">🔒 Sempre, com ou sem modo teste: o agente SÓ responde quem mandar mensagem para a loja, e SÓ escreve para quem falou com a loja hoje (o dia vira às 5h da manhã). Ele nunca começa conversa e nunca manda mensagem para todo mundo.</small>
+              </fieldset>
+
+              <fieldset class="so-computador">
+                <legend>📱 WhatsApp</legend>
+                <div class="linha-status"><span id="ajWhatsStatus">—</span></div>
+                <div class="botoes">
+                  <button type="button" id="ajConectar">Conectar / mostrar QR code</button>
+                  <button type="button" class="sec" id="ajDesconectar">Sair do WhatsApp (trocar número)</button>
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <legend>🛒 Quem atende e o site</legend>
+                <label>Quem atende os clientes
+                  <select name="quemAtende">
+                    <option value="misto">Robô + agente juntos (recomendado)</option>
+                    <option value="agente">Só o agente (monta o pedido e lança no site)</option>
+                    <option value="robo">Só o robô (conferência simples)</option>
+                  </select>
+                </label>
+                <label>Token do Olá Click <small>só precisa no modo "Só o agente" · digite no computador da loja</small><input name="tokenOlaClick" type="password" placeholder="cole o token aqui" /></label>
+                <div class="botoes"><button type="button" class="sec" id="btTestarSite">Testar site</button><span class="resultado" id="resSite"></span></div>
+                <label>Link do site para os clientes<input name="linkSite" /></label>
+                <label>Taxa de entrega (R$)<input name="taxaEntrega" type="number" min="0" step="0.5" /></label>
+              </fieldset>
+
+              <fieldset>
+                <legend>💠 Pix</legend>
+                <div class="duas">
+                  <label>Tipo da chave
+                    <select name="pixTipo"><option>CNPJ</option><option>CPF</option><option>Telefone</option><option>E-mail</option><option>Aleatória</option></select>
+                  </label>
+                  <label>Chave Pix<input name="pixChave" /></label>
+                </div>
+                <label>Nome do titular<input name="pixTitular" /></label>
+                <small class="aviso-ajuste">O Pix só vai DEPOIS que o pedido entra no site, com o valor total (já com a entrega).</small>
+              </fieldset>
+
+              <fieldset>
+                <legend>📣 Mensagens prontas</legend>
+                <small class="dica-campo">{nome} vira o primeiro nome do cliente, {numero} o número do pedido.</small>
+                <label>🍕 Pedido pronto (vir buscar)<textarea name="mensagemPronto" rows="2"></textarea></label>
+                <label>🛵 Saiu para entrega<textarea name="mensagemSaiu" rows="2"></textarea></label>
+                <label>✅ Entregue / obrigado<textarea name="mensagemEntregue" rows="2"></textarea></label>
+                <label>🚫 Pedido cancelado<textarea name="mensagemCancelado" rows="2"></textarea></label>
+              </fieldset>
+
+              <fieldset>
+                <legend>🎙️ Voz</legend>
+                <label>Quando eu falo com ele, ele responde…
+                  <select name="jeitoDeFalar">
+                    <option value="completo">Falando a resposta toda</option>
+                    <option value="curto">Só o necessário ("Feito.")</option>
+                    <option value="calado">Calado: só faz, não fala</option>
+                  </select>
+                </label>
+                <div class="duas">
+                  <label>Voz do agente
+                    <select name="vozAgente">
+                      <option value="elevenlabs">🎩 Jarvis ElevenLabs (a melhor)</option>
+                      <option value="jarvis">🤖 Jarvis Gemini (voz grave da IA)</option>
+                      <option value="computador">Voz do Windows (grave)</option>
+                    </select>
+                  </label>
+                  <label>Tom da voz Jarvis
+                    <select name="vozJarvis">
+                      <option value="Charon">Charon (grave e calmo)</option>
+                      <option value="Orus">Orus (firme)</option>
+                      <option value="Fenrir">Fenrir (animado)</option>
+                      <option value="Iapetus">Iapetus (claro)</option>
+                      <option value="Algenib">Algenib (rouco)</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="eleven so-computador">
+                  <label>Chave da ElevenLabs <small>elevenlabs.io › Developers › API Keys › Create (marque "Text to Speech" e "Voices: Read")</small>
+                    <input name="chaveElevenLabs" type="password" placeholder="sk_..." autocomplete="off" />
+                  </label>
+                  <div class="duas">
+                    <label>Voz da ElevenLabs
+                      <select id="listaVozes11"><option value="">— clique em "Buscar minhas vozes" —</option></select>
+                    </label>
+                    <label>ID da voz <small>preenche sozinho</small>
+                      <input name="vozElevenLabs" placeholder="ID da voz" autocomplete="off" />
+                    </label>
+                  </div>
+                  <div class="linha-botoes">
+                    <button type="button" id="btVozes11">🔎 Buscar minhas vozes</button>
+                    <span class="resultado" id="resVozes11"></span>
+                  </div>
+                  <small class="dica">Se a ElevenLabs ficar sem crédito (o plano grátis dá 10 mil letras por mês), ele usa a voz Jarvis do Gemini sozinho.</small>
+                </div>
+                <small class="dica">Para ele parar de falar: diga <b>"Agente, para"</b> (ou "chega", "silêncio") ou clique em 🔇. Isso só cala a voz, não pausa o atendimento.
+                  "Agente, não fala mais" deixa ele calado; "Agente, pode falar" volta.</small>
+                <label>Atalho do teclado para falar <small>funciona mesmo com a janela escondida</small>
+                  <select name="atalhoVoz">
+                    <option value="Control+Shift+Space">Ctrl + Shift + Espaço</option>
+                    <option value="F9">F9</option>
+                    <option value="F8">F8</option>
+                    <option value="Control+Alt+A">Ctrl + Alt + A</option>
+                    <option value="">Sem atalho</option>
+                  </select>
+                </label>
+                <label>Sensibilidade do mãos livres <small>se ele ouvir conversa de longe, deixe "Baixa"</small>
+                  <select name="sensibilidadeVoz">
+                    <option value="baixa">Baixa (só quem fala perto do computador)</option>
+                    <option value="media">Média</option>
+                    <option value="alta">Alta (ouve de longe)</option>
+                  </select>
+                </label>
+                <label class="linha"><input name="maosLivres" type="checkbox" /> <span>Mãos livres: fico ouvindo, você fala "<b>Agente</b>, a pizza do João tá pronta"</span></label>
+                <small class="aviso-ajuste">Mãos livres: não precisa clicar em nada, nem com o WhatsApp aberto na frente. Comece a frase com "Agente". Usa um pouquinho da IA a cada frase (centavos por dia).</small>
+                <div class="botoes"><button type="button" class="sec" id="btTestarVoz">Testar a voz do agente</button></div>
+              </fieldset>
+
+              <fieldset class="so-computador" id="campoCelular">
+                <legend>📱 Celular</legend>
+                <p class="dica-celular">Abra o agente no seu celular, igual a esta tela, <b>de qualquer lugar</b> (Wi-Fi ou 4G). Este computador precisa estar ligado com o agente aberto.</p>
+                <div class="celular-caixa">
+                  <img id="celularQR" class="celular-qr" alt="QR code para abrir no celular" hidden />
+                  <div class="celular-passos">
+                    <ol>
+                      <li>No celular, abra a <b>câmera</b> e aponte para o QR code.</li>
+                      <li>Toque no link que aparecer: abre o site do agente.</li>
+                      <li>No Chrome: menu <b>⋮</b> › <b>Instalar app</b> (ou "Adicionar à tela inicial"). Pronto, vira um app com ícone.</li>
+                    </ol>
+                    <div class="celular-endereco" id="celularEndereco"></div>
+                  </div>
+                </div>
+                <div class="botoes">
+                  <button type="button" class="sec" id="btCelularLigar">Desligar</button>
+                  <button type="button" class="sec" id="btCelularChave">Trocar QR code (tira quem já entrou)</button>
+                </div>
+                <span class="resultado" id="resCelular"></span>
+              </fieldset>
+
+              <fieldset class="so-computador">
+                <legend>🔒 Só a minha voz</legend>
+                <label class="linha"><input name="soMinhaVoz" type="checkbox" /> <span>Mãos livres só obedece a <b>minha</b> voz (outras pessoas falando são ignoradas)</span></label>
+                <div class="voz-cadastro" id="vozCadastro">
+                  <div id="vozSituacao" class="voz-situacao">Voz ainda não cadastrada.</div>
+                  <div id="vozPassos" class="voz-passos" hidden>
+                    <div class="voz-frase-rotulo" id="vozFraseRotulo">Fale esta frase, perto do microfone, do seu jeito normal:</div>
+                    <div class="voz-frase" id="vozFrase"></div>
+                    <div class="voz-progresso" id="vozProgresso"></div>
+                  </div>
+                  <div class="botoes">
+                    <button type="button" id="btCadastrarVoz">🎙️ Cadastrar minha voz</button>
+                    <button type="button" class="sec" id="btTestarMinhaVoz">Testar se reconhece</button>
+                    <button type="button" class="sec" id="btApagarVoz">Apagar</button>
+                  </div>
+                  <span class="resultado" id="resVoz"></span>
+                </div>
+                <label>Rigor <small>se ele não te reconhecer, use "Leve"; se obedecer outra pessoa, use "Rigoroso"</small>
+                  <select name="rigorVoz">
+                    <option value="leve">Leve</option>
+                    <option value="normal">Normal</option>
+                    <option value="rigoroso">Rigoroso</option>
+                  </select>
+                </label>
+                <small class="aviso-ajuste">Grave no lugar onde você trabalha (com o barulho normal da cozinha). Sua voz fica só neste computador. Quando é outra pessoa falando, o agente nem manda para a IA: economiza a cota do Gemini.</small>
+              </fieldset>
+
+              <fieldset>
+                <legend>🤖 Robô</legend>
+                <label>Endereço do robô<input name="urlRobo" /></label>
+                <div class="botoes"><button type="button" class="sec" id="btTestarRobo">Testar robô</button><span class="resultado" id="resRobo"></span></div>
+                <label class="linha"><input name="corrigirEscrita" type="checkbox" /> Entender quem escreve errado ("poça" = pizza, "calabreso" = calabresa)</label>
+              </fieldset>
+
+              <fieldset>
+                <legend>✨ IA (Gemini)</legend>
+                <label>Chave do Gemini <small>digite no computador da loja, não pelo celular (pelo celular ela passaria pela ponte)</small><input name="chaveGemini" type="password" placeholder="AIza…" /></label>
+                <label>IA do agente <small>a mais forte; se ela não responder, uso uma mais rápida</small><select name="modeloForte" id="selModelo"></select></label>
+                <label><span>O agente confere <b id="txtMinimo">100%</b> das respostas do robô <small>(recomendado: 100%)</small></span>
+                  <input name="conferenciaMinimaPct" type="range" min="0" max="100" step="5" id="rangeMinimo" />
+                </label>
+                <div class="botoes"><button type="button" class="sec" id="btTestarIA">Testar IA</button><span class="resultado" id="resIA"></span></div>
+              </fieldset>
+
+              <fieldset>
+                <legend>💬 Atendimento</legend>
+                <div class="duas">
+                  <label>Velocidade de digitação
+                    <select name="ritmo">
+                      <option value="rapido">Rápido</option>
+                      <option value="normal">Normal (parece pessoa)</option>
+                      <option value="calmo">Calmo</option>
+                    </select>
+                  </label>
+                </div>
+                <label>Quando eu respondo um cliente, o agente fica quieto por (minutos)<input name="minutosPausaQuandoEuRespondo" type="number" min="1" max="240" /></label>
+                <label class="linha"><input name="usarHorario" type="checkbox" /> Só atender nestes dias e horário</label>
+                <div class="duas"><label>De<input name="horaInicio" type="time" /></label><label>Até<input name="horaFim" type="time" /></label></div>
+                <div class="dias" id="dias">
+                  <label><input type="checkbox" data-dia="0" />Dom</label><label><input type="checkbox" data-dia="1" />Seg</label>
+                  <label><input type="checkbox" data-dia="2" />Ter</label><label><input type="checkbox" data-dia="3" />Qua</label>
+                  <label><input type="checkbox" data-dia="4" />Qui</label><label><input type="checkbox" data-dia="5" />Sex</label>
+                  <label><input type="checkbox" data-dia="6" />Sáb</label>
+                </div>
+                <label>Números que o agente nunca responde <small>família, fornecedor…</small><textarea name="ignorarNumeros" rows="2" placeholder="31999998888, 31988887777"></textarea></label>
+              </fieldset>
+
+              <fieldset>
+                <legend>🧹 Limpeza</legend>
+                <label class="linha"><input name="limparTodoDia" type="checkbox" /> <span>Limpar tudo <b>todo dia</b> sozinho (às 5h da manhã, quando o dia vira)</span></label>
+                <small class="dica">Limpa as conversas, os clientes e os avisos da tela. Os pedidos e o histórico de cada dia continuam guardados: é só escolher a data em Pedidos, Clientes ou Conversas.</small>
+                <div class="botoes"><button type="button" class="sec" data-limpar>🧹 Limpar tudo agora (só hoje)</button></div>
+              </fieldset>
+
+              <fieldset>
+                <legend>💻 Computador</legend>
+                <label class="linha"><input name="avisosNaTela" type="checkbox" /> Mostrar aviso no canto da tela quando precisar de mim</label>
+                <label class="linha"><input name="somAvisos" type="checkbox" /> 🔔 Tocar um som quando chegar pedido novo ou alguém precisar de você (no celular também vibra)</label>
+                <label class="linha"><input name="naoDormir" type="checkbox" /> Não deixar o computador dormir com o agente ligado</label>
+                <label class="linha"><input name="iniciarComWindows" type="checkbox" /> Abrir sozinho quando ligar o computador</label>
+                <div class="botoes"><button type="button" class="sec" id="btRegistros">Abrir pasta de registros</button></div>
+              </fieldset>
+            </div>
+
+            <div class="salvar-barra"><span class="versao" id="versao"></span><span class="resultado" id="resSalvar"></span><button type="submit">Salvar ajustes</button></div>
+          </form>
+        </section>
+      </section>
+    </div>
+  </main>
+<script>// Painel do agente no site privado: conversa com o agente do computador da loja.
+// Caminho: este site -> servidor do site (assina o pedido com a chave, que fica só no servidor) -> kidelicia-agente.vercel.app/api/painel -> computador.
+// Cada pedido vai assinado com a chave do painel e vale só por 5 minutos; o computador confere antes de responder.
+(() => {
+  const ouvintes = {};
+  const $faixa = document.getElementById("faixaClaude");
+  const faixa = (texto, tipo = "info") => {
+    if (!$faixa) return;
+    $faixa.hidden = !texto;
+    $faixa.textContent = texto || "";
+    $faixa.dataset.tipo = tipo;
+  };
+
+  const MSG = {
+    "computador-fora": "Não achei o computador da loja. Confira se ele está ligado com o agente aberto. Tento de novo sozinho.",
+  };
+
+  class ErroPainel extends Error {
+    constructor(code, texto) {
+      super(texto || MSG[code] || "o computador não respondeu");
+      this.code = code;
+    }
+  }
+
+  async function chamar(m, ...args) {
+    let res;
+    try {
+      res = await fetch("/api/agente", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ m, args }) });
+    } catch {
+      throw new ErroPainel("sem-rede", "Sem internet agora. Tento de novo sozinho.");
+    }
+    if (res.status === 401) { location.href = "/entrar"; throw new ErroPainel("login", "Entre com a senha."); }
+    const corpo = await res.text();
+    let j;
+    try {
+      j = JSON.parse(corpo);
+    } catch {
+      throw new ErroPainel("computador-fora");
+    }
+    if (j?.erro && !("r" in j)) throw new ErroPainel(j.erro, MSG[j.erro] || j.texto || j.erro);
+    return j?.r ?? null;
+  }
+
+  // O estado da loja: tenta até conseguir (a tela só desenha depois)
+  async function estado() {
+    for (let i = 0; ; i++) {
+      try {
+        faixa(i ? "" : "Falando com o computador da loja…");
+        const r = await chamar("estado");
+        try { localStorage.setItem("kd_visto", String(Date.now())); } catch {}
+        document.getElementById("moldura")?.classList.remove("fora");
+        faixa("");
+        ligarNovidades();
+        return r;
+      } catch (e) {
+        let visto = "";
+        try {
+          const v = +localStorage.getItem("kd_visto");
+          if (v && e.code === "computador-fora") {
+            const d = new Date(v), hoje = new Date().toDateString() === d.toDateString();
+            visto = ` Última vez que respondeu: ${hoje ? "hoje" : d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })} às ${d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}.`;
+          }
+        } catch {}
+        faixa(e.message + visto, "erro");
+        if (e.code === "computador-fora") {
+          const mo = document.getElementById("moldura"), et = document.getElementById("estadoTitulo");
+          if (mo) { mo.dataset.estado = "erro"; mo.classList.add("fora"); }
+          if (mo && !mo.dataset.resumo) {
+            mo.dataset.resumo = "1";
+            fetch("/api/resumo", { credentials: "same-origin" }).then((r) => r.json()).then((j) => {
+              const k = mo.querySelector(".kpis"); if (!j?.ok || !k) return;
+              const d = new Date(j.data + "T12:00:00Z").toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit", timeZone: "UTC" });
+              const brl = (n) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+              k.dataset.resumo = `Última noite com pedidos no site (${d}): ${brl(j.valor)} em ${j.pedidos} pedidos${j.cancelados ? `, ${j.cancelados} cancelados` : ""}.`;
+            }).catch(() => {});
+          }
+          if (et) et.textContent = "Computador desligado";
+        }
+        await new Promise((ok) => setTimeout(ok, Math.min(20000, 4000 * (i + 1))));
+      }
+    }
+  }
+
+  // Novidades (mensagens novas, pedidos...): pergunta de tempos em tempos
+  let desde = -1;
+  let ligado = false;
+  let falhas = 0;
+  function ligarNovidades() {
+    if (ligado) return;
+    ligado = true;
+    (async () => {
+      for (;;) {
+        if (document.hidden) {
+          await new Promise((ok) => setTimeout(ok, 3000));
+          continue;
+        }
+        try {
+          const j = await chamar("novidades", desde);
+          if (falhas) faixa("");
+          falhas = 0;
+          if (j.recarregar) location.reload();
+          if (desde >= 0) for (const { canal, dados } of j.eventos || []) for (const fn of ouvintes[canal] || []) try { fn(dados); } catch {}
+          desde = j.seq;
+        } catch (e) {
+          falhas++;
+          if (falhas >= 2) faixa(e.message, "erro");
+        }
+        await new Promise((ok) => setTimeout(ok, falhas ? Math.min(30000, 5000 * falhas) : 5000));
+      }
+    })();
+  }
+
+  const soNoComputador = (o) => () => Promise.resolve({ ok: false, erro: `${o} só dá para fazer no computador da loja.` });
+  window.agente = {
+    celular: true,
+    estado,
+    ordem: (texto) => chamar("ordem", texto, false),
+    cancelarProposta: () => chamar("cancelar-proposta"),
+    pausa: (pausar) => chamar("pausa", pausar),
+    enviarSegurado: (chat, texto) => chamar("enviar-segurado", { chat, texto }),
+    salvarConfig: (dados) => chamar("salvar-config", dados),
+    janela: () => {},
+    conectar: () => chamar("conectar"),
+    desconectar: () => Promise.reject(new Error("Sair do WhatsApp só dá para fazer no computador")),
+    testarRobo: () => chamar("testar-robo"),
+    testarIA: () => chamar("testar-ia"),
+    testarSite: () => chamar("testar-site"),
+    clientes: (dia) => chamar("clientes", dia),
+    dias: () => chamar("dias"),
+    pedidosDoDia: (dia) => chamar("pedidos-do-dia", dia),
+    eventosDoDia: (dia) => chamar("eventos-do-dia", dia),
+    limparTudo: (o) => chamar("limpar-tudo", o),
+    pausarCliente: (id) => chamar("pausar-cliente", id),
+    liberarCliente: (id) => chamar("liberar-cliente", id),
+    abrirRegistros: () => Promise.resolve(),
+    apagarPendencia: (telefone, id) => chamar("apagar-pendencia", { telefone, id }),
+    avisarPedido: (numero, tipo) => chamar("avisar-pedido", { numero, tipo }),
+    cancelarPedido: (numero, avisar, motivo) => chamar("cancelar-pedido", { numero, avisar, motivo }),
+    reativarPedido: (numero) => chamar("reativar-pedido", { numero }),
+    marcarComprovante: (numero, recebido) => chamar("marcar-comprovante", { numero, recebido }),
+    corrigirMensagem: (msgId, texto) => chamar("corrigir-mensagem", { msgId, texto }),
+    apagarMensagem: (msgId) => chamar("apagar-mensagem", msgId),
+    transcrever: async (audio, tipo) => {
+      try {
+        const r = await fetch("/api/transcrever", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ audio, tipo }) });
+        if (r.status === 401) { location.href = "/entrar"; return { ok: false, erro: "Entre com a senha." }; }
+        return await r.json();
+      } catch {
+        return { ok: false, erro: "Sem internet agora para entender o áudio." };
+      }
+    },
+    prepararFala: (r) => Promise.resolve({ texto: r }),
+    cadastrarVoz: soNoComputador("O cadastro da voz"),
+    testarVoz: soNoComputador("O teste da voz"),
+    apagarVoz: soNoComputador("Apagar a voz"),
+    vozesElevenLabs: () => Promise.resolve({ vozes: [] }),
+    celularInfo: soNoComputador("O QR code"),
+    esquecerConversa: (id) => chamar("esquecer-conversa", id),
+    on: (canal, fn) => (ouvintes[canal] ||= []).push(fn),
+  };
+})();
+</script>
+<script>// A frase começa chamando o Agente? ("Agente, ...", "Ô agente ...", "Ei agente ...")
+// "a gente vai..." (duas palavras) NÃO é chamado. "agente de trânsito..." (falando DE um agente) também não.
+// Devolve {resto} ou null.
+function chamadoDoAgente(texto) {
+  const t = String(texto || "").trim();
+  // A IA às vezes escreve "A gente, manda..." quando o dono chamou "Agente, manda...": aceita se vier uma ORDEM logo depois
+  const ag = t.match(/^[\s"'“”.,!¡¿?-]*(?:(?:ei|ê|ô|oh|o|oi|ok)[\s,!.]+)?a gente\s*([,.!:;-]?)\s*(.*)$/i);
+  if (ag) {
+    const ordem = /^(manda|mande|mandar|envia|avisa|avise|fala|fale|diz|pausa|pausar|continua|volta|cancela|cancele|esquece|deixa|anota|como t[aá]|status|a pizza|o pedido|o lanche|libera|para tudo)\b/i;
+    // sem vírgula, só vale ordem bem clara ("a gente manda pro João…", "a gente a pizza do João…")
+    const clara = /^((manda|mande|envia|avisa|avise|fala|fale|diz)\s+(pro|pra|para|pr[oa]s?|ao|aos|à|às)\b|a pizza d|o pedido d|o lanche d|pausa$|continua$|cancela$)/i;
+    if (ag[1] ? ordem.test(ag[2]) || ag[2].length < 3 : clara.test(ag[2])) return { resto: ag[2].trim() };
+  }
+  const m = t.match(/^[\s"'“”.,!¡¿?-]*(?:(?:ei|ê|ô|oh|o|oi|ok|hey|olá|ola)[\s,!.]+)?(?:agente|rob[ôo])(?![a-zà-ú])([\s,.!:;?-]*)(.*)$/i);
+  if (!m) return null;
+  const pausa = /[,.!:;?-]/.test(m[1]);
+  const resto = m[2].trim();
+  // sem vírgula depois de "agente", e a próxima palavra mostra que é conversa sobre um agente, não chamado
+  if (!pausa && /^(de|do|da|dos|das|que|foi|era|est[aá]|t[aá]|tava|veio|disse|falou|comunit[aá]rio|secreto|federal|respondeu|mandou|errou|travou|parou|aspirador|de cozinha)(?![a-zà-ú])/i.test(resto)) return null;
+  return { resto };
+}
+
+// Mãos livres num lugar com barulho: a gravação pode pegar conversa ANTES do "Agente".
+// Procura o chamado no meio da frase (depois de uma pausa, ou "ei/ô/oi agente", ou "agente," com vírgula).
+function acharChamado(texto) {
+  const direto = chamadoDoAgente(texto);
+  if (direto) return direto;
+  const t = String(texto || "");
+  const re = /(?:^|[.!?;:]\s*|,\s*|(?:^|[\s,.!?])(?:ei|ê|ô|oh|oi|ok|hey)[\s,!.]+)((?:agente|a gente|rob[ôo])(?![a-zà-ú])[\s\S]*)$/gi;
+  let achado = null;
+  let m;
+  while ((m = re.exec(t))) {
+    const r = chamadoDoAgente(m[1]);
+    if (r) achado = r;
+    re.lastIndex = m.index + 1;
+  }
+  return achado;
+}
+if (typeof module !== "undefined") module.exports = { chamadoDoAgente, acharChamado };
+</script>
+<script>// Voz do agente: ouve o dono pelo microfone do computador e responde falando.
+// - Botão 🎙️ ou atalho do teclado: grava uma frase (para sozinho quando você para de falar).
+// - Mãos livres: fica ouvindo; só obedece frases que começam com "Agente".
+// O áudio vira texto pela IA (Gemini), a mesma chave dos Ajustes.
+const Voz = (() => {
+  const TAXA = 16000;
+  const QUADRO = 1024; // 64 ms por pedaço
+  const ms = (quadros) => (quadros * QUADRO * 1000) / TAXA;
+
+  let ctx = null;
+  let stream = null;
+  let processador = null;
+  let piso = 0.01; // barulho de fundo
+  let preGravacao = []; // últimos ~700 ms, para não cortar o começo da fala
+  let captura = null; // {pedacos, falou, silencio, total, modo, resolver}
+  let maosLivres = false;
+  let somSeguidos = 0;
+  let ocupado = false;
+  let ultimoEnvio = 0;
+  // Mãos livres: quanto de som precisa para ele prestar atenção (baixa = só quem fala perto)
+  const SENS = { baixa: { fator: 4.5, minimo: 0.04, quadros: 7 }, media: { fator: 3.2, minimo: 0.02, quadros: 4 }, alta: { fator: 2.5, minimo: 0.014, quadros: 3 } };
+  let sens = SENS.media;
+  const ouvintes = {};
+
+  const emitir = (evento, dados) => (ouvintes[evento] || []).forEach((fn) => fn(dados));
+  const on = (evento, fn) => ((ouvintes[evento] ||= []).push(fn));
+
+  function limiar(livre = false) {
+    return livre ? Math.max(sens.minimo, piso * sens.fator) : Math.max(0.018, piso * 3);
+  }
+
+  async function abrirMicrofone() {
+    if (stream) return;
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+    ctx = new AudioContext({ sampleRate: TAXA });
+    const fonte = ctx.createMediaStreamSource(stream);
+    processador = ctx.createScriptProcessor(QUADRO, 1, 1);
+    processador.onaudioprocess = (e) => aoOuvir(new Float32Array(e.inputBuffer.getChannelData(0)));
+    fonte.connect(processador);
+    processador.connect(ctx.destination); // precisa estar ligado para funcionar (sai mudo)
+  }
+
+  function fecharMicrofone() {
+    if (captura || maosLivres) return;
+    try {
+      processador?.disconnect();
+      stream?.getTracks().forEach((t) => t.stop());
+      ctx?.close();
+    } catch {}
+    stream = ctx = processador = null;
+    preGravacao = [];
+  }
+
+  function aoOuvir(pedaco) {
+    let soma = 0;
+    for (const v of pedaco) soma += v * v;
+    const rms = Math.sqrt(soma / pedaco.length);
+    const temSom = rms > limiar();
+    if (!temSom && !captura) piso = piso * 0.97 + rms * 0.03; // aprende o barulho do lugar
+    emitir("volume", Math.min(1, rms / (limiar(maosLivres) * 2)));
+
+    if (captura) {
+      const somDaCaptura = captura.modo === "livre" ? rms > limiar(true) : temSom;
+      captura.pedacos.push(pedaco);
+      captura.total++;
+      if (somDaCaptura) {
+        captura.falou = true;
+        captura.silencio = 0;
+      } else captura.silencio++;
+      const acabouFala = captura.falou && ms(captura.silencio) > (captura.modo === "livre" ? 1100 : 1400);
+      const ninguemFalou = !captura.falou && ms(captura.total) > 7000;
+      // Com barulho a gravação não para sozinha: corta em 10 s e manda (o "Agente" pode estar no fim)
+      if (captura.modo === "livre" && ms(captura.total) > 10000) return terminarCaptura();
+      const longoDemais = ms(captura.total) > 15000;
+      if (acabouFala || ninguemFalou || longoDemais) terminarCaptura();
+      return;
+    }
+
+    preGravacao.push(pedaco);
+    if (preGravacao.length > 11) preGravacao.shift();
+    if (maosLivres && !ocupado) {
+      somSeguidos = rms > limiar(true) ? somSeguidos + 1 : 0;
+      if (somSeguidos >= sens.quadros) {
+        somSeguidos = 0;
+        comecarCaptura("livre").then((wav) => wav && processar(wav, true));
+      }
+    }
+  }
+
+  function comecarCaptura(modo) {
+    return new Promise((resolver) => {
+      captura = { pedacos: [...preGravacao], falou: modo === "livre", silencio: 0, total: 0, modo, resolver };
+      preGravacao = [];
+      if (modo !== "livre") emitir("estado", "gravando"); // no mãos livres fica quieto até ouvir "Agente"
+      else emitir("captando");
+    });
+  }
+
+  function terminarCaptura(cancelar = false) {
+    const c = captura;
+    if (!c) return;
+    captura = null;
+    if (c.modo !== "livre") emitir("estado", maosLivres ? "livre" : "parado");
+    const duracao = ms(c.pedacos.length);
+    if (cancelar || !c.falou || duracao < 600) return c.resolver(null);
+    c.resolver(paraWav(c.pedacos));
+  }
+
+  function paraWav(pedacos) {
+    const total = pedacos.reduce((n, p) => n + p.length, 0);
+    const buf = new ArrayBuffer(44 + total * 2);
+    const v = new DataView(buf);
+    const escrever = (o, s) => [...s].forEach((ch, i) => v.setUint8(o + i, ch.charCodeAt(0)));
+    escrever(0, "RIFF");
+    v.setUint32(4, 36 + total * 2, true);
+    escrever(8, "WAVEfmt ");
+    v.setUint32(16, 16, true);
+    v.setUint16(20, 1, true);
+    v.setUint16(22, 1, true);
+    v.setUint32(24, TAXA, true);
+    v.setUint32(28, TAXA * 2, true);
+    v.setUint16(32, 2, true);
+    v.setUint16(34, 16, true);
+    escrever(36, "data");
+    v.setUint32(40, total * 2, true);
+    let o = 44;
+    for (const p of pedacos) {
+      for (const s of p) {
+        v.setInt16(o, Math.max(-1, Math.min(1, s)) * 0x7fff, true);
+        o += 2;
+      }
+    }
+    const bytes = new Uint8Array(buf);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+
+  let semCotaAte = 0;
+  async function processar(wav, livre) {
+    if (livre && Date.now() - ultimoEnvio < 1200) return; // não gasta IA à toa
+    if (livre && Date.now() < semCotaAte) return; // a cota do Gemini acabou: espera um pouco antes de tentar de novo
+    ultimoEnvio = Date.now();
+    ocupado = true;
+    let ouvirComando = false;
+    if (!livre) emitir("estado", "pensando"); // no mãos livres a tela só reage depois de ouvir "Agente"
+    try {
+      if (livre) emitir("entendendo");
+      const r = await window.agente.transcrever(wav, "audio/wav", livre);
+      if (!r.ok) {
+        if (livre && /chave/i.test(r.erro)) {
+          await ligarMaosLivres(false); // sem a chave não tem como ouvir: desliga para não ficar dando erro
+          emitir("desligou", r.erro);
+          return;
+        }
+        if (livre && /cota|429|quota/i.test(r.erro)) {
+          semCotaAte = Date.now() + 60000;
+          return emitir("aviso", "A cota do Gemini acabou agora. Volto a ouvir em 1 minuto. (Perguntas da loja dá para digitar.)");
+        }
+        return livre ? emitir("aviso", `Não consegui ouvir: ${r.erro}`) : emitir("erro", r.erro);
+      }
+      if (livre && r.outraVoz) return emitir("outraVoz", { nota: r.nota, limite: r.limite }); // não é o dono: ignora
+      const texto = String(r.texto || "").trim();
+      if (!texto) return livre ? null : emitir("erro", "Não ouvi nada. Fale mais perto do microfone.");
+      if (livre) {
+        const chamado = acharChamado(texto); // "Agente, …" no começo ou depois de uma pausa
+        emitir("ouvi", { texto, chamado: Boolean(chamado) });
+        if (!chamado) return; // conversa normal, ninguém chamou o Agente: ignora
+        if (chamado.resto.length < 3) {
+          ouvirComando = true; // falou só "Agente": bipa e escuta a ordem
+          bipe(660);
+          return;
+        }
+        bipe(880);
+      }
+      emitir("texto", livre ? `Agente, ${acharChamado(texto).resto}` : texto);
+    } finally {
+      ocupado = false;
+      if (!livre) emitir("estado", maosLivres ? "livre" : "parado");
+      if (!maosLivres) fecharMicrofone();
+    }
+    if (ouvirComando) {
+      emitir("chamado");
+      await alternar();
+    }
+  }
+
+  /** Botão do microfone / atalho: grava uma frase. Se já está gravando, para e envia. */
+  async function alternar() {
+    if (captura) {
+      if (captura.modo === "manual") terminarCaptura();
+      return;
+    }
+    if (ocupado) return;
+    try {
+      await abrirMicrofone();
+    } catch (e) {
+      return emitir("erro", `Não consegui abrir o microfone (${e.message}). Veja se o microfone está ligado no Windows.`);
+    }
+    bipe(880);
+    const wav = await comecarCaptura("manual");
+    bipe(520);
+    if (wav) await processar(wav, false);
+    else {
+      emitir("erro", "Não ouvi nada. Clique no 🎙️ e fale.");
+      fecharMicrofone();
+    }
+  }
+
+  /** Cadastro da voz: grava UMA frase e devolve o áudio (sem mandar para a IA) */
+  async function gravarFrase() {
+    if (captura) terminarCaptura(true);
+    ocupado = true; // o mãos livres não escuta enquanto você cadastra
+    try {
+      await abrirMicrofone();
+      bipe(880);
+      const wav = await comecarCaptura("manual");
+      bipe(520);
+      return wav;
+    } finally {
+      ocupado = false;
+      emitir("estado", maosLivres ? "livre" : "parado");
+      if (!maosLivres) fecharMicrofone();
+    }
+  }
+
+  async function ligarMaosLivres(ligar) {
+    maosLivres = Boolean(ligar);
+    if (maosLivres) {
+      try {
+        await abrirMicrofone();
+        emitir("estado", "livre");
+      } catch (e) {
+        maosLivres = false;
+        emitir("erro", `Não consegui abrir o microfone (${e.message}).`);
+        emitir("estado", "parado");
+      }
+    } else {
+      if (captura?.modo === "livre") terminarCaptura(true);
+      emitir("estado", "parado");
+      fecharMicrofone();
+    }
+  }
+
+  function bipe(freq) {
+    try {
+      const a = new AudioContext();
+      const o = a.createOscillator();
+      const g = a.createGain();
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(0.08, a.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + 0.15);
+      o.connect(g).connect(a.destination);
+      o.start();
+      o.stop(a.currentTime + 0.16);
+      setTimeout(() => a.close(), 400);
+    } catch {}
+  }
+
+  // ---------- Falar ----------
+  // Voz "Jarvis": áudio da IA (Gemini) tocado aqui; se não vier, voz masculina grave do Windows.
+  let tocando = null; // { parar() }
+  let falandoAte = 0;
+  function vozGrave() {
+    const vozes = speechSynthesis.getVoices();
+    const br = vozes.filter((v) => /pt-BR/i.test(v.lang) || /^pt/i.test(v.lang));
+    return br.find((v) => /daniel|antonio|ant[oô]nio|donato|fabio|f[aá]bio|julio|humberto|valerio|male|masculin/i.test(v.name)) || br.find((v) => !/maria|francisca|thalita|luciana|female|femin/i.test(v.name)) || br[0];
+  }
+  function mudouFala(falando) {
+    if (!falando) falandoAte = Date.now();
+    emitir("falando", falando);
+  }
+  function calar() {
+    const havia = Boolean(tocando) || ("speechSynthesis" in window && speechSynthesis.speaking);
+    try {
+      tocando?.parar();
+    } catch {}
+    tocando = null;
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    if (havia) mudouFala(false);
+    return havia;
+  }
+  function tocarPcm(base64, taxa) {
+    const bin = atob(base64);
+    const n = bin.length >> 1;
+    const a = new AudioContext();
+    const buf = a.createBuffer(1, n, taxa || 24000);
+    const canal = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) {
+      let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8);
+      if (v >= 0x8000) v -= 0x10000;
+      canal[i] = v / 32768;
+    }
+    const fonte = a.createBufferSource();
+    fonte.buffer = buf;
+    // Toque de "assistente": um eco curtinho, bem baixo
+    const eco = a.createDelay(0.2);
+    eco.delayTime.value = 0.045;
+    const ganhoEco = a.createGain();
+    ganhoEco.gain.value = 0.16;
+    fonte.connect(a.destination);
+    fonte.connect(eco).connect(ganhoEco).connect(a.destination);
+    return new Promise((fim) => {
+      fonte.onended = () => {
+        a.close().catch(() => {});
+        if (tocando?.fonte === fonte) (tocando = null), mudouFala(false);
+        fim();
+      };
+      tocando = { fonte, parar: () => fonte.stop() };
+      mudouFala(true);
+      fonte.start();
+    });
+  }
+  function falarWindows(texto) {
+    if (!texto || !("speechSynthesis" in window)) return;
+    speechSynthesis.cancel();
+    const fala = new SpeechSynthesisUtterance(texto);
+    fala.lang = "pt-BR";
+    const voz = vozGrave();
+    if (voz) fala.voice = voz;
+    fala.pitch = 0.75; // mais grave
+    fala.rate = 1.03;
+    fala.onstart = () => mudouFala(true);
+    fala.onend = fala.onerror = () => mudouFala(false);
+    speechSynthesis.speak(fala);
+  }
+  /** Fala a resposta. jeito: completo | curto | calado. voz: elevenlabs | jarvis (Gemini) | computador */
+  async function falar(resposta, { jeito = "completo", voz = "jarvis" } = {}) {
+    calar();
+    let r = null;
+    try {
+      r = await window.agente.prepararFala?.(resposta, jeito, voz);
+    } catch {}
+    const texto = r?.texto ?? (jeito === "calado" ? "" : String(resposta || "").slice(0, 400));
+    if (!texto) return;
+    if (r?.audio) {
+      try {
+        return await tocarPcm(r.audio, r.taxa);
+      } catch {}
+    }
+    falarWindows(texto);
+  }
+
+  function sensibilidade(nivel) {
+    sens = SENS[nivel] || SENS.media;
+  }
+
+  return { alternar, gravarFrase, ligarMaosLivres, falar, calar, on, sensibilidade, get maosLivres() { return maosLivres; }, get falando() { return Boolean(tocando) || ("speechSynthesis" in window && speechSynthesis.speaking); }, get falouHaPouco() { return Date.now() - falandoAte < 4000; } };
+})();
+</script>
+<script>const $ = (id) => document.getElementById(id);
+const feed = $("feed");
+const moldura = $("moldura");
+let stats = {};
+let whats = { estado: "desligado" };
+let config = {};
+let pedidos = [];
+let filtroFeed = "tudo";
+let filtroPedidos = "abertos";
+const paraVoce = new Map(); // mensagens seguradas esperando você
+
+const hora = (ms) => new Date(ms).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+const dinheiro = (v) => (v == null || Number.isNaN(Number(v)) ? "—" : `R$ ${Number(v).toFixed(2).replace(".", ",")}`);
+const norm = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+function el(tag, classe, texto) {
+  const e = document.createElement(tag);
+  if (classe) e.className = classe;
+  if (texto !== undefined) e.textContent = texto;
+  return e;
+}
+function botao(texto, classe, aoClicar) {
+  const b = el("button", classe || "", texto);
+  b.type = "button";
+  b.onclick = aoClicar;
+  return b;
+}
+
+// ---------- Abas ----------
+const TITULOS = { atividade: "Início", conversas: "Conversas", pedidos: "Pedidos", clientes: "Clientes", ajustes: "Ajustes" };
+function abrirAba(nome) {
+  document.querySelectorAll(".aba").forEach((b) => b.classList.toggle("ativa", b.dataset.aba === nome));
+  $("tituloPagina").textContent = TITULOS[nome] || "";
+  moldura.dataset.aba = nome;
+  document.querySelectorAll(".painel").forEach((p) => (p.hidden = p.id !== `painel-${nome}`));
+  if (nome === "clientes") desenharClientes();
+  if (nome === "ajustes") carregarAjustes();
+  if (nome === "pedidos") desenharPedidos();
+  if (nome === "conversas") carregarConversas();
+}
+document.querySelectorAll(".aba").forEach((b) => (b.onclick = () => abrirAba(b.dataset.aba)));
+document.querySelectorAll("[data-ir]").forEach((b) => (b.onclick = () => abrirAba(b.dataset.ir)));
+
+// ---------- Saudação e data no topo ----------
+function desenharSaudacao() {
+  const agora = new Date();
+  const h = agora.getHours();
+  $("comandoOi").textContent = `${h >= 5 && h < 12 ? "Bom dia" : h >= 12 && h < 18 ? "Boa tarde" : "Boa noite"}, chefe! 🍕`;
+  const d = agora.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+  $("barraData").textContent = d.charAt(0).toUpperCase() + d.slice(1);
+}
+desenharSaudacao();
+setInterval(desenharSaudacao, 60000);
+
+// Ajustes: menu de seções (clica e vai direto)
+(function montarMenuAjustes() {
+  const menu = $("ajustesMenu");
+  if (!menu) return;
+  document.querySelectorAll("#formConfig fieldset").forEach((f, i) => {
+    const legenda = f.querySelector("legend")?.textContent?.trim();
+    if (!legenda) return;
+    f.id ||= `secao-${i}`;
+    const b = botao(legenda, f.classList.contains("so-computador") ? "so-computador" : "", () => {
+      f.scrollIntoView({ behavior: "smooth", block: "start" });
+      menu.querySelectorAll("button").forEach((x) => x.classList.toggle("ativo", x === b));
+    });
+    menu.appendChild(b);
+  });
+})();
+
+// ---------- Datas (o dia vira às 5h, igual no agente) ----------
+const dois = (n) => String(n).padStart(2, "0");
+const diaDe = (ms) => {
+  const d = new Date(ms - 5 * 3600000);
+  return `${d.getFullYear()}-${dois(d.getMonth() + 1)}-${dois(d.getDate())}`;
+};
+const hojeDia = () => diaDe(Date.now());
+const somarDias = (dia, n) => {
+  const d = new Date(`${dia}T12:00:00`);
+  d.setDate(d.getDate() + n);
+  return `${d.getFullYear()}-${dois(d.getMonth() + 1)}-${dois(d.getDate())}`;
+};
+function nomeDia(dia) {
+  if (dia === hojeDia()) return "Hoje";
+  if (dia === somarDias(hojeDia(), -1)) return "Ontem";
+  return new Date(`${dia}T12:00:00`).toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" });
+}
+const dataHora = (ms) => (ms ? `${new Date(ms).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })} às ${hora(ms)}` : "");
+const diaEscolhido = { conversas: hojeDia(), pedidos: hojeDia(), clientes: hojeDia() };
+let diasComHistorico = [];
+const ehHoje = (alvo) => diaEscolhido[alvo] === hojeDia();
+
+async function atualizarDias() {
+  try {
+    diasComHistorico = (await window.agente.dias?.()) || [];
+  } catch {}
+  document.querySelectorAll(".seletor-dia").forEach(desenharSeletor);
+}
+function desenharSeletor(caixa) {
+  const alvo = caixa.dataset.alvo;
+  const dia = diaEscolhido[alvo];
+  const mudar = (novo) => {
+    if (!novo || novo > hojeDia()) novo = hojeDia();
+    diaEscolhido[alvo] = novo;
+    desenharSeletor(caixa);
+    if (alvo === "conversas") carregarConversas();
+    if (alvo === "pedidos") carregarPedidosDoDia();
+    if (alvo === "clientes") desenharClientes();
+  };
+  // setas: pulam para o dia anterior/seguinte que tem alguma coisa guardada
+  const antes = diasComHistorico.filter((d) => d < dia).sort().at(-1) || somarDias(dia, -1);
+  const depois = diasComHistorico.filter((d) => d > dia).sort()[0] || somarDias(dia, 1);
+  const campo = document.createElement("input");
+  campo.type = "date";
+  campo.value = dia;
+  campo.max = hojeDia();
+  campo.title = "Escolher o dia";
+  campo.onchange = () => mudar(campo.value);
+  const ant = botao("‹", "seta", () => mudar(antes));
+  ant.title = "Dia anterior";
+  const prox = botao("›", "seta", () => mudar(depois));
+  prox.title = "Próximo dia";
+  prox.disabled = dia >= hojeDia();
+  const rotulo = el("span", `dia-nome${dia === hojeDia() ? " hoje" : ""}`, `📅 ${nomeDia(dia)}`);
+  caixa.replaceChildren(ant, rotulo, campo, prox);
+  if (dia !== hojeDia()) caixa.appendChild(botao("Voltar para hoje", "seta hoje-bt", () => mudar(hojeDia())));
+}
+
+// ---------- Conversas (igual WhatsApp: escolhe o cliente, vê a conversa) ----------
+let eventosHoje = [];
+const chaveEvento = (e) => `${e.em}|${e.tipo}|${e.chat || ""}|${String(e.texto || "").slice(0, 40)}`;
+const vistosHoje = new Set();
+function guardarEventoHoje(ev) {
+  if (!ev?.em || diaDe(ev.em) !== hojeDia()) return;
+  const k = chaveEvento(ev);
+  if (vistosHoje.has(k)) return;
+  vistosHoje.add(k);
+  eventosHoje.push(ev);
+  if (eventosHoje.length > 3000) eventosHoje.splice(0, 500);
+  if (!$("painel-conversas").hidden && ehHoje("conversas")) {
+    eventosConversas = eventosHoje;
+    clearTimeout(guardarEventoHoje.t);
+    guardarEventoHoje.t = setTimeout(desenharConversas, 150);
+  }
+}
+let eventosConversas = [];
+let chatAberto = null;
+const TIPOS_CONVERSA = new Set(["cliente", "enviado", "corrigido", "pedido", "atencao", "segurado", "info", "alerta", "sistema", "voce"]);
+
+async function carregarConversas() {
+  const dia = diaEscolhido.conversas;
+  if (dia === hojeDia()) eventosConversas = eventosHoje;
+  else {
+    $("feedConversa").replaceChildren(el("div", "vazio", "Carregando…"));
+    try {
+      eventosConversas = (await window.agente.eventosDoDia(dia)) || [];
+    } catch {
+      eventosConversas = [];
+    }
+  }
+  desenharConversas();
+}
+function chatsDe(eventos) {
+  const porChat = new Map();
+  for (const e of eventos) {
+    if (!e.chat || !TIPOS_CONVERSA.has(e.tipo)) continue;
+    const c = porChat.get(e.chat) || { id: e.chat, nome: e.nome || e.chat.replace(/@.*/, ""), qtd: 0, em: 0, ultima: "", alerta: false };
+    if (e.nome && e.tipo === "cliente") c.nome = e.nome;
+    if (["cliente", "enviado", "corrigido"].includes(e.tipo)) {
+      c.qtd++;
+      c.ultima = `${e.tipo === "cliente" ? "" : "Loja: "}${e.texto || ""}`;
+    }
+    if (e.tipo === "atencao" || e.tipo === "segurado") c.alerta = true;
+    c.em = e.em;
+    porChat.set(e.chat, c);
+  }
+  return [...porChat.values()].sort((a, b) => b.em - a.em);
+}
+function desenharConversas() {
+  const lista = $("listaChats");
+  const busca = norm($("buscaConversas").value.trim());
+  const chats = chatsDe(eventosConversas).filter((c) => !busca || norm(`${c.nome} ${c.id}`).includes(busca));
+  lista.replaceChildren();
+  const todas = el("button", `chat-linha${chatAberto ? "" : " ativo"}`);
+  todas.type = "button";
+  todas.append(el("div", "avatar todas", "★"), (() => {
+    const i = el("div", "chat-info");
+    i.append(el("b", "", "Todas as conversas"), el("span", "", `${chats.length} cliente(s) · ${nomeDia(diaEscolhido.conversas)}`));
+    return i;
+  })());
+  todas.onclick = () => abrirChat(null);
+  lista.appendChild(todas);
+  for (const c of chats) {
+    const b = el("button", `chat-linha${chatAberto === c.id ? " ativo" : ""}`);
+    b.type = "button";
+    const info = el("div", "chat-info");
+    const linha1 = el("div", "chat-l1");
+    linha1.append(el("b", "", c.nome), el("small", "", hora(c.em)));
+    info.append(linha1, el("span", "", c.ultima || "…"));
+    b.append(el("div", "avatar", (c.nome || "?").trim().charAt(0).toUpperCase()), info);
+    if (c.alerta) b.appendChild(el("i", "chat-alerta", "!"));
+    b.onclick = () => abrirChat(c.id);
+    lista.appendChild(b);
+  }
+  if (!chats.length) lista.appendChild(el("p", "vazio-mini", ehHoje("conversas") ? "Ninguém mandou mensagem ainda hoje." : "Nenhuma conversa nesse dia."));
+  desenharConversaAberta(chats);
+}
+function abrirChat(id) {
+  chatAberto = id;
+  document.querySelector(".conversas").classList.toggle("com-chat", Boolean(id));
+  desenharConversas();
+}
+function bolha(ev) {
+  const rotulos = {
+    cliente: ev.nome,
+    enviado: ev.aPedido ? "Loja · a seu pedido" : ev.peloAgente ? "Loja · agente" : "Loja · robô",
+    corrigido: "Loja · ✏️ corrigido pelo agente",
+    pedido: `🧾 Pedido`,
+    segurado: "⚠️ Segurei para você",
+    atencao: "🔔 Precisa de você",
+  };
+  const item = el("div", `item ${ev.tipo}`);
+  if (rotulos[ev.tipo]) {
+    const quem = el("span", "quem", chatAberto || !ev.nome || ev.tipo === "cliente" ? rotulos[ev.tipo] : `${rotulos[ev.tipo]} → ${ev.nome}`);
+    quem.appendChild(el("span", "hora", hora(ev.em)));
+    item.appendChild(quem);
+  }
+  item.appendChild(document.createTextNode(ev.texto || ""));
+  if (ev.motivo && (ev.tipo === "atencao" || ev.tipo === "segurado")) item.appendChild(el("span", "quem", ev.motivo));
+  if (!rotulos[ev.tipo]) item.appendChild(el("span", "hora-solta", ` · ${hora(ev.em)}`));
+  return item;
+}
+function desenharConversaAberta(chats) {
+  const caixa = $("feedConversa");
+  const c = chats.find((x) => x.id === chatAberto);
+  const cab = $("conversaCab");
+  cab.replaceChildren();
+  const voltar = botao("‹", "voltar-chat", () => abrirChat(null));
+  voltar.title = "Voltar para a lista";
+  if (c) {
+    const tel = c.id.replace(/@.*/, "");
+    const info = el("div");
+    info.append(el("b", "", c.nome), el("span", "", `${tel} · ${c.qtd} mensagens · ${nomeDia(diaEscolhido.conversas)}`));
+    cab.append(voltar, info);
+    if (ehHoje("conversas")) {
+      const acoes = el("div", "conversa-acoes");
+      acoes.append(
+        botao("💬 Mandar mensagem", "", () => {
+          abrirAba("atividade");
+          preencherOrdem(`manda pro ${c.nome} que `);
+        }),
+        botao("🙋 Deixa comigo", "sec", () => window.agente.pausarCliente(c.id)),
+        botao("🧹 Esquecer conversa", "sec", async () => {
+          await window.agente.esquecerConversa(c.id);
+          abrirChat(null);
+        })
+      );
+      cab.appendChild(acoes);
+    }
+  } else {
+    const info = el("div");
+    info.append(el("b", "", "Todas as conversas"), el("span", "", `${nomeDia(diaEscolhido.conversas)} · tudo o que aconteceu, na ordem`));
+    cab.append(info);
+  }
+  const eventos = eventosConversas.filter((e) => (chatAberto ? e.chat === chatAberto : true) && (TIPOS_CONVERSA.has(e.tipo) || e.tipo === "dono" || e.tipo === "resposta")).slice(-500);
+  caixa.replaceChildren();
+  if (!eventos.length) caixa.appendChild(el("div", "vazio", ehHoje("conversas") ? "Nada por aqui ainda hoje." : "Nada guardado nesse dia."));
+  let diaAnterior = "";
+  for (const e of eventos) {
+    const d = diaDe(e.em);
+    if (d !== diaAnterior) {
+      caixa.appendChild(el("div", "separador-dia", nomeDia(d)));
+      diaAnterior = d;
+    }
+    caixa.appendChild(bolha(e));
+  }
+  caixa.scrollTop = caixa.scrollHeight;
+}
+$("buscaConversas").oninput = desenharConversas;
+
+// ---------- Limpar tudo ----------
+function confirmarLimpeza() {
+  document.querySelector(".modal-fundo")?.remove();
+  const fundo = el("div", "modal-fundo");
+  const caixa = el("div", "modal");
+  caixa.append(
+    el("h3", "", "🧹 Limpar tudo"),
+    el("p", "", "Limpa as conversas, a lista de clientes e os avisos da tela. Quem mandar mensagem depois começa do zero (o robô também esquece).")
+  );
+  const opcao = (texto, marcado) => {
+    const r = el("label", "modal-check");
+    const m = document.createElement("input");
+    m.type = "checkbox";
+    m.checked = marcado;
+    r.append(m, el("span", "", texto));
+    caixa.appendChild(r);
+    return m;
+  };
+  const comPedidos = opcao("Apagar também os pedidos de hoje", false);
+  const todoDia = opcao("Limpar tudo TODO DIA sozinho (às 5h da manhã)", Boolean(config.limparTodoDia));
+  caixa.appendChild(el("small", "modal-aviso", "Os dias anteriores continuam guardados: é só escolher a data em Conversas, Pedidos ou Clientes."));
+  const linha = el("div", "modal-botoes");
+  const salvarTodoDia = async () => {
+    if (todoDia.checked !== Boolean(config.limparTodoDia)) {
+      const r = await window.agente.salvarConfig({ limparTodoDia: todoDia.checked });
+      if (r && typeof r === "object") config = r.config || r;
+      const campo = document.querySelector('[name="limparTodoDia"]');
+      if (campo) campo.checked = todoDia.checked;
+    }
+  };
+  linha.append(
+    botao("Voltar", "", () => fundo.remove()),
+    botao("Só salvar", "", async () => {
+      await salvarTodoDia();
+      fundo.remove();
+    }),
+    botao("🧹 Limpar agora", "perigo", async (e) => {
+      e.currentTarget.disabled = true;
+      await salvarTodoDia();
+      await window.agente.limparTudo({ pedidos: comPedidos.checked });
+      fundo.remove();
+    })
+  );
+  caixa.appendChild(linha);
+  fundo.appendChild(caixa);
+  fundo.onclick = (e) => e.target === fundo && fundo.remove();
+  document.body.appendChild(fundo);
+}
+document.querySelectorAll("[data-limpar]").forEach((b) => (b.onclick = confirmarLimpeza));
+
+// ---------- Atividade ----------
+function rolarParaBaixo(forcar) {
+  const perto = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 160;
+  if (perto || forcar) feed.scrollTop = feed.scrollHeight;
+}
+
+const GRUPO = { atencao: "voce", segurado: "voce", alerta: "voce", pedido: "pedidos", cliente: "conversa", enviado: "conversa", corrigido: "conversa", dono: "conversa", resposta: "conversa" };
+
+function aplicarFiltroItem(item) {
+  const busca = norm($("buscaFeed").value.trim());
+  const grupoOk = filtroFeed === "tudo" || item.dataset.grupo === filtroFeed;
+  const buscaOk = !busca || norm(item.textContent).includes(busca);
+  item.hidden = !(grupoOk && buscaOk);
+}
+function filtrarFeed() {
+  feed.querySelectorAll(".item").forEach(aplicarFiltroItem);
+}
+document.querySelectorAll(".filtro").forEach((b) => {
+  b.onclick = () => {
+    filtroFeed = b.dataset.filtro;
+    document.querySelectorAll(".filtro").forEach((x) => x.classList.toggle("ativo", x === b));
+    filtrarFeed();
+    rolarParaBaixo(true);
+  };
+});
+$("buscaFeed").oninput = filtrarFeed;
+
+function editorDeCorrecao(item, ev) {
+  if (item.querySelector(".editor")) return;
+  const caixa = el("div", "editor");
+  const campo = el("textarea");
+  campo.value = ev.texto;
+  const acoes = el("div", "acoes");
+  const salvar = botao("Salvar correção", "", async () => {
+    salvar.disabled = true;
+    const r = await window.agente.corrigirMensagem(ev.msgId, campo.value.trim());
+    caixa.replaceChildren(el("span", "quem", r.ok ? (r.como === "editada" ? "✓ Editei a mensagem no WhatsApp." : "✓ Apaguei a antiga e mandei a certa.") : `✗ ${r.erro}`));
+  });
+  const apagar = botao("Apagar para todos", "perigo", async () => {
+    apagar.disabled = true;
+    const r = await window.agente.apagarMensagem(ev.msgId);
+    caixa.replaceChildren(el("span", "quem", r.ok ? "✓ Mensagem apagada." : `✗ ${r.erro}`));
+  });
+  acoes.append(salvar, apagar, botao("Cancelar", "sec", () => caixa.remove()));
+  caixa.append(campo, acoes);
+  item.appendChild(caixa);
+  campo.focus();
+}
+
+function adicionar(ev) {
+  feed.querySelector(".vazio")?.remove();
+  const rotulos = {
+    cliente: ev.nome,
+    enviado: ev.aPedido ? `Para ${ev.nome} · a seu pedido` : ev.peloAgente ? `Para ${ev.nome} · agente` : `Para ${ev.nome} · ✓ robô`,
+    corrigido: `Para ${ev.nome} · ✏️ corrigido`,
+    pedido: `🧾 ${ev.nome || "Pedido"}`,
+    segurado: ev.aprovar ? `👀 ${ev.nome}: aprovar resposta?` : `⚠️ ${ev.nome}: segurei para você`,
+    atencao: `🔔 ${ev.nome || "Atenção"}: precisa de você`,
+    resposta: "Agente",
+  };
+  const item = el("div", `item ${ev.tipo}`);
+  item.dataset.grupo = GRUPO[ev.tipo] || "outros";
+  item.dataset.chat = ev.chat || "";
+  guardarEventoHoje(ev);
+  if (rotulos[ev.tipo]) {
+    const quem = el("span", "quem", rotulos[ev.tipo]);
+    quem.appendChild(el("span", "hora", hora(ev.em)));
+    item.appendChild(quem);
+  }
+  if (ev.tipo === "segurado" && !ev.doRegistro) {
+    const chave = `${ev.chat}-${ev.em}`;
+    paraVoce.set(chave, { ev, item });
+    if (!ev.aprovar) item.appendChild(el("div", "", `Motivo: ${ev.motivo}`));
+    item.appendChild(el("div", ev.aprovar ? "" : "quem", ev.aprovar ? ev.texto : `O robô queria mandar: ${ev.texto}`));
+    const acoes = el("div", "acoes");
+    const resolver = (msg) => {
+      acoes.replaceChildren(el("span", "quem", msg));
+      paraVoce.delete(chave);
+      desenharParaVoce();
+    };
+    const enviar = botao(ev.aprovar ? "Enviar" : "Enviar mesmo assim", "", async () => {
+      enviar.disabled = true;
+      await window.agente.enviarSegurado(ev.chat, ev.texto);
+      resolver("Enviado.");
+    });
+    const editar = botao("Editar e enviar", "sec", () => {
+      if (item.querySelector(".editor")) return;
+      const caixa = el("div", "editor");
+      const campo = el("textarea");
+      campo.value = ev.texto;
+      const a = el("div", "acoes");
+      a.append(
+        botao("Enviar", "", async () => {
+          await window.agente.enviarSegurado(ev.chat, campo.value.trim());
+          caixa.remove();
+          resolver("Enviado (editado).");
+        }),
+        botao("Cancelar", "sec", () => caixa.remove())
+      );
+      caixa.append(campo, a);
+      item.appendChild(caixa);
+    });
+    const comigo = botao(ev.aprovar ? "Não enviar" : "Deixa comigo", "sec", () => resolver("Ok, não enviei."));
+    acoes.append(enviar, editar, comigo);
+    item.appendChild(acoes);
+    desenharParaVoce();
+  } else if (ev.tipo === "atencao" && !ev.doRegistro) {
+    const chave = `${ev.chat}-${ev.em}`;
+    paraVoce.set(chave, { ev, item });
+    item.appendChild(el("div", "", ev.texto));
+    if (ev.motivo) item.appendChild(el("div", "quem", ev.motivo));
+    const acoes = el("div", "acoes");
+    const resolver = (m) => {
+      acoes.replaceChildren(el("span", "quem", m));
+      paraVoce.delete(chave);
+      desenharParaVoce();
+    };
+    if (ev.chat) {
+      acoes.append(
+        botao(ev.comVoce ? "Ok, eu respondo" : "Eu respondo (agente para)", "", async () => {
+          if (!ev.comVoce) await window.agente.pausarCliente(ev.chat);
+          resolver("Com você. Responda pelo WhatsApp.");
+        }),
+        botao("💬 Mandar mensagem", "sec", () => preencherOrdem(`manda pro ${ev.nome} que `))
+      );
+    }
+    acoes.appendChild(botao("✓ Resolvido", "sec", () => resolver("Resolvido.")));
+    item.appendChild(acoes);
+    desenharParaVoce();
+  } else {
+    item.appendChild(document.createTextNode(ev.texto));
+  }
+  if (ev.tipo === "corrigido" && ev.original) {
+    item.appendChild(el("span", "antes", `Robô ia mandar: ${ev.original}`));
+    if (ev.motivo) item.appendChild(el("span", "quem", `Por quê: ${ev.motivo}`));
+  } else if (ev.tipo === "corrigido" && ev.motivo) {
+    item.appendChild(el("span", "quem", ev.motivo));
+  }
+  if ((ev.tipo === "enviado" || ev.tipo === "corrigido") && ev.msgId) {
+    const lapis = botao("✏️", "corrigir", () => editorDeCorrecao(item, ev));
+    lapis.title = "Corrigir ou apagar essa mensagem no WhatsApp";
+    item.appendChild(lapis);
+  }
+  aplicarFiltroItem(item);
+  feed.appendChild(item);
+  while (feed.children.length > 400) feed.firstChild.remove();
+  rolarParaBaixo();
+}
+
+function desenharParaVoce() {
+  const caixa = $("listaVoce");
+  caixa.replaceChildren();
+  $("contVoce").hidden = !paraVoce.size;
+  $("contVoce").textContent = paraVoce.size;
+  if (!paraVoce.size) return caixa.appendChild(el("p", "vazio-mini", "Nada por enquanto. 👍"));
+  for (const { ev, item } of [...paraVoce.values()].reverse()) {
+    const linha = el("div", "voce-item");
+    linha.append(el("b", "", `${ev.nome} · ${hora(ev.em)}`), el("span", "", ev.motivo || ev.texto));
+    linha.onclick = () => {
+      abrirAba("atividade");
+      filtroFeed = "tudo";
+      document.querySelectorAll(".filtro").forEach((x) => x.classList.toggle("ativo", x.dataset.filtro === "tudo"));
+      filtrarFeed();
+      item.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+    caixa.appendChild(linha);
+  }
+}
+
+// ---------- WhatsApp ----------
+const NOME_ESTADO = { conectado: "● WhatsApp conectado", qr: "WhatsApp: ler QR code", conectando: "WhatsApp conectando…", erro: "WhatsApp com erro", desconectado: "WhatsApp caiu", desligado: "WhatsApp desligado" };
+
+function desenharWhats() {
+  const e = whats.estado;
+  $("whatsCartao").hidden = e === "conectado";
+  $("qrCaixa").hidden = e !== "qr";
+  $("whatsPassos").hidden = e !== "qr";
+  $("whatsCarregando").hidden = e !== "conectando";
+  if (whats.qr) $("imgQR").src = whats.qr;
+  const titulo = { qr: "Leia o QR code com o celular da loja", conectando: "Abrindo o WhatsApp…", erro: "Não consegui abrir o WhatsApp", desconectado: "O WhatsApp desconectou" }[e] || "Conectar o WhatsApp da loja";
+  $("whatsTitulo").textContent = titulo;
+  $("whatsPasso").textContent = e === "conectando" ? whats.passo || "Isso leva alguns segundos." : e === "qr" ? "O código muda a cada 20 segundos, é normal." : "Clique no botão para abrir o WhatsApp e mostrar o QR code.";
+  $("whatsErro").hidden = !whats.erro;
+  $("whatsErro").textContent = whats.erro ? `Motivo: ${whats.erro}` : "";
+  const bt = $("btConectar");
+  bt.hidden = e === "qr";
+  bt.disabled = e === "conectando";
+  bt.textContent = e === "erro" || e === "desconectado" ? "Tentar de novo" : "Conectar WhatsApp";
+  const chip = $("chipWhats");
+  chip.textContent = NOME_ESTADO[e] || "WhatsApp";
+  chip.className = "pilula " + (e === "conectado" ? "ok" : e === "erro" || e === "desconectado" ? "ruim" : "");
+  $("ajWhatsStatus").textContent = (NOME_ESTADO[e] || e) + (whats.erro ? ` (${whats.erro})` : "");
+}
+
+function conectar() {
+  abrirAba("atividade");
+  whats = { estado: "conectando", passo: "Abrindo o WhatsApp…" };
+  desenharWhats();
+  desenharEstado();
+  window.agente.conectar();
+}
+$("btConectar").onclick = conectar;
+$("ajConectar").onclick = conectar;
+$("chipWhats").onclick = () => (whats.estado === "conectado" ? abrirAba("clientes") : conectar());
+$("ajDesconectar").onclick = async () => {
+  if (!confirm("Sair do WhatsApp neste computador? Depois vai precisar ler o QR code de novo.")) return;
+  await window.agente.desconectar();
+};
+
+// ---------- Estado geral ----------
+function desenharEstado() {
+  const pausado = stats.pausado;
+  const e = whats.estado;
+  let estado = "ativo";
+  let titulo = "Atendendo";
+  if (e === "conectando") { estado = "conectando"; titulo = "Conectando…"; }
+  else if (e === "qr") { estado = "conectando"; titulo = "Falta o QR code"; }
+  else if (e === "erro" || e === "desconectado" || e === "desligado") { estado = "erro"; titulo = "WhatsApp desligado"; }
+  if (moldura.classList.contains("fora")) { estado = "erro"; titulo = "Computador desligado"; } // só o texto do selo: sem o computador, o estado do WhatsApp é antigo
+  if (pausado) { estado = "pausado"; titulo = "Pausado"; }
+  moldura.dataset.estado = estado;
+  $("estadoTitulo").textContent = titulo;
+  $("chipIA").textContent = `IA confere ${stats.confianca ?? 100}%`;
+  const bt = $("btPausar");
+  bt.textContent = pausado ? "▶ Continuar" : "⏸ Pausar";
+  bt.title = pausado ? "Continuar atendendo os clientes" : "Pausar o atendimento (o agente para de responder)";
+  bt.classList.toggle("retomar", Boolean(pausado));
+  $("nClientes").textContent = stats.clientes ?? 0;
+  $("nPedidos").textContent = Math.max(stats.pedidos ?? 0, pedidos.length);
+  $("nCorrigidas").textContent = stats.corrigidas ?? 0;
+  $("nSeguradas").textContent = stats.seguradas ?? 0;
+}
+
+// ---------- Pedidos ----------
+const STATUS = { novo: ["🆕 Na cozinha", "azul"], pronto: ["🍕 Pronto", "ambar"], saiu: ["🛵 Saiu", "roxo"], entregue: ["✅ Entregue", "verde"], cancelado: ["🚫 Cancelado", "vermelho"] };
+const ativo = (p) => p.status !== "cancelado"; // cancelado não conta na venda
+const valorPedido = (p) => p.cobrar ?? p.total;
+const pixPendente = (p) => /pix/i.test(p.pagamento || "") && !p.comprovante;
+
+function desenharNumerosPedidos() {
+  const validos = pedidos.filter(ativo);
+  const vendido = validos.reduce((s, p) => s + (Number(valorPedido(p)) || 0), 0);
+  $("nVendido").textContent = dinheiro(vendido).replace(",00", "");
+  $("nPix").textContent = validos.filter(pixPendente).length;
+  const abertos = validos.filter((p) => p.status !== "entregue").length;
+  $("contPedidos").hidden = !abertos;
+  $("contPedidos").textContent = abertos;
+  desenharEstado();
+}
+function desenharResumoPedidos(base) {
+  const validos = base.filter(ativo);
+  const vendido = validos.reduce((s, p) => s + (Number(valorPedido(p)) || 0), 0);
+  $("pedidosResumo").replaceChildren(
+    ...[
+      [validos.length, ehHoje("pedidos") ? "pedidos hoje" : "pedidos no dia"],
+      [dinheiro(vendido), "vendido"],
+      [validos.length ? dinheiro(vendido / validos.length) : "—", "ticket médio"],
+      [validos.filter(pixPendente).length, "Pix sem comprovante"],
+    ].map(([n, t]) => {
+      const d = el("div");
+      d.append(el("strong", "", String(n)), el("span", "", t));
+      return d;
+    })
+  );
+  desenharEstado();
+}
+
+function desenharPedidosMini() {
+  const caixa = $("pedidosMini");
+  caixa.replaceChildren();
+  if (!pedidos.length) return caixa.appendChild(el("p", "vazio-mini", "Nenhum pedido ainda."));
+  for (const p of pedidos.slice(0, 30)) {
+    const linha = el("div", "mini-ped");
+    const [st] = STATUS[p.status] || STATUS.novo;
+    linha.append(el("span", "num", `#${p.numero}`), el("span", "nome", p.nome), el("span", "valor", dinheiro(valorPedido(p))));
+    const sub = el("div", "sub");
+    sub.append(el("span", "", hora(Date.parse(p.em))), el("span", "", st), el("span", "", p.pagamento || ""));
+    if (pixPendente(p)) sub.appendChild(el("span", "", "⏳ comprovante"));
+    linha.appendChild(sub);
+    linha.onclick = () => {
+      abrirAba("pedidos");
+      const alvo = document.querySelector(`[data-pedido="${CSS.escape(String(p.numero))}"]`);
+      if (alvo) {
+        alvo.scrollIntoView({ behavior: "smooth", block: "center" });
+        alvo.classList.add("foco");
+        setTimeout(() => alvo.classList.remove("foco"), 1800);
+      }
+    };
+    caixa.appendChild(linha);
+  }
+}
+
+async function acaoPedido(p, tipo, botaoClicado) {
+  botaoClicado.disabled = true;
+  const r = await window.agente.avisarPedido(p.numero, tipo);
+  if (!r.ok) {
+    botaoClicado.disabled = false;
+    adicionar({ tipo: "alerta", texto: `Não consegui avisar ${p.nome}: ${r.erro}`, em: Date.now() });
+  }
+}
+
+let pedidosPassados = [];
+async function carregarPedidosDoDia() {
+  if (!ehHoje("pedidos")) {
+    try {
+      pedidosPassados = (await window.agente.pedidosDoDia(diaEscolhido.pedidos)) || [];
+    } catch {
+      pedidosPassados = [];
+    }
+  }
+  desenharPedidos();
+}
+function desenharPedidos() {
+  desenharNumerosPedidos();
+  desenharPedidosMini();
+  if ($("painel-pedidos").hidden) return;
+  const hoje = ehHoje("pedidos");
+  const base = hoje ? pedidos : pedidosPassados;
+  desenharResumoPedidos(base);
+  $("avisoDiaPedidos").hidden = hoje;
+  $("avisoDiaPedidos").textContent = hoje ? "" : `Vendo os pedidos de ${nomeDia(diaEscolhido.pedidos)} (só para consultar)`;
+  const grade = $("gradePedidos");
+  const busca = norm($("buscaPedidos").value.trim());
+  const lista = base.filter((p) => {
+    if (filtroPedidos === "abertos" && (p.status === "entregue" || !ativo(p))) return false;
+    if (filtroPedidos === "entregues" && p.status !== "entregue") return false;
+    if (filtroPedidos === "pix" && (!pixPendente(p) || !ativo(p))) return false;
+    if (filtroPedidos === "cancelados" && ativo(p)) return false;
+    return !busca || norm(`${p.numero} ${p.nome} ${p.telefone}`).includes(busca);
+  });
+  grade.replaceChildren();
+  const quadro = hoje && (filtroPedidos === "abertos" || filtroPedidos === "todos");
+  grade.classList.toggle("quadro", quadro);
+  if (quadro) {
+    const colunas = [
+      ["novo", "🔥 Na cozinha", "azul"],
+      ["pronto", "🍕 Pronto", "ambar"],
+      ["saiu", "🛵 Saiu para entrega", "roxo"],
+      ...(filtroPedidos === "todos" ? [["entregue", "✅ Entregue", "verde"]] : []),
+    ];
+    for (const [st, titulo, cor] of colunas) {
+      const dela = lista.filter((p) => (p.status || "novo") === st || (st === "novo" && !STATUS[p.status]));
+      const col = el("div", `coluna-quadro ${cor}`);
+      const cab = el("div", "coluna-cab");
+      cab.append(el("span", "", titulo), el("b", "coluna-qtd", String(dela.length)));
+      const corpo = el("div", "coluna-corpo");
+      if (!dela.length) corpo.appendChild(el("div", "coluna-vazia", st === "novo" ? "Nenhum pedido na cozinha 🎉" : "Nada aqui agora"));
+      dela.forEach((p) => corpo.appendChild(cartaoPedido(p)));
+      col.append(cab, corpo);
+      grade.appendChild(col);
+    }
+    atualizarTempos();
+    return;
+  }
+  if (!lista.length) {
+    grade.appendChild(el("div", "vazio", pedidos.length ? "Nenhum pedido nesse filtro." : "Quando um pedido entrar no site pelo WhatsApp, ele aparece aqui."));
+    return;
+  }
+  for (const p of lista) grade.appendChild(cartaoPedido(p, { soVer: !hoje }));
+  atualizarTempos();
+}
+function cartaoPedido(p, { soVer = false } = {}) {
+  const c = el("div", ativo(p) ? "ped" : "ped cancelado");
+  c.dataset.pedido = p.numero;
+  c.dataset.status = p.status || "novo";
+  const topo = el("div", "ped-topo");
+  topo.append(el("span", "ped-num", `#${p.numero}`), el("span", "ped-nome", p.nome));
+  if (ativo(p) && p.status !== "entregue") {
+    const tempo = el("span", "ped-tempo");
+    tempo.dataset.desde = Date.parse(p.em);
+    topo.appendChild(tempo);
+  } else topo.appendChild(el("span", "ped-hora", hora(Date.parse(p.em))));
+  const valor = el("div", "ped-valor", dinheiro(valorPedido(p)));
+  if (p.cobrar != null && p.total != null && p.cobrar !== p.total) valor.appendChild(el("small", "", `site: ${dinheiro(p.total)}`));
+  const selos = el("div", "ped-linha");
+  if (!ativo(p)) selos.appendChild(el("span", "selo vermelho", "🚫 Cancelado"));
+  selos.append(el("span", "selo", p.servico === "TAKEAWAY" ? "🏪 Retirada" : "🛵 Entrega"), el("span", "selo", p.pagamento ? `💳 ${p.pagamento}` : "💳 ?"));
+  if (p.problema) selos.appendChild(el("span", "selo vermelho", { cancelar: "🚫 Quer cancelar", reembolso: "💸 Reembolso", atraso: "⏰ Atraso", reclamacao: "😠 Reclamação" }[p.problema] || "⚠️ Problema"));
+  if (p.credito) selos.appendChild(el("span", "selo verde", "💳 Crédito no próximo"));
+  if (p.borda) selos.appendChild(el("span", "selo vermelho", `🧀 ${p.borda}: colocar no site!`));
+  if (/pix/i.test(p.pagamento || "")) selos.appendChild(el("span", `selo ${p.comprovante ? "verde" : "ambar"}`, p.comprovante ? "🧾 Comprovante ok" : "⏳ Sem comprovante"));
+  c.append(topo, el("div", "ped-data", `📅 ${nomeDia(diaDe(Date.parse(p.em)))} às ${hora(Date.parse(p.em))}${p.status === "entregue" && p.entregueEm ? ` · entregue às ${hora(Date.parse(p.entregueEm))}` : ""}`), valor, selos);
+  if (p.problemaTexto) c.appendChild(el("div", "ped-problema", `⚠️ ${p.problemaTexto}`));
+  if (p.desconto) c.appendChild(el("div", "ped-desconto", `🎁 Descontar ${dinheiro(p.desconto.valor)} (${p.desconto.texto}). O site está com o valor cheio.`));
+  if (p.resumo) c.appendChild(el("pre", "ped-resumo", String(p.resumo).replace(/[*_]/g, "").trim()));
+  const bts = el("div", "ped-botoes");
+  if (soVer) {
+    bts.append(botao("📋 Copiar resumo", "", (e) => copiarResumo(p, e.currentTarget)), botao("🖨️ Imprimir", "", () => imprimirComanda(p)));
+    c.appendChild(bts);
+    return c;
+  }
+  if (!ativo(p)) {
+    bts.append(botao("↩️ Desfazer cancelamento", "", () => window.agente.reativarPedido(p.numero)));
+    c.appendChild(bts);
+    return c;
+  }
+  // Botão grande = o próximo passo do pedido
+  const retirada = p.servico === "TAKEAWAY";
+  const st = p.status || "novo";
+  const proximo = st === "novo" ? (retirada ? ["pronto", "🍕 Pronto, pode buscar"] : ["saiu", "🛵 Saiu para entrega"]) : st !== "entregue" ? ["entregue", "✅ Entregue"] : null;
+  if (proximo) bts.appendChild(botao(proximo[1], "principal", (e) => acaoPedido(p, proximo[0], e.currentTarget)));
+  const mais = el("details", "mais");
+  mais.appendChild(el("summary", "", "⋯"));
+  const menu = el("div", "mais-menu");
+  menu.append(
+    botao("🍕 Avisar: pronto", p.status === "pronto" ? "feito" : "", (e) => acaoPedido(p, "pronto", e.currentTarget)),
+    botao("🛵 Avisar: saiu", p.status === "saiu" ? "feito" : "", (e) => acaoPedido(p, "saiu", e.currentTarget)),
+    botao("✅ Avisar: entregue", p.status === "entregue" ? "feito" : "", (e) => acaoPedido(p, "entregue", e.currentTarget)),
+    botao(p.comprovante ? "↩️ Desmarcar comprovante" : "🧾 Comprovante recebido", "", () => window.agente.marcarComprovante(p.numero, !p.comprovante)),
+    botao("💬 Mandar mensagem", "", () => preencherOrdem(`manda pro ${p.nome} que `)),
+    botao("✏️ Corrigir valor", "", () => preencherOrdem(`manda pro ${p.nome} que corrigimos o valor do pedido #${p.numero}: o certo é R$ `)),
+    botao("🖨️ Imprimir comanda", "", () => imprimirComanda(p)),
+    botao("📋 Copiar resumo", "", (e) => copiarResumo(p, e.currentTarget)),
+    botao("🚫 Cancelar pedido", "perigo", () => confirmarCancelamento(p))
+  );
+  mais.appendChild(menu);
+  bts.appendChild(mais);
+  c.appendChild(bts);
+  return c;
+}
+// Cronômetro de cada pedido: amarelo com 30 min, vermelho com 45 min (ainda não entregue)
+function atualizarTempos() {
+  for (const t of document.querySelectorAll(".ped-tempo")) {
+    const min = Math.max(0, Math.floor((Date.now() - Number(t.dataset.desde)) / 60000));
+    t.textContent = `⏱ ${min < 60 ? `${min} min` : `${Math.floor(min / 60)}h${String(min % 60).padStart(2, "0")}`}`;
+    t.className = `ped-tempo${min >= 45 ? " atrasado" : min >= 30 ? " atrasando" : ""}`;
+    t.title = min >= 45 ? "Já passou de 45 minutos" : "Tempo desde que o pedido entrou";
+  }
+}
+setInterval(atualizarTempos, 30000);
+function textoDoPedido(p) {
+  return [
+    `Pedido #${p.numero} — ${p.nome}`,
+    `${p.servico === "TAKEAWAY" ? "Retirada" : "Entrega"} · ${p.pagamento || "pagamento ?"} · ${dinheiro(valorPedido(p))}`,
+    p.borda ? `Borda: ${p.borda}` : "",
+    p.desconto ? `Desconto: ${dinheiro(p.desconto.valor)} (${p.desconto.texto})` : "",
+    "",
+    String(p.resumo || "").replace(/[*_]/g, "").trim(),
+  ].filter((l, i, a) => l || a[i - 1]).join("\n");
+}
+async function copiarResumo(p, b) {
+  try {
+    await navigator.clipboard.writeText(textoDoPedido(p));
+    const antes = b.textContent;
+    b.textContent = "✅ Copiado!";
+    setTimeout(() => (b.textContent = antes), 1500);
+  } catch {
+    adicionar({ tipo: "alerta", texto: "Não consegui copiar (o navegador não deixou).", em: Date.now() });
+  }
+}
+// Comanda para a cozinha: imprime só ela (impressora térmica ou comum)
+function imprimirComanda(p) {
+  let c = $("comanda");
+  if (!c) {
+    c = el("div");
+    c.id = "comanda";
+    document.body.appendChild(c);
+  }
+  c.replaceChildren(
+    el("h1", "", "Ki Delícia"),
+    el("div", "grande", `#${p.numero} · ${p.servico === "TAKEAWAY" ? "RETIRADA" : "ENTREGA"}`),
+    el("div", "", `${p.nome} · ${hora(Date.parse(p.em))}`),
+    el("pre", "", String(p.resumo || "").replace(/[*_]/g, "").trim() || "(sem resumo)"),
+    el("div", "", p.borda ? `Borda: ${p.borda}` : ""),
+    el("div", "grande", `${dinheiro(valorPedido(p))} · ${p.pagamento || "?"}`)
+  );
+  window.print();
+}
+// Cancelar pedido: sempre pergunta antes (e dá para desfazer)
+function confirmarCancelamento(p) {
+  document.querySelector(".modal-fundo")?.remove();
+  const fundo = el("div", "modal-fundo");
+  const caixa = el("div", "modal");
+  caixa.append(
+    el("h3", "", `🚫 Cancelar o pedido #${p.numero}?`),
+    el("p", "", `${p.nome} · ${dinheiro(valorPedido(p))} · ${p.pagamento || "pagamento ?"}`)
+  );
+  const rotulo = el("label", "modal-check");
+  const marca = document.createElement("input");
+  marca.type = "checkbox";
+  marca.checked = true;
+  rotulo.append(marca, el("span", "", "Avisar o cliente pelo WhatsApp"));
+  const previa = el("small", "modal-previa", `"${String(config.mensagemCancelado || "").replaceAll("{nome}", String(p.nome || "").split(/\s+/)[0]).replaceAll("{numero}", p.numero)}"`);
+  marca.onchange = () => (previa.hidden = !marca.checked);
+  const aviso = el("small", "modal-aviso", "Ele sai do total do dia. No site Olá Click o cancelamento é feito no painel de lá.");
+  const linha = el("div", "modal-botoes");
+  const voltar = botao("Voltar", "", () => fundo.remove());
+  const sim = botao("Sim, cancelar", "perigo", async () => {
+    sim.disabled = true;
+    const r = await window.agente.cancelarPedido(p.numero, marca.checked);
+    fundo.remove();
+    if (!r?.ok) return adicionar({ tipo: "alerta", texto: `Não consegui cancelar o #${p.numero}: ${r?.erro || "erro"}`, em: Date.now() });
+    if (marca.checked && !r.avisou) adicionar({ tipo: "alerta", texto: `Cancelei o #${p.numero}, mas não avisei o cliente: ${r.naoAvisou}`, em: Date.now() });
+  });
+  linha.append(voltar, sim);
+  caixa.append(rotulo, previa, aviso, linha);
+  fundo.appendChild(caixa);
+  fundo.onclick = (e) => e.target === fundo && fundo.remove();
+  document.body.appendChild(fundo);
+  sim.focus();
+}
+document.querySelectorAll(".filtro-ped").forEach((b) => {
+  b.onclick = () => {
+    filtroPedidos = b.dataset.fp;
+    document.querySelectorAll(".filtro-ped").forEach((x) => x.classList.toggle("ativo", x === b));
+    desenharPedidos();
+  };
+});
+$("buscaPedidos").oninput = desenharPedidos;
+
+// ---------- Ordens ----------
+function preencherOrdem(texto, cursor) {
+  abrirAba("atividade");
+  const campo = $("campoOrdem");
+  campo.value = texto;
+  campo.focus();
+  const pos = cursor ?? texto.length;
+  campo.setSelectionRange(pos, pos);
+}
+
+async function mandarOrdem(texto, { porVoz = false } = {}) {
+  if (!texto.trim()) return;
+  abrirAba("atividade");
+  adicionar({ tipo: "dono", texto: porVoz ? `🎙️ ${texto}` : texto, em: Date.now() });
+  rolarParaBaixo(true);
+  document.body.classList.add("pensando");
+  try {
+    const resposta = await window.agente.ordem(texto, porVoz);
+    if (resposta) {
+      adicionar({ tipo: "resposta", texto: resposta, em: Date.now() });
+      if (porVoz) Voz.falar(resposta, { jeito: config.jeitoDeFalar || "completo", voz: config.vozAgente || "jarvis" });
+    }
+  } finally {
+    document.body.classList.remove("pensando");
+    rolarParaBaixo(true);
+  }
+}
+$("formOrdem").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const campo = $("campoOrdem");
+  const texto = campo.value;
+  campo.value = "";
+  mandarOrdem(texto);
+});
+document.querySelectorAll("[data-ordem]").forEach((b) => (b.onclick = () => mandarOrdem(b.dataset.ordem)));
+document.querySelectorAll("[data-preencher]").forEach((b) => {
+  b.onclick = () => {
+    const modelo = b.dataset.preencher;
+    const pos = modelo.indexOf("  ");
+    preencherOrdem(modelo, pos >= 0 ? pos + 1 : modelo.length);
+  };
+});
+$("btPausar").onclick = () => window.agente.pausa(!stats.pausado);
+$("btMin").onclick = () => window.agente.janela("minimizar");
+$("btMax").onclick = () => window.agente.janela("maximizar");
+$("btFechar").onclick = () => window.agente.janela("fechar");
+
+// ---------- Voz ----------
+const noCelular = Boolean(window.agente.celular);
+const chaveDaEscuta = noCelular ? "escutaNoCelular" : "escutaPausada";
+function escutaPermitida(cfg = config) {
+  return Boolean(cfg?.chaveGemini && (noCelular || cfg.maosLivres));
+}
+function escutaQuer(cfg = config) {
+  if (!escutaPermitida(cfg)) return false;
+  return noCelular ? Boolean(cfg.escutaNoCelular) : !cfg.escutaPausada;
+}
+async function mudarEscuta(ligar, aviso) {
+  const salvo = await window.agente.salvarConfig({ [chaveDaEscuta]: noCelular ? ligar : !ligar });
+  if (salvo && typeof salvo === "object") config = salvo.config || salvo;
+  if (ligar !== Voz.maosLivres) await Voz.ligarMaosLivres(ligar);
+  desenharVoz("parado");
+  if (aviso) mostrarOuvi(aviso);
+}
+function desenharBotaoEscuta() {
+  const b = $("btEscuta");
+  if (!b) return;
+  b.hidden = !escutaPermitida();
+  const ouvindo = Voz.maosLivres;
+  b.classList.toggle("pausada", !ouvindo);
+  b.textContent = ouvindo ? "⏸ Pausar escuta" : noCelular ? "👂 Ouvir \"Agente, …\"" : "▶ Continuar escuta";
+  b.title = ouvindo ? "Para de ficar ouvindo. O 🎙️ continua funcionando." : 'Fica ouvindo: é só falar "Agente, …"';
+}
+if ($("btEscuta")) $("btEscuta").onclick = () => mudarEscuta(!Voz.maosLivres, Voz.maosLivres ? "⏸ Escuta pausada. Aperte ▶ ou o 🎙️ para falar." : '👂 Ouvindo. Fale "Agente, …"');
+// "Agente, pausa a escuta" / "para de escutar" → pausa. Para voltar: botão ▶ ou 🎙️ "Agente, volta a escutar"
+const PAUSAR_ESCUTA = /\b(pausa(r)? (a )?escuta|para(r)? de (me )?(escutar|ouvir)|n[aã]o (me )?(escuta|ouve) mais|desliga (a |o )?(escuta|microfone|m[aã]os livres)|vai dormir|dorme)\b/i;
+const VOLTAR_ESCUTA = /\b(volta(r)? a (me )?(escutar|ouvir)|continua(r)? (escutando|ouvindo)|liga (a |o )?(escuta|m[aã]os livres)|acorda|pode (me )?(escutar|ouvir))\b/i;
+function desenharVoz(estado) {
+  desenharBotaoEscuta();
+  const gravando = estado === "gravando" || estado === "ouvindo-livre";
+  $("btMic").classList.toggle("gravando", estado === "gravando");
+  document.body.classList.toggle("ouvindo-voz", gravando);
+  $("ouvindo").hidden = !(gravando || estado === "pensando");
+  $("ouvindoTxt").textContent = estado === "pensando" ? "Entendendo o que você falou…" : "Ouvindo…";
+  $("pontoVoz").className = "ponto " + (gravando ? "gravando" : Voz.maosLivres ? "ligado" : "");
+  $("txtVozLateral").textContent = gravando ? "Ouvindo você…" : estado === "pensando" ? "Entendendo…" : Voz.maosLivres ? 'Ouvindo: fale "Agente, …"' : escutaPermitida() ? "Escuta pausada · 🎙️ para falar" : noCelular ? "Toque no 🎙️ para falar" : "Clique no 🎙️ para falar";
+}
+Voz.on("estado", desenharVoz);
+// Mostra embaixo do microfone o que o mãos livres ouviu (para você saber que ele está escutando)
+let timerOuvi = null;
+function mostrarOuvi(texto) {
+  const alvo = $("txtVozOuvi");
+  if (!alvo) return;
+  alvo.textContent = texto;
+  clearTimeout(timerOuvi);
+  timerOuvi = setTimeout(() => (alvo.textContent = ""), 8000);
+}
+Voz.on("ouvi", ({ texto, chamado }) => mostrarOuvi(chamado ? `✅ "${texto}"` : `Ouvi: "${texto.slice(0, 60)}" (não era comigo — comece com "Robô" ou "Agente")`));
+Voz.on("aviso", (t) => mostrarOuvi(`⚠️ ${t}`));
+Voz.on("captando", () => mostrarOuvi("👂 escutando…"));
+Voz.on("entendendo", () => mostrarOuvi("💭 entendendo o que ouvi…"));
+let ultimoNivel = 0;
+Voz.on("volume", (v) => {
+  const agora = performance.now();
+  if (agora - ultimoNivel < 80) return; // não pesa a tela
+  ultimoNivel = agora;
+  const barra = $("vozNivel");
+  if (barra) {
+    barra.style.width = `${Math.round(v * 100)}%`;
+    barra.className = v >= 0.5 ? "alto" : "";
+  }
+});
+// "Agente, para" / "chega" / "silêncio" enquanto ele fala: só cala a boca (não pausa o atendimento)
+const CALAR = /^(?:(?:agente|rob[ôo]|a gente)[,.!\s]*)?(?:para|pare|parar|chega|sil[eê]ncio|cala(?:\s+a\s+boca)?|fica quieto|quieto|shh+|psiu|t[aá] bom|j[aá] entendi|entendi|ok|beleza|valeu)[\s.!,]*(?:agente)?[\s.!]*$/i;
+const MODO_FALA = [
+  [/\b(n[aã]o fala mais|fica calado|para de falar|pare de falar|modo calado|s[oó] faz|n[aã]o precisa falar|sem falar|n[aã]o fala nada)\b/i, "calado", "Ok, fico calado: só faço o que você mandar. Para eu voltar a falar, diga \"Agente, pode falar\"."],
+  [/\b(fala pouco|fala menos|resumido|s[oó] o necess[aá]rio|fala curto|fala s[oó] o b[aá]sico)\b/i, "curto", "Beleza, vou falar só o necessário."],
+  [/\b(pode falar|volta a falar|fala tudo|pode conversar|fala comigo de novo)\b/i, "completo", "Voltei a falar as respostas."],
+];
+async function mudarJeitoDeFalar(jeito, aviso) {
+  const cfg = await window.agente.salvarConfig({ jeitoDeFalar: jeito });
+  if (cfg && typeof cfg === "object") config = cfg.config || cfg;
+  const campo = document.querySelector('[name="jeitoDeFalar"]');
+  if (campo) campo.value = jeito;
+  adicionar({ tipo: "resposta", texto: aviso, em: Date.now() });
+  if (jeito !== "calado") Voz.falar(aviso, { jeito, voz: config.vozAgente || "jarvis" });
+}
+async function ordemPorVoz(texto) {
+  const falava = Voz.falando || Voz.falouHaPouco;
+  Voz.calar(); // você falou: ele para de falar na hora
+  if (PAUSAR_ESCUTA.test(texto)) return mudarEscuta(false, "⏸ Escuta pausada. Para eu voltar: botão ▶ Continuar escuta, ou 🎙️ e diga \"volta a escutar\".");
+  if (VOLTAR_ESCUTA.test(texto)) return escutaPermitida() ? mudarEscuta(true, '👂 Voltei a ouvir. Fale "Agente, …"') : mostrarOuvi("Para eu ficar ouvindo, ligue o mãos livres em Ajustes (e a chave do Gemini).");
+  for (const [re, jeito, aviso] of MODO_FALA) if (re.test(texto)) return mudarJeitoDeFalar(jeito, aviso);
+  if (falava && CALAR.test(texto.trim())) return mostrarOuvi("🔇 Parei de falar.");
+  return mandarOrdem(texto, { porVoz: true });
+}
+Voz.on("texto", (texto) => ordemPorVoz(texto));
+// Botão 🔇 enquanto ele fala
+Voz.on("falando", (sim) => {
+  let b = $("btCalar");
+  if (!b) {
+    b = el("button", "bt-calar");
+    b.id = "btCalar";
+    b.type = "button";
+    b.textContent = "🔇 Parar de falar";
+    b.onclick = () => Voz.calar();
+    document.body.appendChild(b);
+  }
+  b.hidden = !sim;
+});
+
+// Ordem por voz que manda mensagem: mostra a contagem com o botão Cancelar (nada vai antes de acabar)
+let timerProposta = null;
+window.agente.on("proposta", (p) => {
+  let card = $("proposta");
+  if (!card) {
+    card = el("div", "proposta");
+    card.id = "proposta";
+    document.body.appendChild(card);
+  }
+  clearInterval(timerProposta);
+  if (p.fim) {
+    card.className = `proposta fim ${p.fim}`;
+    card.textContent = p.fim === "enviada" ? "✅ Mandei!" : p.fim === "cancelada" ? "❌ Cancelado, não mandei." : `⚠️ ${p.texto || "Erro"}`;
+    setTimeout(() => card.remove(), 2500);
+    return;
+  }
+  card.className = "proposta";
+  card.innerHTML = "";
+  const txt = el("div", "proposta-txt", p.descricao);
+  const linha = el("div", "proposta-linha");
+  const conta = el("span", "proposta-conta", `Mando em ${p.segundos}s`);
+  const bt = el("button", "proposta-cancelar", "Cancelar");
+  bt.onclick = () => window.agente.cancelarProposta();
+  const barra = el("div", "proposta-barra");
+  barra.style.animationDuration = `${p.segundos}s`;
+  linha.append(conta, bt);
+  card.append(txt, linha, barra);
+  let falta = p.segundos;
+  timerProposta = setInterval(() => {
+    falta -= 1;
+    conta.textContent = falta > 0 ? `Mando em ${falta}s` : "Mandando…";
+    if (falta <= 0) clearInterval(timerProposta);
+  }, 1000);
+});
+Voz.on("desligou", (erro) => {
+  adicionar({ tipo: "alerta", texto: `🎙️ Desliguei o mãos livres: ${erro}.`, em: Date.now() });
+  desenharVoz("parado");
+});
+Voz.on("erro", (erro) => {
+  adicionar({ tipo: "alerta", texto: `🎙️ ${erro}`, em: Date.now() });
+  desenharVoz("parado");
+});
+// Apertar o 🎙️ (ou o atalho) enquanto ele fala: primeiro cala
+$("btMic").onclick = () => (Voz.falando ? Voz.calar() : Voz.alternar());
+window.agente.on("ouvir", () => {
+  abrirAba("atividade");
+  if (Voz.falando) return Voz.calar();
+  Voz.alternar();
+});
+$("btTestarVoz").onclick = async () => {
+  const d = lerAjustes();
+  await window.agente.salvarConfig(d); // a chave/voz nova já vale no teste
+  Voz.falar("Às suas ordens. Sou o agente da Ki Delícia. Todos os sistemas funcionando. Pode falar comigo que eu cuido do resto.", { jeito: "completo", voz: d.vozAgente || "jarvis" });
+};
+// Vozes da conta ElevenLabs: a de Jarvis criada pelo Claude aparece primeiro
+if ($("btVozes11")) {
+  $("btVozes11").onclick = async () => {
+    await window.agente.salvarConfig(lerAjustes());
+    $("resVozes11").className = "resultado";
+    $("resVozes11").textContent = "buscando…";
+    const r = await window.agente.vozesElevenLabs();
+    if (!r?.ok) return mostrarResultado("resVozes11", { ok: false, erro: r?.erro || "erro" });
+    const lista = $("listaVozes11");
+    const atual = document.querySelector('[name="vozElevenLabs"]').value;
+    lista.replaceChildren(...r.vozes.map((v) => {
+      const o = document.createElement("option");
+      o.value = v.id;
+      o.textContent = `${/jarvis/i.test(v.nome) ? "🎩 " : ""}${v.nome}${v.tipo === "premade" ? " (pronta)" : ""}`;
+      return o;
+    }));
+    const jarvis = r.vozes.find((v) => v.id === atual) || r.vozes.find((v) => /jarvis/i.test(v.nome)) || r.vozes[0];
+    if (jarvis) {
+      lista.value = jarvis.id;
+      document.querySelector('[name="vozElevenLabs"]').value = jarvis.id;
+      document.querySelector('[name="vozAgente"]').value = "elevenlabs";
+    }
+    mostrarResultado("resVozes11", { ok: true, texto: `${r.vozes.length} vozes. Clique em "Testar voz" para ouvir.` });
+  };
+  $("listaVozes11").onchange = () => (document.querySelector('[name="vozElevenLabs"]').value = $("listaVozes11").value);
+}
+
+const nomeAtalho = (a) => (a ? a.replace("Control", "Ctrl").replace("Space", "Espaço").replaceAll("+", " + ") : "sem atalho");
+
+// ---------- Clientes ----------
+async function desenharClientes() {
+  const hoje = ehHoje("clientes");
+  const lista = (await window.agente.clientes(hoje ? undefined : diaEscolhido.clientes)) || [];
+  const caixa = $("listaClientes");
+  const busca = norm($("buscaClientes").value.trim());
+  caixa.replaceChildren();
+  const filtrada = lista.filter((c) => !busca || norm(`${c.nome} ${c.telefone}`).includes(busca));
+  if (!filtrada.length) {
+    caixa.appendChild(el("div", "vazio", lista.length ? "Ninguém com esse nome." : hoje ? "Nenhum cliente ainda. Quando alguém mandar mensagem, aparece aqui." : `Ninguém falou com a loja em ${nomeDia(diaEscolhido.clientes)}.`));
+    return;
+  }
+  const verConversa = (c) => {
+    diaEscolhido.conversas = diaEscolhido.clientes;
+    document.querySelectorAll('.seletor-dia[data-alvo="conversas"]').forEach(desenharSeletor);
+    chatAberto = c.id;
+    document.querySelector(".conversas").classList.add("com-chat");
+    abrirAba("conversas");
+  };
+  for (const c of filtrada) {
+    const linha = el("div", "cliente-linha");
+    linha.appendChild(el("div", "avatar", (c.nome || "?").trim().charAt(0).toUpperCase()));
+    const info = el("div", "info");
+    const nome = el("div", "nome", c.nome);
+    if (!c.passado) nome.appendChild(el("span", `selo ${c.comVoce ? "ambar" : "verde"}`, c.comVoce ? "com você" : "agente atende"));
+    info.append(nome, el("div", "ultima", c.ultima || ""));
+    info.appendChild(el("div", "cliente-data", `📅 ${c.em ? `${nomeDia(diaDe(c.em))} às ${hora(c.em)}` : nomeDia(diaEscolhido.clientes)}${c.mensagens ? ` · ${c.mensagens} mensagens` : ""}${c.pedidos ? ` · ${c.pedidos} pedido(s)` : ""} · ${c.telefone || ""}`));
+    for (const p of c.pendencias || []) {
+      const linhaP = el("div", "pendencia", `📝 Pendência: ${p.texto}${p.valor ? ` (${dinheiro(p.valor)})` : ""} `);
+      linhaP.appendChild(
+        botao("apagar", "mini", async () => {
+          await window.agente.apagarPendencia(c.telefone, p.id);
+          desenharClientes();
+        })
+      );
+      info.appendChild(linhaP);
+    }
+    const bts = el("div", "botoes-c");
+    if (c.passado) {
+      bts.append(botao("💬 Ver conversa", "", () => verConversa(c)));
+      linha.append(info, bts);
+      caixa.appendChild(linha);
+      continue;
+    }
+    bts.append(
+      botao("💬 Ver conversa", "", () => verConversa(c)),
+      botao(c.comVoce ? "Agente volta" : "Deixa comigo", "", async () => {
+        await (c.comVoce ? window.agente.liberarCliente(c.id) : window.agente.pausarCliente(c.id));
+        desenharClientes();
+      }),
+      botao("✍️ Mandar mensagem", "", () => {
+        abrirAba("atividade");
+        preencherOrdem(`manda pro ${c.nome} que `);
+      }),
+      botao("🧹 Esquecer conversa", "", async (e) => {
+        e.currentTarget.disabled = true;
+        await window.agente.esquecerConversa(c.id);
+        linha.remove(); // some na hora da lista
+        desenharClientes();
+      })
+    );
+    linha.append(info, bts);
+    caixa.appendChild(linha);
+  }
+}
+$("buscaClientes").oninput = desenharClientes;
+
+// ---------- Ajustes ----------
+const formConfig = $("formConfig");
+function mostrarResultado(id, r) {
+  const alvo = $(id);
+  alvo.className = "resultado " + (r.ok ? "ok" : "ruim");
+  alvo.textContent = r.ok ? `✓ ${r.texto || "funcionando"}` : `✗ ${r.erro}`;
+}
+
+async function carregarAjustes() {
+  const { config: cfg, modelos, versao } = await window.agente.estado();
+  config = cfg;
+  desenharSituacaoVoz();
+  desenharCelular();
+  const sel = $("selModelo");
+  if (!sel.options.length) for (const m of modelos) sel.appendChild(new Option(m, m));
+  if (cfg.modeloForte && ![...sel.options].some((o) => o.value === cfg.modeloForte)) sel.appendChild(new Option(cfg.modeloForte, cfg.modeloForte));
+  for (const campo of formConfig.elements) {
+    if (!campo.name) continue;
+    if (campo.name === "conferenciaMinimaPct") campo.value = Math.round((cfg.conferenciaMinima ?? 1) * 100);
+    else if (campo.type === "checkbox") campo.checked = Boolean(cfg[campo.name]);
+    else campo.value = cfg[campo.name] ?? "";
+  }
+  const dias = String(cfg.diasAtendimento ?? "0,1,2,3,4,5,6").split(",");
+  document.querySelectorAll("[data-dia]").forEach((c) => (c.checked = dias.includes(c.dataset.dia)));
+  $("txtMinimo").textContent = `${$("rangeMinimo").value}%`;
+  $("versao").textContent = `Ki Delícia Agente ${versao}`;
+}
+$("rangeMinimo").oninput = () => ($("txtMinimo").textContent = `${$("rangeMinimo").value}%`);
+
+function lerAjustes() {
+  const dados = {};
+  for (const campo of formConfig.elements) {
+    if (!campo.name) continue;
+    if (campo.name === "conferenciaMinimaPct") dados.conferenciaMinima = Number(campo.value) / 100;
+    else dados[campo.name] = campo.type === "checkbox" ? campo.checked : campo.type === "number" ? Number(campo.value) : campo.value.trim();
+  }
+  dados.diasAtendimento = [...document.querySelectorAll("[data-dia]")].filter((c) => c.checked).map((c) => c.dataset.dia).join(",");
+  return dados;
+}
+
+async function aplicarConfig(cfg) {
+  config = cfg;
+  $("txtAtalho").textContent = `Atalho: ${nomeAtalho(cfg.atalhoVoz)}`;
+  Voz.sensibilidade(cfg.sensibilidadeVoz);
+  // sem a chave do Gemini não dá para ouvir. Computador: mãos livres + não pausado. Celular: escuta ligada lá.
+  const querLivre = escutaQuer(cfg);
+  if (querLivre !== Voz.maosLivres) await Voz.ligarMaosLivres(querLivre);
+  desenharVoz("parado");
+  if (querLivre && cfg.soMinhaVoz !== false && !cfg.vozDono?.voz?.length) {
+    mostrarOuvi("🔒 Para eu obedecer só você, cadastre sua voz em Ajustes › Só a minha voz.");
+  }
+}
+
+formConfig.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const salvo = await window.agente.salvarConfig(lerAjustes());
+  mostrarResultado("resSalvar", { ok: true, texto: "ajustes salvos" });
+  await aplicarConfig(salvo);
+  desenharTeste();
+});
+function testar(botaoId, resultadoId, funcao) {
+  $(botaoId).onclick = async () => {
+    await window.agente.salvarConfig(lerAjustes());
+    $(resultadoId).className = "resultado";
+    $(resultadoId).textContent = "testando…";
+    mostrarResultado(resultadoId, await funcao());
+  };
+}
+testar("btTestarRobo", "resRobo", () => window.agente.testarRobo());
+testar("btTestarIA", "resIA", () => window.agente.testarIA());
+testar("btTestarSite", "resSite", () => window.agente.testarSite());
+$("btRegistros").onclick = () => window.agente.abrirRegistros();
+
+// ---------- Modo teste ----------
+async function desenharTeste() {
+  const { config: cfg, versao } = await window.agente.estado();
+  $("versaoMini").textContent = `v${versao}`;
+  $("faixaTeste").hidden = !cfg.modoTeste;
+  $("barraTeste").hidden = !cfg.modoTeste;
+  const numeros = String(cfg.numerosTeste || "").split(/[,;\n]+/).map((n) => n.trim()).filter(Boolean);
+  const resumo = numeros.length ? `só responde ${numeros.join(", ")}` : "não responde ninguém ainda";
+  $("testeResumo").textContent = resumo;
+  $("barraTesteTxt").textContent = resumo;
+  if (document.activeElement !== $("campoTeste")) $("campoTeste").value = numeros.join(", ");
+}
+$("faixaTeste").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  await window.agente.salvarConfig({ numerosTeste: $("campoTeste").value.trim() });
+  $("campoTeste").blur();
+  await desenharTeste();
+  adicionar({ tipo: "sistema", texto: `Modo teste: só vou responder ${$("campoTeste").value.trim() || "ninguém"}.`, em: Date.now() });
+});
+
+// ---------- Eventos do agente ----------
+// ---------- Avisos com som (e vibração no celular) ----------
+function tocarAviso(tipo) {
+  if (config?.somAvisos === false) return;
+  try {
+    const a = new AudioContext();
+    const notas = tipo === "pedido" ? [660, 880, 1175] : [880, 660, 880]; // pedido novo: sobe; precisa de você: chama
+    notas.forEach((f, i) => {
+      const o = a.createOscillator();
+      const g = a.createGain();
+      o.type = "sine";
+      o.frequency.value = f;
+      const t = a.currentTime + i * 0.16;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.12, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+      o.connect(g).connect(a.destination);
+      o.start(t);
+      o.stop(t + 0.3);
+    });
+    setTimeout(() => a.close(), 1200);
+  } catch {}
+  if (navigator.vibrate) navigator.vibrate(tipo === "pedido" ? [120, 60, 120] : [250, 100, 250]);
+}
+let numerosConhecidos = null;
+window.agente.on("atividade", (ev) => {
+  adicionar(ev);
+  if (ev?.notificar || ev?.tipo === "atencao") tocarAviso("atencao");
+  if (!$("painel-clientes").hidden) desenharClientes();
+});
+window.agente.on("stats", (s) => {
+  stats = s;
+  desenharEstado();
+});
+window.agente.on("whatsapp", (w) => {
+  whats = w;
+  desenharWhats();
+  desenharEstado();
+});
+window.agente.on("pedidos", (lista) => {
+  const novos = numerosConhecidos ? lista.filter((p) => !numerosConhecidos.has(String(p.numero))) : [];
+  numerosConhecidos = new Set(lista.map((p) => String(p.numero)));
+  if (novos.length) tocarAviso("pedido");
+  pedidos = lista;
+  desenharPedidos();
+});
+window.agente.on("maximizada", (sim) => document.body.classList.toggle("maximizada", sim));
+// Limpar tudo: a tela começa do zero (o histórico de cada dia continua guardado)
+window.agente.on("limpou", () => {
+  feed.replaceChildren(el("div", "vazio", "🧹 Tudo limpo! Quem mandar mensagem agora começa do zero."));
+  paraVoce.clear();
+  desenharParaVoce();
+  eventosHoje = [];
+  vistosHoje.clear();
+  chatAberto = null;
+  if (!$("painel-conversas").hidden) carregarConversas();
+  if (!$("painel-clientes").hidden) desenharClientes();
+});
+// Esqueceu a conversa de um cliente: some da tela, da lista e do "precisa de você"
+window.agente.on("esqueceu", ({ chat }) => {
+  feed.querySelectorAll(".item").forEach((i) => i.dataset.chat === chat && i.remove());
+  for (const [k, v] of paraVoce) if (v.ev.chat === chat) paraVoce.delete(k);
+  desenharParaVoce();
+  eventosHoje = eventosHoje.filter((e) => e.chat !== chat);
+  if (chatAberto === chat) chatAberto = null;
+  if (!$("painel-conversas").hidden) carregarConversas();
+  if (!$("painel-clientes").hidden) desenharClientes();
+});
+// O dia virou com a tela aberta: as datas acompanham
+setInterval(() => {
+  const d = hojeDia();
+  if (atualizarDias.ultimo && atualizarDias.ultimo !== d) {
+    for (const k of Object.keys(diaEscolhido)) if (diaEscolhido[k] === atualizarDias.ultimo) diaEscolhido[k] = d;
+    eventosHoje = [];
+    vistosHoje.clear();
+    atualizarDias();
+  }
+  atualizarDias.ultimo = d;
+}, 60000);
+
+(async () => {
+  const inicial = await window.agente.estado();
+  stats = inicial.stats;
+  whats = inicial.whatsapp || { estado: stats.whatsapp };
+  pedidos = inicial.pedidos || [];
+  numerosConhecidos = new Set(pedidos.map((p) => String(p.numero)));
+  if (!inicial.historico.length) {
+    feed.appendChild(el("div", "vazio", "Olá! Sou o agente da Ki Delícia. Quando o WhatsApp conectar, você vê aqui tudo o que eu faço. Pode falar comigo aí embaixo, escrevendo ou no 🎙️."));
+  }
+  inicial.historico.forEach(adicionar);
+  rolarParaBaixo(true);
+  if (inicial.config.quemAtende === "agente" && !inicial.config.tokenOlaClick) {
+    adicionar({ tipo: "alerta", texto: "Falta o token do Olá Click em Ajustes › Quem atende e o site. Sem ele eu não consigo lançar os pedidos no site.", em: Date.now() });
+  }
+  if (!inicial.config.chaveGemini) {
+    adicionar({ tipo: "info", texto: "Dica: coloque a chave do Gemini em Ajustes › IA para eu corrigir o robô, entender suas ordens e ouvir sua voz.", em: Date.now() });
+  }
+  document.body.classList.toggle("maximizada", Boolean(inicial.maximizada));
+  desenharWhats();
+  desenharEstado();
+  desenharTeste();
+  desenharPedidos();
+  desenharParaVoce();
+  atualizarDias.ultimo = hojeDia();
+  atualizarDias();
+  await aplicarConfig(inicial.config);
+})();
+
+
+// ---------- Só a minha voz: cadastro ----------
+const FRASES_CADASTRO = [
+  "Agente, a pizza do João está pronta, pode avisar ele.",
+  "Robô, como estão as vendas hoje? Tem alguma reclamação?",
+  "Agente, manda para a Maria que o pedido saiu para entrega.",
+  "Hoje o movimento está bom, já saíram muitas pizzas e lanches.",
+];
+// ---------- Celular ----------
+async function desenharCelular(opcoes) {
+  if (window.agente.celular || !window.agente.celularInfo) return; // dentro do próprio celular não mostra
+  const r = await window.agente.celularInfo(opcoes);
+  if (!r.ok) return mostrarResultado("resCelular", r);
+  $("celularQR").hidden = !r.qr;
+  if (r.qr) $("celularQR").src = r.qr;
+  $("btCelularLigar").textContent = r.ligado ? "Desligar" : "Ligar";
+  desenharTunel(r);
+  $("resCelular").textContent = "";
+}
+function desenharTunel(r) {
+  const t = r.tunel || {};
+  const txt = !r.ligado
+    ? r.erro ? `❌ Não consegui ligar: ${r.erro}` : "Desligado."
+    : t.estado === "no-ar"
+      ? `✅ No ar: o celular abre de qualquer lugar (Wi-Fi ou 4G).${r.aparelhos ? ` · ${r.aparelhos} celular(es) abertos agora` : ""}`
+      : t.estado === "ligando" ? "⏳ Ligando a ligação com a internet… (uns segundos)"
+      : t.estado === "erro" ? `⚠️ ${t.erro}`
+      : t.estado === "sem-tunel" ? "Só funciona no Windows."
+      : "Desligado.";
+  $("celularEndereco").textContent = txt;
+}
+window.agente.on?.("celular", (info) => !window.agente.celular && desenharTunel(info));
+$("btCelularLigar").onclick = () => desenharCelular({ ligar: $("btCelularLigar").textContent !== "Desligar" });
+$("btCelularChave").onclick = async () => {
+  await desenharCelular({ novaChave: true });
+  mostrarResultado("resCelular", { ok: true, texto: "QR code novo. Os celulares que já tinham entrado precisam ler de novo." });
+};
+if (window.agente.celular) {
+  document.documentElement.classList.add("celular");
+  if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) document.documentElement.classList.add("sem-mic");
+}
+
+const FRASES_LONGE = ["Agente, como tá a venda hoje?", "Agente, a pizza do Carlos tá pronta.", "Robô, tem alguma reclamação?"];
+function desenharSituacaoVoz() {
+  const v = config?.vozDono;
+  if (!v?.voz?.length) {
+    $("vozSituacao").textContent = "Voz ainda não cadastrada. Sem o cadastro, o mãos livres obedece qualquer pessoa.";
+    return;
+  }
+  const aprendidas = v.aprendidas?.length || 0;
+  $("vozSituacao").textContent =
+    `✅ Voz cadastrada em ${new Date(v.em).toLocaleDateString("pt-BR")} (${v.frases || "?"} frases` +
+    (aprendidas ? `, + ${aprendidas} aprendidas no dia a dia` : "") +
+    `). Precisa de ${Math.round((v.versao >= 2 ? v.limiar : Math.min(v.limiar, 0.63)) * 100)}% para aceitar.` +
+    (v.versao >= 2 ? "" : " ⚠️ Cadastro antigo: cadastre de novo para ficar mais certeiro.");
+}
+const esperarMs = (ms) => new Promise((ok) => setTimeout(ok, ms));
+async function gravarLista(frases, { contagem = 0, rotulo }) {
+  const gravados = [];
+  for (let i = 0; i < frases.length; i++) {
+    $("vozFrase").textContent = `“${frases[i]}”`;
+    for (let s = contagem; s > 0; s--) {
+      $("vozProgresso").textContent = `${rotulo} ${i + 1} de ${frases.length}: vá para o seu lugar… começa em ${s}`;
+      await esperarMs(1000);
+    }
+    $("vozProgresso").textContent = `${rotulo} ${i + 1} de ${frases.length}: fale agora…`;
+    const wav = await Voz.gravarFrase();
+    if (!wav) {
+      $("vozProgresso").textContent = "Não ouvi. Vamos de novo…";
+      i--;
+      await esperarMs(900);
+      continue;
+    }
+    gravados.push(wav);
+    $("vozProgresso").textContent = `${rotulo} ${i + 1} gravada ✓`;
+    await esperarMs(500);
+  }
+  return gravados;
+}
+let cadastrando = false;
+$("btCadastrarVoz").onclick = async () => {
+  if (cadastrando) return;
+  cadastrando = true;
+  $("vozPassos").hidden = false;
+  mostrarResultado("resVoz", { ok: true, texto: "Parte 1: perto do microfone. Fale cada frase depois do bipe." });
+  try {
+    $("vozFraseRotulo").textContent = "Parte 1 de 2: fale PERTO do microfone, do seu jeito normal:";
+    const perto = await gravarLista(FRASES_CADASTRO, { rotulo: "Frase" });
+    $("vozFraseRotulo").textContent = "Parte 2 de 2: agora fale do LUGAR ONDE VOCÊ FICA trabalhando (longe do computador, com o barulho normal):";
+    mostrarResultado("resVoz", { ok: true, texto: "Parte 2: do seu lugar de trabalho. Tem 6 segundos para ir até lá antes de cada frase." });
+    const longe = await gravarLista(FRASES_LONGE, { contagem: 6, rotulo: "Frase de longe" });
+    $("vozFrase").textContent = "";
+    $("vozProgresso").textContent = "Aprendendo a sua voz… (uns segundos)";
+    const r = await window.agente.cadastrarVoz({ frases: perto, longe });
+    if (!r.ok) throw new Error(r.erro);
+    await carregarAjustes();
+    desenharSituacaoVoz();
+    $("vozPassos").hidden = true;
+    const pct = (l) => l.map((n) => Math.round(n * 100) + "%").join(", ");
+    mostrarResultado("resVoz", { ok: true, texto: `pronto! De longe sua voz deu ${pct(r.notasLonge)}; vou aceitar a partir de ${Math.round(r.limiar * 100)}%. Cada vez que você usar o botão 🎙️ eu aprendo mais a sua voz.` });
+  } catch (e) {
+    $("vozPassos").hidden = true;
+    mostrarResultado("resVoz", { ok: false, erro: e.message });
+  } finally {
+    cadastrando = false;
+  }
+};
+$("btTestarMinhaVoz").onclick = async () => {
+  mostrarResultado("resVoz", { ok: true, texto: "Fale qualquer frase depois do bipe…" });
+  const wav = await Voz.gravarFrase();
+  if (!wav) return mostrarResultado("resVoz", { ok: false, erro: "não ouvi nada" });
+  const r = await window.agente.testarVoz(wav);
+  if (!r.ok) return mostrarResultado("resVoz", r);
+  const pct = Math.round(r.nota * 100);
+  const lim = Math.round(r.limite * 100);
+  mostrarResultado("resVoz", r.dono ? { ok: true, texto: `reconheci você! (${pct}% parecido, precisa de ${lim}%)` } : { ok: false, erro: `não parece você (${pct}% parecido, precisa de ${lim}%). Se era você, cadastre de novo ou use rigor "Leve".` });
+};
+$("btApagarVoz").onclick = async () => {
+  await window.agente.apagarVoz();
+  await carregarAjustes();
+  desenharSituacaoVoz();
+  mostrarResultado("resVoz", { ok: true, texto: "voz apagada" });
+};
+Voz.on("outraVoz", ({ nota, limite }) => mostrarOuvi(`🔇 Outra pessoa falando (${Math.round((nota || 0) * 100)}% parecido com você, precisa de ${Math.round((limite || 0) * 100)}%) — ignorei. Se era você: aperte o 🎙️ algumas vezes para eu aprender, ou use rigor "Leve".`));
+</script>
+<script>/* "Para hoje" no Início: média desse dia da semana e o pico, pelos pedidos do site */
+(()=>{fetch('/api/resumo',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(j=>{const h=j?.hoje;const k=document.querySelector('.kpis');if(!h||!k)return;
+ const d=document.createElement('div');d.className='kd-hoje';d.setAttribute('role','note');
+ d.innerHTML=`<b>Para hoje (${h.dia}):</b> em média ${h.pedidos} pedidos e ${h.valor.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0})} nessa noite.`+(h.pico!=null?` Pico às ${h.pico}h: mande o WhatsApp até as ${h.pico-2}h.`:'');
+ k.prepend(d)}).catch(()=>{})})();</script>
+</body>
+</html>
