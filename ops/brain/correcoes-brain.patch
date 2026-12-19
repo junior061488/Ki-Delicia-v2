@@ -1,0 +1,15 @@
+311c311
+<     fonte: 'OlaClick (pedidos pelo robô) + cardápio do site', painelUrl: env.PAINEL_ROBO_URL || 'https://kidelicia.jg061488.workers.dev/painel', status: 'online', modelo: 'Gemini (robô do WhatsApp)' };
+---
+>     fonte: 'OlaClick (pedidos pelo robô) + cardápio do site', painelUrl: env.PAINEL_ROBO_URL || 'https://kr-nkjjsw39wau14fj8o7.jg061488.workers.dev/painel/central', status: 'online', modelo: 'Gemini (robô do WhatsApp)' };
+314c314,321
+<   for (const [d, x] of Object.entries(days)) await dbWrite(env, 'set', 'pedidos/' + d, x);
+---
+>   const cortado = orders.length >= 300; // a OlaClick só manda os últimos 300: o dia mais antigo vem pela metade
+>   for (const [d, x] of Object.entries(days)) {
+>     if (cortado && d === ds[0]) {
+>       if (await lerDoc(env, 'pedidos/' + d)) continue; // já existe um total desse dia: não troca por um menor
+>       x.parcial = true;
+>     }
+>     await dbWrite(env, 'set', 'pedidos/' + d, x);
+>   }
