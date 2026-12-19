@@ -400,6 +400,15 @@ function render() {
 const rel = (id) => D.relatorio.relatorios[id] || { metricas: {}, achados: [] };
 const periodoTxt = () => (NOITE === 'tudo' ? `${D.relatorio.periodo.noites} noites analisadas` : 'Noite de ' + nomeNoite(NOITE));
 
+/* Na noite escolhida, compara com o mesmo dia da semana anterior (resumos da tela Vendas). */
+function cmpSemana(campo) {
+  const V = window.KD_VENDAS;
+  if (!V || !/^\d{4}-\d\d-\d\d$/.test(NOITE)) return '';
+  const todas = arquivoVendas(), esta = todas.find((x) => x.noite === NOITE), ant = esta && !esta.cortada && esta.pedidos ? V.semanaAnterior(todas, NOITE) : null;
+  if (!ant) return '';
+  const d = V.compararNoites(ant, esta)[campo];
+  return `<br><span class="d ${d.dif >= 0 ? 'bom' : 'ruim'}" title="${esc(nomeNoite(ant.noite))}: ${campo === 'fat' ? reais0(d.a) : reais(d.a)}">${d.dif >= 0 ? '▲' : '▼'} ${pctTxt(d.pct)} vs ${DIAS_C[esta.dia]} passada</span>`;
+}
 /* ---------- AGORA ---------- */
 function vAgora() {
   const fin = rel('financeiro').metricas, vig = rel('vigilante').metricas, con = rel('conversao').metricas;
@@ -407,8 +416,8 @@ function vAgora() {
   const plano = rel('estrategista').plano || [];
   $('#main').innerHTML = topo('Agora', periodoTxt()) + `
   <div class="faixa" role="list">
-    ${kpi(reais0(fin.faturamento), 'faturamento', `${fin.pedidos || 0} pedidos`)}
-    ${kpi(reais(fin.ticket), 'ticket médio')}
+    ${kpi(reais0(fin.faturamento), 'faturamento', `${fin.pedidos || 0} pedidos${cmpSemana('fat')}`)}
+    ${kpi(reais(fin.ticket), 'ticket médio', cmpSemana('ticket'))}
     ${kpi(vig.atendimentos ?? 0, 'atendimentos no WhatsApp', `${vig.mensagens || 0} mensagens`)}
     ${kpi(vig.notaMedia ?? '—', 'nota do atendimento', vig.notaMedia >= 85 ? '<span class="d bom">dentro da meta</span>' : vig.notaMedia ? '<span class="d ruim">abaixo de 85</span>' : '')}
     ${kpi((con.taxa ?? 0) + '%', 'conversa vira pedido', `${con.abandonados || 0} carrinhos parados`)}
